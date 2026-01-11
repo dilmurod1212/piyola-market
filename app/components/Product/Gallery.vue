@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Product } from '~/types/product.types'
+import type { Product, ProductSku } from '~/types/product.types'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   product: Product
+  activeSku?: ProductSku
 }>()
 
 const { locale } = useI18n()
@@ -11,17 +12,36 @@ const { locale } = useI18n()
 // Combine main image + product images
 const images = computed(() => {
   const imgs: string[] = []
-  if (props.product.main_image) {
-    imgs.push(props.product.main_image)
+
+  // Prefer Active SKU images if available
+  if (props.activeSku) {
+      if (props.activeSku.main_image) imgs.push(props.activeSku.main_image)
+      if (props.activeSku.images?.length) imgs.push(...props.activeSku.images)
   }
-  if (props.product.product_images?.length) {
-    imgs.push(...props.product.product_images)
+
+  // Fallback to Product images if SKU has no images (or if no SKU)
+  // Or should we APPEND product images? Usually SKU images replace product images.
+  // User said "gallerydagi ramslar o'zgartiriladi", implying replacement.
+  // But if SKU only has 1 main image, maybe we still want to show generic product images?
+  // Let's stick to: If SKU has images, use them. If not, use product images.
+  if (imgs.length === 0) {
+      if (props.product.main_image) imgs.push(props.product.main_image)
+      if (props.product.product_images?.length) imgs.push(...props.product.product_images)
   }
+
   return imgs.length ? imgs : ['/placeholder.png']
 })
 
 const carousel = ref()
 const activeIndex = ref(0)
+
+// Reset index when images change (e.g. SKU change)
+watch(images, () => {
+    activeIndex.value = 0
+    if (carousel.value?.emblaApi) {
+        carousel.value.emblaApi.scrollTo(0)
+    }
+})
 
 function onClickPrev() {
   if (activeIndex.value > 0) {

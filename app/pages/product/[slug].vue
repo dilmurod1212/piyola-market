@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Product } from '~/types/product.types'
+import type { Product, ProductSku } from '~/types/product.types'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -21,6 +21,9 @@ if (data.value && data.value) {
 // SEO
 const { locale } = useI18n()
 
+// Active SKU state raised from ProductInfo
+const currentSku = ref<ProductSku | undefined>(undefined)
+
 const breadcrumbs = computed(() => {
   return [
     { label: 'Home', to: '/', icon: 'i-heroicons-arrow-left' },
@@ -40,7 +43,7 @@ useSeoMeta({
   'twitterImage': () => product.value?.main_image || '/placeholder.png',
   // @ts-expect-error - Nuxt SEO types might be strict but standard allows simple strings for custom meta
   'ogType': 'product',
-  'product:price:amount': () => product.value?.skus?.[0]?.sale_price || product.value?.skus?.[0]?.price || '0',
+  'product:price:amount': () => currentSku.value?.sale_price || currentSku.value?.price || product.value?.skus?.[0]?.sale_price || product.value?.skus?.[0]?.price || '0',
   'product:price:currency': 'UZS'
 })
 </script>
@@ -71,26 +74,30 @@ useSeoMeta({
         <div class="grid grid-cols-1 lg:grid-cols-[610px_1fr] gap-5">
           <!-- Left: Gallery (6 cols) -->
           <div>
-            <ProductGallery :product="product" />
+            <ProductGallery
+              :product="product"
+              :active-sku="currentSku"
+            />
           </div>
 
           <!-- Right: Info (6 cols) -->
           <div>
-            <ProductInfo :product="product" />
+            <ProductInfo
+              :product="product"
+              @update:sku="(sku) => currentSku = sku"
+            />
           </div>
         </div>
 
         <!-- Middle: Reviews & Specs -->
         <div class="grid grid-cols-1 gap-10">
-          <ProductReviews :product="product" />
+          <!--          <ProductReviews :product="product" /> -->
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
-            <div class="md:col-span-7">
-              <ProductDetails :product="product" />
-            </div>
-            <div class="md:col-span-5">
-              <ProductSpecs :product="product" />
-            </div>
+          <div class="md:col-span-7">
+            <ProductDetails :product="product" />
+          </div>
+          <div class="md:col-span-5">
+            <ProductSpecs :product="product" />
           </div>
         </div>
       </div>

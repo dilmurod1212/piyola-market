@@ -4,7 +4,7 @@ import type { Product } from '~/types/product.types'
 const props = defineProps<{
   product: Product
 }>()
-
+const { locale } = useI18n()
 // Mock Specs
 const specs = [
   { label: 'Артикул', value: '445326939' },
@@ -17,22 +17,21 @@ const specs = [
 <template>
   <div>
     <!-- Tags -->
-    <div class="mb-6">
-      <UBadge color="gray" variant="soft" class="rounded-full px-4 py-1.5 text-sm">Xususiyatlar</UBadge>
-    </div>
+    <div class="text-2xl font-semibold text-primary-500 mb-4">Xususiyatlar</div>
 
     <!-- Table -->
-    <div class="flex flex-col gap-4 text-sm">
+    <div class="flex flex-col gap-4 text-sm font-medium">
       <div 
-        v-for="(spec, i) in specs" 
+        v-for="(spec, i) in product.characteristics" 
         :key="i"
-        class="flex items-baseline"
+        class="flex items-baseline overflow-hidden"
       >
-        <div class="text-neutral-400 w-1/3 md:w-1/2 border-b border-dotted border-neutral-300 dark:border-neutral-700 mb-1 pb-1">
-          {{ spec.label }}
+        <div class="text-[#8F8FA1] text-sm leading-5 whitespace-nowrap">
+          {{ spec.label[locale] }}
         </div>
-        <div class="text-neutral-900 dark:text-white w-2/3 md:w-1/2 pl-4 font-medium">
-          {{ spec.value }}
+        <div class="min-w-[130px] border-b border-dashed border-[#EAEAEA] mx-2 relative top-[-4px]"></div>
+        <div class="text-primary-500 text-sm leading-5">
+          {{ spec.title[locale] }}
         </div>
       </div>
     </div>

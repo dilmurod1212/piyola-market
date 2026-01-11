@@ -29,6 +29,41 @@ export interface Brand {
   updated_at: string
 }
 
+// ---------- Characteristic ----------
+export interface ProductCharacteristic {
+  label: LocaleText
+  title: LocaleText
+}
+
+// ---------- Attributes (for Variable Products) ----------
+export interface ProductAttribute {
+  id: number
+  name: LocaleText
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ProductAttributeItem {
+  id: number
+  attribute_id: number
+  name: LocaleText
+  color?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface SkuAttribute {
+  id: number
+  product_sku_id: number
+  attribute_id: number
+  attribute_item_id: number
+  created_at: string
+  updated_at: string
+  attribute: ProductAttribute
+  item: ProductAttributeItem
+}
+
 // ---------- SKU ----------
 export interface ProductSku {
   id: number
@@ -43,6 +78,7 @@ export interface ProductSku {
   images: string[] | null
   created_at: string
   updated_at: string
+  attributes?: SkuAttribute[]
 }
 
 // ---------- Product ----------
@@ -59,9 +95,10 @@ export interface Product {
   is_bonus: boolean
   created_at: string
   updated_at: string
+  slug: string | null
 
   product_images: string[]
-  characteristics: unknown[] // can be typed later
+  characteristics: ProductCharacteristic[]
   badges: unknown[] // can be typed later
 
   category: Category
