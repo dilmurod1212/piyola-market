@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import type { PropType } from 'vue'
+import type { Product } from '~/types/other.types';
+
+defineProps({
+  title: {
+    type: String,
+    required: true
+  },
+  products: {
+    type: Array as PropType<Product[]>,
+    default: () => []
+  },
+  link: {
+    type: String,
+    default: '/products'
+  },
+  loading: {
+    type: Boolean,
+    default: false
+  }
+})
+</script>
+
+<template>
+  <section class="py-6 md:py-10">
+    <UContainer>
+      <!-- Section Title -->
+      <h2 class="font-bold text-[24px] md:text-[36px] leading-[100%] text-center mb-6 md:mb-8 text-neutral-900 dark:text-white capitalize">
+        {{ title }}
+      </h2>
+
+      <!-- Loading State -->
+      <div v-if="loading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 mb-10">
+        <div v-for="i in 5" :key="i" class="flex flex-col gap-3">
+          <USkeleton class="w-full h-[309px] rounded-[13px]" />
+          <USkeleton class="w-1/2 h-6" />
+          <USkeleton class="w-3/4 h-4" />
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 mb-10">
+        <ProductCard
+          v-for="product in products"
+          :key="product.id"
+          :product="product"
+        />
+      </div>
+
+      <!-- See More Button -->
+      <div class="flex justify-center">
+        <UButton
+          :to="link"
+          variant="ghost"
+          label="See More Products"
+          class="rounded-full font-semibold px-8 py-3 ring-1 ring-neutral-900 text-neutral-900 dark:ring-white dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          size="xl"
+          trailing-icon="i-heroicons-arrow-up-right-20-solid"
+        />
+      </div>
+    </UContainer>
+  </section>
+</template>

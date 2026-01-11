@@ -1,0 +1,61 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@pinia/nuxt'],
+
+  devtools: {
+    enabled: true
+  },
+
+  colorMode: {
+    preference: 'light',
+    fallback: 'light'
+  },
+
+  css: ['~/assets/css/main.css'],
+
+  app: {
+    head: {
+      title: 'Tima Kids - Bolalar uchun zamonaviy kiyimlar',
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'description', content: 'Tima Kids - bolalar va o\'smirlar uchun yuqori sifatli, zamonaviy va qulay kiyimlar do\'koni. O\'zbekiston bo\'ylab yetkazib berish xizmati mavjud.' }
+      ],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
+      ]
+    }
+  },
+
+  runtimeConfig: {
+    public: {
+      apiBase: import.meta.env.VITE_APP_BASE_URL
+    }
+  },
+
+  routeRules: {
+    '/': { prerender: true }
+  },
+
+  compatibilityDate: '2025-01-15',
+
+  eslint: {
+    config: {
+      stylistic: {
+        commaDangle: 'never',
+        braceStyle: '1tbs'
+      }
+    }
+  },
+
+  i18n: {
+    locales: [
+      { code: 'uz', iso: 'uz-UZ', file: 'uz.json' },
+      { code: 'ru', iso: 'ru-RU', file: 'ru.json' },
+      { code: 'en', iso: 'en-US', file: 'en.json' }
+    ],
+    defaultLocale: 'uz',
+    strategy: 'prefix_except_default',
+    langDir: './locales'
+  }
+})

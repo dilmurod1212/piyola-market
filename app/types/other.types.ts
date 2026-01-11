@@ -1,0 +1,22 @@
+import type { LocaleText, PaginatedResponse } from '~/types/core.types'
+
+export interface Banner {
+  id: number
+  title: LocaleText
+  image: string
+  url: string
+  type: 'site_main' | 'site_ad' | string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  starts_at: string
+  expires_at: string
+}
+export type BannersResponse = PaginatedResponse<Banner>
+
+export interface Category {
+  id: number
+  name: LocaleText
+  slug: string
+  image: string
+}
