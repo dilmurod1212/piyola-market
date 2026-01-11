@@ -20,7 +20,6 @@ const images = computed(() => {
   return imgs.length ? imgs : ['/placeholder.png'] // Fallback
 })
 
-
 const price = computed(() => {
   // Assuming simple product logic or taking the first SKU price
   const mainSku = props.product.skus?.[0]
@@ -37,7 +36,7 @@ const formatPrice = (value: number) => {
 
 <template>
   <NuxtLinkLocale
-    to="/"
+    :to="`/product/${product.id}`"
     class="group relative flex flex-col max-w-[232px] transition-all duration-500 rounded-xl bg-white dark:bg-neutral-900 border border-transparent dark:hover:border-neutral-700"
   >
     <!-- Image Container with Magic -->
@@ -47,11 +46,11 @@ const formatPrice = (value: number) => {
         v-slot="{ item }"
         :items="images"
         loop
-        :ui="{ 
+        :ui="{
           item: 'basis-full',
-          dot: 'transition-all duration-300 h-1.5 w-1.5 rounded-full bg-gray-300! dark:bg-gray-600! data-[state=active]:w-4 data-[state=active]:bg-[#010101]! cursor-pointer z-30', 
+          dot: 'transition-all duration-300 h-1.5 w-1.5 rounded-full bg-gray-300! dark:bg-gray-600! data-[state=active]:w-4 data-[state=active]:bg-[#010101]! cursor-pointer z-30',
           dots: 'static! gap-1',
-          controls: 'absolute -bottom-3! inset-x-12 z-10',
+          controls: 'absolute -bottom-3! inset-x-12 z-10'
         }"
         dots
         class="h-full relative z-0"
@@ -66,7 +65,7 @@ const formatPrice = (value: number) => {
         </div>
       </UCarousel>
       <button
-      type="button"
+        type="button"
         class="absolute top-3 right-3 z-30 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"
         @click.stop.prevent="isFavorite = !isFavorite"
       >

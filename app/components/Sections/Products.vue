@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
-import type { Product } from '~/types/other.types';
+import type { Product } from '~/types/product.types';
 
 defineProps({
   title: {

@@ -4,7 +4,7 @@ export const useApi = <T = any>(
 ) => {
   const config = useRuntimeConfig()
   const token = useCookie('access_token')
-  const toast = useToast()
+  const toast = import.meta.client ? useToast() : null
 
   const defaults = {
     baseURL: config.public.apiBase,
@@ -12,6 +12,8 @@ export const useApi = <T = any>(
       ...(token.value ? { Authorization: `Bearer ${token.value}` } : {})
     },
     onResponseError({ response }: any) {
+      if (!import.meta.client) return
+
       const errorData = response._data
       const message = errorData?.message || 'Salomatlikda xatolik yuz berdi'
 
@@ -19,7 +21,7 @@ export const useApi = <T = any>(
         // Handle unauthorized
       }
 
-      toast.add({
+      toast?.add({
         title: 'Xatolik',
         description: message,
         color: 'error'

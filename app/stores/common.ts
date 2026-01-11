@@ -1,4 +1,4 @@
-import type { Banner, Category, Product } from '~/types/other.types'
+import type { Banner, Category } from '~/types/other.types'
 import { defineStore } from 'pinia'
 import { CommonService } from '~/services/common.api'
 import { ProductService } from '~/services/product.api'
