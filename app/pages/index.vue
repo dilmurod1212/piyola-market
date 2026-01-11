@@ -41,12 +41,6 @@ onMounted(async () => {
       title="Kids Fashion"
       :products="kidsProducts"
       :loading="loading.kids"
-      class="bg-neutral-50 dark:bg-neutral-800/20"
-    />
-
-    <SectionsBanner
-      image="/fake/banner.jpg"
-      link="/collections/sale"
     />
 
     <SectionsProducts
@@ -54,7 +48,6 @@ onMounted(async () => {
       title="Women Fashion"
       :products="womenProducts"
       :loading="loading.women"
-      class="bg-neutral-50 dark:bg-neutral-800/20"
     />
     <SectionsBanner
       image="/fake/banner.jpg"
@@ -65,7 +58,6 @@ onMounted(async () => {
       title="Most Popular"
       :products="saleProducts"
       :loading="loading.sale"
-      class="bg-neutral-50 dark:bg-neutral-800/20"
     />
   </div>
 </template>
