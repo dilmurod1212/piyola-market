@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  const { locale } = useI18n()
-  const commonStore = useCommonStore()
+const { locale } = useI18n()
+const commonStore = useCommonStore()
 
-  onMounted(() => {
-    commonStore.fetchCategories()
-  })
+onMounted(() => {
+  commonStore.fetchCategories()
+})
 </script>
 
 <template>
@@ -16,8 +16,15 @@
       </h2>
 
       <!-- Loading State -->
-      <div v-if="commonStore.categoriesLoading" class="flex items-center justify-center gap-[20px]">
-        <div v-for="i in 6" :key="i" class="flex flex-col items-center gap-2">
+      <div
+        v-if="commonStore.categoriesLoading"
+        class="flex items-center justify-center gap-[20px]"
+      >
+        <div
+          v-for="i in 6"
+          :key="i"
+          class="flex flex-col items-center gap-2"
+        >
           <!-- Image Skeleton -->
           <USkeleton class="w-[192px] h-[192px] rounded-full" />
           <!-- Name Skeleton -->
@@ -26,7 +33,10 @@
       </div>
 
       <!-- Categories Grid -->
-      <div v-else class="flex items-center justify-center gap-[20px]">
+      <div
+        v-else
+        class="flex items-center justify-center gap-[20px]"
+      >
         <NuxtLinkLocale
           v-for="category in commonStore.categories"
           :key="category.id"

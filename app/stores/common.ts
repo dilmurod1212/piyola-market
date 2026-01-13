@@ -9,6 +9,7 @@ export const useCommonStore = defineStore('common', () => {
   const bannersLoading = ref(true)
   const categoriesLoading = ref(true)
 
+  const separateBanners = computed(() => banners.value.length ? banners.value.find(banner => banner.is_active && banner.type === 'site_ad') : null)
   const fetchBanners = async () => {
     if (banners.value.length) {
       bannersLoading.value = false
@@ -34,7 +35,7 @@ export const useCommonStore = defineStore('common', () => {
     }
     categoriesLoading.value = true
     try {
-      const data = await CommonService.getCategories({ limit: 6 })
+      const data = await CommonService.getCategories({ limit: 6, tree: true })
       if (data) {
         categories.value = data
       }
@@ -60,6 +61,7 @@ export const useCommonStore = defineStore('common', () => {
     categories,
     bannersLoading,
     categoriesLoading,
+    separateBanners,
     fetchBanners,
     fetchCategories,
     fetchProducts

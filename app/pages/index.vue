@@ -50,8 +50,9 @@ onMounted(async () => {
       :loading="loading.women"
     />
     <SectionsBanner
-      image="/fake/banner.jpg"
-      link="/collections/sale"
+      v-if="commonStore.separateBanners?.image"
+      :image="commonStore.separateBanners?.image"
+      :link="commonStore.separateBanners?.url"
     />
     <SectionsProducts
       v-if="loading.sale || saleProducts.length"
