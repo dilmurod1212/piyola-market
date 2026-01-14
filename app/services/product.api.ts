@@ -8,5 +8,10 @@ export const ProductService = {
   },
   getProduct(slug: string) {
     return useApi<{ data: Product }>(`/v1/_c/products/${slug}`)
+  },
+  getRandomProducts(categoryId: number) {
+    return useApi<ProductsResponse>('/v1/_c/products/random', {
+      query: { category_id: categoryId }
+    })
   }
 }

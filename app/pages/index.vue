@@ -1,33 +1,12 @@
 <script setup lang="ts">
-import type { Product } from '~/types/product.types'
-
 const commonStore = useCommonStore()
-
-const kidsProducts = ref<Product[]>([])
-const womenProducts = ref<Product[]>([])
-const saleProducts = ref<Product[]>([])
-
-const loading = reactive({
-  kids: true,
-  women: true,
-  sale: true
-})
+const { locale } = useI18n()
 
 onMounted(async () => {
-  // Parallel fetching
-  const [kids, women, sale] = await Promise.all([
-    commonStore.fetchProducts({ category_slug: 'boys', limit: 10 }),
-    commonStore.fetchProducts({ category_slug: 'girls', limit: 10 }),
-    commonStore.fetchProducts({ limit: 10 })
+  await Promise.all([
+    commonStore.fetchBanners(),
+    commonStore.fetchCategories()
   ])
-
-  kidsProducts.value = kids
-  womenProducts.value = women
-  saleProducts.value = sale
-
-  loading.kids = false
-  loading.women = false
-  loading.sale = false
 })
 </script>
 
@@ -36,29 +15,21 @@ onMounted(async () => {
     <SectionsHero />
     <SectionsCategories />
 
-    <SectionsProducts
-      v-if="loading.kids || kidsProducts.length"
-      title="Kids Fashion"
-      :products="kidsProducts"
-      :loading="loading.kids"
-    />
-
-    <SectionsProducts
-      v-if="loading.women || womenProducts.length"
-      title="Women Fashion"
-      :products="womenProducts"
-      :loading="loading.women"
-    />
-    <SectionsBanner
-      v-if="commonStore.separateBanners?.image"
-      :image="commonStore.separateBanners?.image"
-      :link="commonStore.separateBanners?.url"
-    />
-    <SectionsProducts
-      v-if="loading.sale || saleProducts.length"
-      title="Most Popular"
-      :products="saleProducts"
-      :loading="loading.sale"
-    />
+    <template
+      v-for="(category, index) in commonStore.categories"
+      :key="'section__' + index"
+    >
+      <SectionsProducts
+        :title="category.name[locale]"
+        :category-id="category.id"
+      />
+      
+      <!-- Show Banner after second section if it exists -->
+      <SectionsBanner
+        v-if="index === 1 && commonStore.separateBanners?.image"
+        :image="commonStore.separateBanners?.image"
+        :link="commonStore.separateBanners?.url"
+      />
+    </template>
   </div>
 </template>
