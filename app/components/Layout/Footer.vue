@@ -31,7 +31,7 @@ const socialLinks = [
 </script>
 
 <template>
-  <footer class="relative bg-[#010101] text-white pt-20 pb-10 overflow-hidden mt-20">
+  <footer class="relative bg-[#010101] text-white pt-20 pb-10 overflow-hidden">
     <!-- Background Text -->
     <div class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
       <span class="font-bold text-[30vw] leading-none text-white/2 select-none tracking-tighter">
