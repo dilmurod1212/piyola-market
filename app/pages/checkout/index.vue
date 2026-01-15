@@ -2,22 +2,54 @@
 import Breadcrumbs from '~/components/App/Breadcrumbs.vue'
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { vMaska } from 'maska/vue'
+import Click from '~/components/Checkout/PaymentLogos/Click.vue'
+import Payme from '~/components/Checkout/PaymentLogos/Payme.vue'
+import Uzum from '~/components/Checkout/PaymentLogos/Uzum.vue'
+import InstallmentPayment from '~/components/Checkout/PaymentLogos/InstallmentPayment.vue'
 
 type Schema = z.output<typeof schema>
+interface PaymentType {
+  label: string
+  value: string
+  logo?: any
+}
+
+const paymentTypeValues = [
+  'click',
+  'payme',
+  'uzum',
+  'installment_payment'
+] as const
 
 const schema = z.object({
-  email: z.email('Invalid email'),
-  password: z.string('Password is required').min(8, 'Must be at least 8 characters'),
-  surname: z.string('Password is required').min(8, 'Must be at least 8 characters'),
-  name: z.string('Password is required').min(8, 'Must be at least 8 characters'),
-  phoneNumber: z.string('Password is required').min(8, 'Must be at least 8 characters'),
-  region: z.string('Password is required').min(8, 'Must be at least 8 characters'),
-  district: z.string('Password is required').min(8, 'Must be at least 8 characters'),
-  address: z.string('Password is required').min(8, 'Must be at least 8 characters')
+  fullName: z
+    .string({ message: 'Ism va familiya majburiy' })
+    .min(3, 'Ism va familiya kamida 3 ta belgidan iborat bo‘lishi kerak'),
+
+  region: z
+    .string({ message: 'Viloyat kiritilishi shart' })
+    .min(2, 'Viloyat noto‘g‘ri'),
+
+  district: z
+    .string({ message: 'Tuman kiritilishi shart' })
+    .min(2, 'Tuman noto‘g‘ri'),
+
+  address: z
+    .string({ message: 'Manzil majburiy' })
+    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak'),
+
+  paymentType: z.enum(paymentTypeValues, {
+    required_error: 'To‘lov turi tanlanishi shart',
+    invalid_type_error: 'Noto‘g‘ri to‘lov turi tanlandi'
+  })
 })
-type PaymentType = 'click' | 'payme' | 'uzum' | 'debt'
-const paymentTypes = ref<PaymentType[]>(['click', 'payme', 'uzum', 'debt'])
+
+const paymentTypes = ref<PaymentType[]>([
+  { label: 'CLICK', value: 'click', logo: shallowRef(Click) },
+  { label: 'PayMe', value: 'payme', logo: shallowRef(Payme) },
+  { label: 'UzumBank', value: 'uzum', logo: shallowRef(Uzum) },
+  { label: 'Muddatli to’lov', value: 'installment_payment', logo: shallowRef(InstallmentPayment) }
+])
 
 const items = ref([
   { label: 'Home', to: '/' },
@@ -25,12 +57,11 @@ const items = ref([
 ])
 
 const state = reactive<Partial<Schema>>({
-  surname: undefined,
-  name: undefined,
-  phoneNumber: undefined,
+  fullName: undefined,
   region: undefined,
   district: undefined,
-  address: undefined
+  address: undefined,
+  paymentType: undefined
 })
 
 const toast = useToast()
@@ -61,51 +92,12 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             <h2 class="text-xl font-bold">
               Buyurtmani oluvchi
             </h2>
-            <div class="grid grid-cols-2 gap-5 mt-4">
+            <div class=" mt-4">
               <CheckoutFormInput
-                v-model="state.surname"
-                label="Familiya"
-                name="surname"
+                v-model="state.fullName"
+                label="To'liq ism"
+                name="fullName"
               />
-              <CheckoutFormInput
-                v-model="state.name"
-                label="Ism"
-                name="name"
-              />
-              <UFormField
-                label="Telefon raqamingiz"
-                name="phoneNumber"
-              >
-                <UInput
-                  v-model="state.phoneNumber"
-                  v-maska="'## ###-##-##'"
-                  class="w-full"
-                  variant="none"
-                  placeholder="00 000-00-00"
-                  :ui="{ leading: 'pointer-events-none', base: ' rounded-2xl p-4 pl-[128px] bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
-                >
-                  <template #leading>
-                    <div class="flex items-center gap-2 shrink-0 cursor-pointer group pl-2">
-                      <img
-                        src="https://flagcdn.com/w40/uz.png"
-                        alt="UZ"
-                        class="w-6 h-4 object-cover rounded-sm"
-                      >
-                      <UIcon
-                        name="i-heroicons-chevron-down-20-solid"
-                        class="w-4 h-4 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors"
-                      />
-                    </div>
-                    <USeparator
-                      class="mx-2.5 h-8"
-                      orientation="vertical"
-                    />
-                    <p class="">
-                      +998
-                    </p>
-                  </template>
-                </UInput>
-              </UFormField>
             </div>
           </div>
           <div
@@ -140,17 +132,29 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             <h2 class="text-xl font-bold">
               To’lov turi
             </h2>
-            <URadioGroup
-              indicator="end"
-              variant="card"
-              default-value="System"
-              :ui="{ fieldset: 'flex flex-row gap-5', item: 'w-full', container: 'hidden' }"
-              :items="paymentTypes"
-            >
-              <template #label="{ item }">
-                <pre>{{ item }}</pre>
-              </template>
-            </URadioGroup>
+            <UFormField name="paymentType">
+              <URadioGroup
+                v-model="state.paymentType"
+                indicator="end"
+                variant="card"
+                default-value="System"
+                class="mt-4"
+                orientation="horizontal"
+                :ui="{ fieldset: 'flex gap-5', item: 'w-full rounded-2xl bg-gray-50 border-2 transition-all border-transparent', container: 'hidden' }"
+                :items="paymentTypes"
+              >
+                <template #label="{ item }">
+                  <div class="h-12 w-full flex justify-center items-center">
+                    <component
+                      :is="item.logo"
+                    />
+                  </div>
+                  <p class="mt-2.5 leading-6 text-center">
+                    {{ item.label }}
+                  </p>
+                </template>
+              </URadioGroup>
+            </UFormField>
           </div>
         </UForm>
         <div
