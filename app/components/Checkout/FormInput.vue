@@ -1,0 +1,26 @@
+<script setup lang="ts">
+defineProps<{
+  label: string
+  name: string
+  placeholder?: string
+  wrapperClass?: string
+}>()
+const value = defineModel()
+</script>
+
+<template>
+  <UFormField
+    v-bind="{ name, label }"
+    :ui="{ label: 'text-base' }"
+    :class="wrapperClass"
+  >
+    <UInput
+      v-bind="$attrs"
+      v-model="value"
+      class="w-full"
+      variant="none"
+      :placeholder="placeholder || label"
+      :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+    />
+  </UFormField>
+</template>

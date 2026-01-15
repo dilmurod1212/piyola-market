@@ -15,7 +15,7 @@ const leftMenu = [
 
 const rightActions = [
   { label: 'Search', icon: 'icon-search', click: () => console.log('Search') },
-  { label: 'Orders', icon: 'icon-order', to: '/checkout' },
+  { label: 'Orders', icon: 'icon-order', to: '/cart' },
   { label: 'Favourites', icon: 'icon-heart', to: '/favourites' }
 ]
 
