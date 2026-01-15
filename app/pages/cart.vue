@@ -93,7 +93,7 @@ const removeItem = async (skuId: number) => {
 
 const handleCheckout = () => {
   const selectedItems = items.value.filter(i => selectedIds.value.includes(i.product_sku_id))
-
+  
   if (!selectedItems.length) return
 
   const payload: CheckoutPayload = {
@@ -104,10 +104,11 @@ const handleCheckout = () => {
     }
   }
 
-  const STORAGE_KEY = 'checkout_payload'
-  localStorage.removeItem(STORAGE_KEY)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
-
+  const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
+  
+  clearCheckoutPayload()
+  saveCheckoutPayload(payload)
+  
   navigateTo('/checkout')
 }
 
