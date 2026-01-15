@@ -140,7 +140,9 @@ onMounted(() => {
 
         <!-- Right Side: Summary -->
         <div class="p-6 rounded-3xl bg-secondary-50 lg:w-[400px] shrink-0 h-fit">
-          <h3 class="text-lg font-bold mb-4">Buyurtma xulosasi</h3>
+          <h3 class="text-lg font-bold mb-4">
+            Buyurtma xulosasi
+          </h3>
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
               <span class="text-gray-500">Mahsulotlar soni:</span>
@@ -157,7 +159,7 @@ onMounted(() => {
           </div>
           <UButton
             color="neutral"
-            class="w-full justify-center mt-6 bg-black! text-white rounded-xl h-12"
+            class="w-full justify-center mt-6 bg-black! text-white rounded-2xl h-12"
             to="/checkout"
           >
             Rasmiylashtirishga o'tish
@@ -174,8 +176,12 @@ onMounted(() => {
           name="i-heroicons-shopping-cart"
           class="w-16 h-16 text-gray-400 mb-4"
         />
-        <h2 class="text-2xl font-bold mb-2">Savatingiz bo'sh</h2>
-        <p class="text-gray-500 mb-6">Siz birorta ham mahsulot qo'shmadingiz</p>
+        <h2 class="text-2xl font-bold mb-2">
+          Savatingiz bo'sh
+        </h2>
+        <p class="text-gray-500 mb-6">
+          Siz birorta ham mahsulot qo'shmadingiz
+        </p>
         <UButton
           to="/"
           color="neutral"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineProps<{
-  label: string
-  name: string
+  label?: string
+  name?: string
   placeholder?: string
   wrapperClass?: string
 }>()
