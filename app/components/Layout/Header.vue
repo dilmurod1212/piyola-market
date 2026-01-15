@@ -10,13 +10,11 @@ const leftMenu = [
 
 const rightActions = [
   { label: 'Search', icon: 'icon-search', click: () => console.log('Search') },
-  { label: 'Orders', icon: 'icon-order', to: '/orders' },
+  { label: 'Orders', icon: 'icon-order', to: '/orders', click: () => console.log('orders') },
   { label: 'Favourites', icon: 'icon-heart', to: '/favourites' }
 ]
 
 const currentLocaleName = computed(() => {
-  
-  
   return locales.value.find(l => l.code === locale.value)?.code.toUpperCase() || 'EN'
 })
 
@@ -55,7 +53,7 @@ const switchLocale = (code: 'uz' | 'ru' | 'en') => {
       <div class="flex items-center gap-[16px]">
         <!-- Search, Orders, Favourites -->
         <component
-          :is="item.to ? 'NuxtLink' : 'button'"
+          :is="item.to ? 'NuxtLinkLocale' : 'button'"
           v-for="item in rightActions"
           :key="item.label"
           :to="item.to ? localePath(item.to) : undefined"
