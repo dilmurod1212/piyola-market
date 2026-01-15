@@ -15,8 +15,8 @@ const images = computed(() => {
 
   // Prefer Active SKU images if available
   if (props.activeSku) {
-      if (props.activeSku.main_image) imgs.push(props.activeSku.main_image)
-      if (props.activeSku.images?.length) imgs.push(...props.activeSku.images)
+    if (props.activeSku.main_image) imgs.push(props.activeSku.main_image)
+    if (props.activeSku.images?.length) imgs.push(...props.activeSku.images)
   }
 
   // Fallback to Product images if SKU has no images (or if no SKU)
@@ -25,8 +25,8 @@ const images = computed(() => {
   // But if SKU only has 1 main image, maybe we still want to show generic product images?
   // Let's stick to: If SKU has images, use them. If not, use product images.
   if (imgs.length === 0) {
-      if (props.product.main_image) imgs.push(props.product.main_image)
-      if (props.product.product_images?.length) imgs.push(...props.product.product_images)
+    if (props.product.main_image) imgs.push(props.product.main_image)
+    if (props.product.product_images?.length) imgs.push(...props.product.product_images)
   }
 
   return imgs.length ? imgs : ['/placeholder.png']
@@ -37,10 +37,11 @@ const activeIndex = ref(0)
 
 // Reset index when images change (e.g. SKU change)
 watch(images, () => {
-    activeIndex.value = 0
-    if (carousel.value?.emblaApi) {
-        carousel.value.emblaApi.scrollTo(0)
-    }
+  activeIndex.value = 0
+
+  if (carousel.value?.emblaApi) {
+    carousel.value.emblaApi.scrollTo(0)
+  }
 })
 
 function onClickPrev() {
@@ -91,7 +92,7 @@ const selectImage = (index: number) => {
     </div>
 
     <!-- Main Carousel -->
-    <div class="flex-1 relative rounded-2xl bg-white dark:bg-neutral-800 md:h-[698px] group">
+    <div class="flex-1 relative rounded-2xl bg-white dark:bg-neutral-800 md:max-h-[698px] group">
       <UCarousel
         ref="carousel"
         v-slot="{ item }"
@@ -111,7 +112,7 @@ const selectImage = (index: number) => {
         <NuxtImg
           :src="item"
           :alt="(props.product.name as any)[locale]"
-          class="object-cover min-h-[698px]"
+          class="object-cover min-h-[698px] rounded-2xl"
           draggable="false"
         />
       </UCarousel>

@@ -45,3 +45,7 @@
   --ui-container-max-width: 1270px;
   --ui-container-padding: 15px;
 }
+
+button {
+  cursor: pointer;
+}

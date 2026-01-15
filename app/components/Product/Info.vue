@@ -8,6 +8,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:sku', sku: ProductSku): void
+  (e: 'open-specs'): void
 }>()
 
 const { locale } = useI18n()
@@ -77,8 +78,9 @@ const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 // Installment Calculator logic
 const installmentPeriod = ref(24)
 const monthlyPayment = computed(() => {
-  return Math.round(price.value / 24 * 1.2)
+  return Math.round(price.value / installmentPeriod.value * 1.2)
 })
+
 </script>
 
 <template>
@@ -89,7 +91,10 @@ const monthlyPayment = computed(() => {
         {{ getLoc(props.product.name) }}
       </h1>
 
-      <div class="flex items-center gap-4 text-sm">
+      <div
+        v-if=" product.reviews_count"
+        class="flex items-center gap-4 text-sm"
+      >
         <div class="flex items-center text-gray-400">
           <UIcon
             name="i-heroicons-star-solid"
@@ -97,7 +102,7 @@ const monthlyPayment = computed(() => {
           />
           <span class="ml-1 text-neutral-900 dark:text-white">5.0</span>
           <span class="mx-1 text-neutral-400">•</span>
-          <span class="text-neutral-900 dark:text-white cursor-pointer">{{ props.product.skus?.length || 0 }} SKUs</span>
+          <span class="text-neutral-900 dark:text-white cursor-pointer">{{ product.reviews_count || 0 }} reviews</span>
         </div>
       </div>
     </div>
@@ -106,6 +111,28 @@ const monthlyPayment = computed(() => {
       v-model="selectedSku"
       :product="product"
     />
+
+    <!-- Description & Specs Trigger -->
+    <div v-if="getLoc(product.description) || product.characteristics?.length">
+      <div
+        class="w-full bg-[#F7F7F7] cursor-pointer dark:bg-neutral-800/50 rounded-2xl p-4 flex items-center justify-between text-neutral-900 dark:text-white transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
+        @click="emit('open-specs')"
+      >
+        <div class="flex items-center gap-3">
+          <UIcon
+            name="i-heroicons-information-circle"
+            class="w-6 h-6 text-black"
+          />
+          <span class="font-medium text-black">Xususiyatlar va tavsif</span>
+        </div>
+        <UIcon
+          name="i-heroicons-chevron-right"
+          class="w-5 h-5 text-black"
+        />
+      </div>
+
+      <!-- Specs Drawer -->
+    </div>
 
     <!-- Price Card -->
     <div class="p-6 rounded-3xl bg-[#F7F7F7] dark:bg-neutral-800/50 space-y-6">
@@ -140,16 +167,23 @@ const monthlyPayment = computed(() => {
         <p class="text-xs text-neutral-500 mb-1">
           Muddatli to'lov
         </p>
-        <div class="bg-[#EAEAEA] dark:bg-neutral-800 rounded-2xl p-1 border border-neutral-100 dark:border-neutral-700 inline-flex gap-2 mb-2 overflow-x-auto scrollbar-hide">
-          <button
-            v-for="m in [24, 12, 6, 3]"
+        <div class="bg-[#EAEAEA] dark:bg-neutral-800 rounded-2xl p-1 border border-neutral-100 dark:border-neutral-700 inline-flex mb-2 overflow-x-auto scrollbar-hide">
+          <template
+            v-for="(m, index) in [24, 12, 6, 3]"
             :key="m"
-            class="px-4 py-3 rounded-xl leading-4 font-medium whitespace-nowrap transition-colors cursor-pointer"
-            :class="installmentPeriod === m ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-600'"
-            @click="installmentPeriod = m"
           >
-            {{ m }} oy
-          </button>
+            <div
+              v-if="index !== 0"
+              class="w-px h-4 bg-[#DEDCD8] self-center"
+            />
+            <button
+              class="px-4 py-3 rounded-xl leading-4 font-medium whitespace-nowrap transition-colors cursor-pointer"
+              :class="installmentPeriod === m ? 'bg-neutral-900 text-white' : 'bg-[#EAEAEA] text-[#8F8FA1]'"
+              @click="installmentPeriod = m"
+            >
+              {{ m }} oy
+            </button>
+          </template>
         </div>
         <div class="font-medium text-xl text-neutral-900 dark:text-white">
           {{ formatPrice(monthlyPayment) }} so'm / {{ installmentPeriod }} oy
@@ -163,6 +197,7 @@ const monthlyPayment = computed(() => {
           variant="solid"
           size="xl"
           class="justify-center rounded-[14px]"
+          :ui="{ base: 'h-12' }"
         >
           Add to Cart
         </UButton>
@@ -171,6 +206,7 @@ const monthlyPayment = computed(() => {
           variant="solid"
           size="xl"
           class="justify-center rounded-[14px] text-neutral-900 bg-secondary-500!"
+          :ui="{ base: 'h-12' }"
         >
           Checkout Now
         </UButton>

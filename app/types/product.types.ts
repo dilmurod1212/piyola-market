@@ -96,11 +96,10 @@ export interface Product {
   created_at: string
   updated_at: string
   slug: string | null
-
+  reviews_count: number
   product_images: string[]
   characteristics: ProductCharacteristic[]
   badges: unknown[] // can be typed later
-
   category: Category
   brand: Brand
   skus: ProductSku[]
