@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import Breadcrumbs from '~/components/App/Breadcrumbs.vue'
+import CheckoutSummary from '~/components/Checkout/Summary.vue'
+import CheckoutInstallment from '~/components/Checkout/Installment.vue'
 import { CartService } from '~/services/cart.api'
-import type { CartItem, CartResponse } from '~/types/cart.types'
+import type { CartItem, CartResponse, CheckoutPayload } from '~/types/cart.types'
 
 const { t } = useI18n()
 
@@ -11,18 +13,51 @@ const breadcrumbs = [
 ]
 
 const items = ref<CartItem[]>([])
+const selectedIds = ref<number[]>([])
 const isLoading = ref(true)
 
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
 const totalItems = computed(() => items.value.reduce((acc, item) => acc + item.quantity, 0))
-const totalPrice = computed(() => items.value.reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0))
+const selectedCount = computed(() => items.value.filter(i => selectedIds.value.includes(i.product_sku_id)).reduce((acc, item) => acc + item.quantity, 0))
+const totalPrice = computed(() => items.value.filter(i => selectedIds.value.includes(i.product_sku_id)).reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0))
+
+const isAllSelected = computed({
+  get: () => !!items.value.length && selectedIds.value.length === items.value.length,
+  set: (val) => {
+    if (val) {
+      selectedIds.value = items.value.map(i => i.product_sku_id)
+    } else {
+      selectedIds.value = []
+    }
+  }
+})
+
+const isInstallmentActive = ref(false)
+const installmentDuration = ref(24)
+
+const monthlyPayment = computed(() => {
+  // Simple calculation for demo purposes
+  return Math.round(totalPrice.value / installmentDuration.value)
+})
+
+const toggleSelection = (skuId: number, selected: boolean) => {
+  if (selected) {
+    if (!selectedIds.value.includes(skuId)) {
+      selectedIds.value.push(skuId)
+    }
+  } else {
+    selectedIds.value = selectedIds.value.filter(id => id !== skuId)
+  }
+}
 
 const fetchCart = async () => {
   isLoading.value = true
   try {
     const res = await CartService.getCart() as CartResponse
     items.value = res?.items || []
+    // Initialize selection: default all selected or keep existing
+    selectedIds.value = items.value.map(i => i.product_sku_id)
   } catch (err) {
     console.error('Failed to fetch cart:', err)
     items.value = []
@@ -49,10 +84,31 @@ const removeItem = async (skuId: number) => {
   if (!item) return
   try {
     await CartService.deleteItem(item.id)
+    selectedIds.value = selectedIds.value.filter(id => id !== skuId)
     await fetchCart()
   } catch (err) {
     console.error('Failed to remove item:', err)
   }
+}
+
+const handleCheckout = () => {
+  const selectedItems = items.value.filter(i => selectedIds.value.includes(i.product_sku_id))
+
+  if (!selectedItems.length) return
+
+  const payload: CheckoutPayload = {
+    items: selectedItems,
+    installment: {
+      active: isInstallmentActive.value,
+      duration: isInstallmentActive.value ? installmentDuration.value : null
+    }
+  }
+
+  const STORAGE_KEY = 'checkout_payload'
+  localStorage.removeItem(STORAGE_KEY)
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+
+  navigateTo('/checkout')
 }
 
 onMounted(() => {
@@ -115,12 +171,12 @@ onMounted(() => {
 
           <div class="mt-4 flex gap-4 items-center">
             <UCheckbox
+              v-model="isAllSelected"
               size="xl"
               label="Barcha mahsulotlarni tanlash"
-              :model-value="true"
             />
             <span class="text-gray text-sm font-medium leading-5">
-              {{ totalItems }} ta mahsulot tanlandi
+              {{ selectedCount }} ta mahsulot tanlandi
             </span>
           </div>
 
@@ -131,7 +187,9 @@ onMounted(() => {
               v-for="item in items"
               :key="item.id"
               :item="item"
+              :model-value="selectedIds.includes(item.product_sku_id)"
               selectable
+              @update:model-value="(val) => toggleSelection(item.product_sku_id, val)"
               @remove="removeItem(item.product_sku_id)"
               @update:quantity="(val) => updateQuantity(item.product_sku_id, val)"
             />
@@ -139,28 +197,32 @@ onMounted(() => {
         </div>
 
         <!-- Right Side: Summary -->
-        <div class="p-6 rounded-3xl bg-secondary-50 lg:w-[400px] shrink-0 h-fit">
-          <h3 class="text-lg font-bold mb-4">Buyurtma xulosasi</h3>
-          <div class="space-y-2 text-sm">
-            <div class="flex justify-between">
-              <span class="text-gray-500">Mahsulotlar soni:</span>
-              <span>{{ totalItems }} ta</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-gray-500">Yetkazib berish:</span>
-              <span class="text-green-600 font-medium">Bepul</span>
-            </div>
-          </div>
-          <div class="flex justify-between items-center font-bold text-lg mt-4 pt-4 border-t">
-            <span>Jami:</span>
-            <span>{{ formatPrice(totalPrice) }} so‘m</span>
-          </div>
+        <div class="lg:w-[400px] shrink-0 space-y-4">
+          <CheckoutSummary
+            :total-items="selectedCount"
+            :total-price="totalPrice"
+            :discount="0"
+            :promo-discount="0"
+          />
+
+          <CheckoutInstallment
+            v-model="isInstallmentActive"
+            v-model:duration="installmentDuration"
+            :monthly-payment="monthlyPayment"
+          />
+
           <UButton
             color="neutral"
-            class="w-full justify-center mt-6 bg-black! text-white rounded-xl h-12"
-            to="/checkout"
+            class="w-full justify-center bg-black! text-white rounded-[20px] h-14 text-base font-bold"
+            @click="handleCheckout"
           >
             Rasmiylashtirishga o'tish
+            <template #trailing>
+              <UIcon
+                name="i-heroicons-arrow-right"
+                class="w-5 h-5 ml-1"
+              />
+            </template>
           </UButton>
         </div>
       </div>
@@ -174,8 +236,12 @@ onMounted(() => {
           name="i-heroicons-shopping-cart"
           class="w-16 h-16 text-gray-400 mb-4"
         />
-        <h2 class="text-2xl font-bold mb-2">Savatingiz bo'sh</h2>
-        <p class="text-gray-500 mb-6">Siz birorta ham mahsulot qo'shmadingiz</p>
+        <h2 class="text-2xl font-bold mb-2">
+          Savatingiz bo'sh
+        </h2>
+        <p class="text-gray-500 mb-6">
+          Siz birorta ham mahsulot qo'shmadingiz
+        </p>
         <UButton
           to="/"
           color="neutral"

@@ -23,3 +23,11 @@ export interface CartResponse {
   updated_at: string
   items: CartItem[]
 }
+
+export interface CheckoutPayload {
+  items: CartItem[]
+  installment: {
+    active: boolean
+    duration: number | null
+  }
+}

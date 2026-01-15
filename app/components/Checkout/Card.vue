@@ -4,17 +4,23 @@ import type { CartItem } from '~/types/cart.types'
 const props = defineProps<{
   item: CartItem
   selectable?: boolean
+  modelValue?: boolean
 }>()
 
-const emit = defineEmits(['remove', 'update:quantity'])
+const emit = defineEmits(['remove', 'update:quantity', 'update:modelValue'])
 
 const { locale } = useI18n()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 const formatPrice = (val: string | number) => Number(val).toLocaleString('uz-UZ')
 
 const quantity = computed({
-  get: () => props.item.quantity,
-  set: (val) => emit('update:quantity', val)
+  get: () => Number(props.item.quantity),
+  set: (val) => {
+    const nextVal = Number(val)
+    if (nextVal !== Number(props.item.quantity)) {
+      emit('update:quantity', nextVal)
+    }
+  }
 })
 
 const handleRemove = () => {
@@ -23,9 +29,13 @@ const handleRemove = () => {
 </script>
 
 <template>
-  <div class="rounded-[20px] p-4 bg-secondary-50 flex gap-4 border border-transparent hover:border-neutral-200 transition-colors">
+  <div class="rounded-[20px] px-[14px] py-[18px] bg-[#F7F7F7] flex gap-4 border border-transparent hover:border-neutral-200 transition-colors">
     <div v-if="selectable">
-      <UCheckbox size="xl" />
+      <UCheckbox
+        size="xl"
+        :model-value="modelValue"
+        @update:model-value="(val) => $emit('update:modelValue', val)"
+      />
     </div>
     <div class="flex gap-3 flex-1 overflow-hidden">
       <NuxtImg
@@ -41,17 +51,15 @@ const handleRemove = () => {
             <div class="flex shrink-0">
               <UButton
                 variant="link"
+                icon="i-lucide-heart"
                 color="neutral"
-              >
-                <i class="icon-heart" />
-              </UButton>
+              />
               <UButton
                 variant="link"
-                color="error"
+                color="neutral"
+                icon="i-lucide-trash-2"
                 @click="handleRemove"
-              >
-                <i class="i-heroicons-trash w-5 h-5" />
-              </UButton>
+              />
             </div>
           </div>
           <div
