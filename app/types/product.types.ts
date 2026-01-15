@@ -105,3 +105,24 @@ export interface Product {
   skus: ProductSku[]
 }
 export type ProductsResponse = PaginatedResponse<Product>
+
+// ---------- Calculation ----------
+export interface PaymentProvider {
+  name: LocaleText
+  code: string
+  logo: string
+}
+
+export interface CalculationPeriod {
+  period: number
+  commission_percent: number
+  base_amount: number
+  commission_amount: number
+  total_amount: number
+  monthly_payment: number
+}
+
+export interface ProductCalculation {
+  provider: PaymentProvider
+  calculations: CalculationPeriod[]
+}

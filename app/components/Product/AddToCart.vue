@@ -1,0 +1,122 @@
+<script setup lang="ts">
+import { useCartStore } from '~/stores/cart'
+import type { Product, ProductSku } from '~/types/product.types'
+
+const props = defineProps<{
+  product: Product
+  sku: ProductSku | undefined
+}>()
+
+const cartStore = useCartStore()
+const localePath = useLocalePath()
+const router = useRouter()
+
+const isInCart = computed(() => {
+  if (!props.sku) return false
+  return cartStore.isInCart(props.sku.id)
+})
+
+const cartItem = computed(() => {
+  if (!props.sku) return null
+  return cartStore.getItem(props.sku.id)
+})
+
+const handleAddToCart = () => {
+  if (props.product && props.sku) {
+    cartStore.addItem(props.product, props.sku)
+  }
+}
+
+const handleBuyNow = () => {
+  if (props.product && props.sku) {
+    if (!isInCart.value) {
+      cartStore.addItem(props.product, props.sku)
+    }
+    router.push(localePath('/checkout'))
+  }
+}
+
+const handleGoToCart = () => {
+  router.push(localePath('/cart'))
+}
+
+const increment = () => {
+  if (props.sku) {
+    cartStore.updateQuantity(props.sku.id, (cartItem.value?.quantity || 0) + 1)
+  }
+}
+
+const decrement = () => {
+  if (props.sku) {
+    cartStore.updateQuantity(props.sku.id, (cartItem.value?.quantity || 1) - 1)
+  }
+}
+</script>
+
+<template>
+  <div class="grid grid-cols-2 gap-3 mt-2">
+    <!-- Left Action: Buy Now OR Counter -->
+    <div v-if="!isInCart">
+      <UButton
+        color="neutral"
+        variant="solid"
+        size="xl"
+        class="w-full justify-center rounded-[14px] text-neutral-900 bg-[#EAEAEA]! border-none"
+        :ui="{ base: 'h-12' }"
+        @click="handleBuyNow"
+      >
+        Hozir sotib olish
+      </UButton>
+    </div>
+    <div
+      v-else
+      class="flex items-center justify-between bg-[#EAEAEA] rounded-[14px] h-12 px-2"
+    >
+      <UButton
+        color="neutral"
+        variant="ghost"
+        icon="i-heroicons-minus"
+        class="rounded-lg text-neutral-900"
+        @click="decrement"
+      />
+      <span class="font-medium text-neutral-900">{{ cartItem?.quantity }}</span>
+      <UButton
+        color="neutral"
+        variant="ghost"
+        icon="i-heroicons-plus"
+        class="rounded-lg text-neutral-900"
+        @click="increment"
+      />
+    </div>
+
+    <!-- Right Action: Add to Cart OR Go to Cart -->
+    <UButton
+      v-if="!isInCart"
+      color="neutral"
+      variant="solid"
+      size="xl"
+      class="justify-center rounded-[14px] text-white bg-black!"
+      :ui="{ base: 'h-12' }"
+      @click="handleAddToCart"
+    >
+      Savatga qo'shish
+    </UButton>
+    <UButton
+      v-else
+      color="neutral"
+      variant="solid"
+      size="xl"
+      class="justify-center rounded-[14px] text-white bg-black!"
+      :ui="{ base: 'h-12' }"
+      @click="handleGoToCart"
+    >
+      Savatga o'tish
+      <template #trailing>
+        <UIcon
+          name="i-heroicons-arrow-right"
+          class="w-5 h-5"
+        />
+      </template>
+    </UButton>
+  </div>
+</template>

@@ -1,28 +1,46 @@
 <script setup lang="ts">
 import type { Product, ProductSku } from '~/types/product.types'
 import { cleanHTMLContent } from '~/utils'
+import { ProductService } from '~/services/product.api'
+import { useCartStore } from '~/stores/cart'
 
 const route = useRoute()
 const config = useRuntimeConfig()
+const { locale } = useI18n()
 const slug = route.params.slug as string
 
 const product = ref<Product | null>(null)
+const currentSku = ref<ProductSku | undefined>(undefined)
+const isDrawerOpen = ref(false)
+const calculations = ref<any>(null)
+const cartStore = useCartStore()
 
 const { data, status } = await useAsyncData<Product>(
   `product_${slug}`,
   (_nuxtApp, { signal }) => $fetch(`${config.public.apiBase}/v1/_c/products/${slug}`, { signal })
 )
-console.log(data.value, 'data')
 
 if (data.value && data.value) {
   product.value = data.value
 }
 
-// SEO
-const { locale } = useI18n()
+const price = computed(() => {
+  const sku = currentSku.value || product.value?.skus?.[0]
+  if (!sku) return 0
 
-// Active SKU state raised from ProductInfo
-const currentSku = ref<ProductSku | undefined>(undefined)
+  const base = Number(sku.sale_price ?? sku.price ?? 0)
+  const discount = Number(sku.discount || 0)
+  const type = sku.discount_type
+
+  if (discount > 0) {
+    if (type === 'percent') {
+      return base - (base * (discount / 100))
+    } else {
+      return base - discount
+    }
+  }
+  return base
+})
 
 const breadcrumbs = computed(() => {
   return [
@@ -47,26 +65,26 @@ useSeoMeta({
   'product:price:currency': 'UZS'
 })
 
-const isDrawerOpen = ref(false)
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
-const price = computed(() => {
-  const sku = currentSku.value || product.value?.skus?.[0]
-  if (!sku) return 0
-
-  const base = Number(sku.sale_price ?? sku.price ?? 0)
-  const discount = Number(sku.discount || 0)
-  const type = sku.discount_type
-
-  if (discount > 0) {
-    if (type === 'percent') {
-      return base - (base * (discount / 100))
-    } else {
-      return base - discount
+const fetchCalculations = async () => {
+  if (price.value > 0) {
+    try {
+      calculations.value = await ProductService.calculateProduct(price.value)
+    } catch (err) {
+      console.error('Failed to fetch calculations:', err)
     }
   }
-  return base
+}
+
+watch(price, () => {
+  fetchCalculations()
+}, { immediate: true })
+
+onMounted(() => {
+  fetchCalculations()
+  cartStore.fetchCart()
 })
 </script>
 
@@ -100,6 +118,7 @@ const price = computed(() => {
 
           <ProductInfo
             :product="product"
+            :calculations="calculations"
             @update:sku="(sku) => currentSku = sku"
             @open-specs="isDrawerOpen = true"
           />

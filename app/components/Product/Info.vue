@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Product, ProductSku } from '~/types/product.types'
+import type { Product, ProductSku, ProductCalculation } from '~/types/product.types'
 
 // Props & Emits
 const props = defineProps<{
   product: Product
+  calculations?: ProductCalculation
 }>()
 
 const emit = defineEmits<{
@@ -76,8 +77,27 @@ const discountLabel = computed(() => currentPriceData.value.discountLabel)
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
 // Installment Calculator logic
-const installmentPeriod = ref(24)
-const monthlyPayment = computed(() => {
+const installmentPeriod = ref(6)
+
+// Set default period from prop if available
+watch(() => props.calculations, (newCalc) => {
+  if (newCalc?.calculations?.length) {
+    const defaultPeriod = newCalc?.calculations?.[0]?.period || 6
+    if (!newCalc.calculations.some((c: any) => c.period === installmentPeriod.value)) {
+      installmentPeriod.value = defaultPeriod
+    }
+  }
+}, { immediate: true })
+
+const currentCalculation = computed(() => {
+  return props.calculations?.calculations?.find((c: any) => c.period === installmentPeriod.value)
+})
+
+const displayMonthlyPayment = computed(() => {
+  if (currentCalculation.value) {
+    return currentCalculation.value.monthly_payment || 0
+  }
+  // Fallback to old hardcoded logic if no calculations provided
   return Math.round(price.value / installmentPeriod.value * 1.2)
 })
 
@@ -163,14 +183,14 @@ const monthlyPayment = computed(() => {
       </div>
 
       <!-- Installment -->
-      <div>
+      <div v-if="calculations?.calculations?.length">
         <p class="text-xs text-neutral-500 mb-1">
-          Muddatli to'lov
+          Muddatli to'lov ({{ calculations?.provider?.name[locale] }})
         </p>
         <div class="bg-[#EAEAEA] dark:bg-neutral-800 rounded-2xl p-1 border border-neutral-100 dark:border-neutral-700 inline-flex mb-2 overflow-x-auto scrollbar-hide">
           <template
-            v-for="(m, index) in [24, 12, 6, 3]"
-            :key="m"
+            v-for="(calc, index) in calculations.calculations"
+            :key="calc.period"
           >
             <div
               v-if="index !== 0"
@@ -178,39 +198,23 @@ const monthlyPayment = computed(() => {
             />
             <button
               class="px-4 py-3 rounded-xl leading-4 font-medium whitespace-nowrap transition-colors cursor-pointer"
-              :class="installmentPeriod === m ? 'bg-neutral-900 text-white' : 'bg-[#EAEAEA] text-[#8F8FA1]'"
-              @click="installmentPeriod = m"
+              :class="installmentPeriod === calc.period ? 'bg-neutral-900 text-white' : 'bg-[#EAEAEA] text-gray'"
+              @click="installmentPeriod = calc.period"
             >
-              {{ m }} oy
+              {{ calc.period }} oy
             </button>
           </template>
         </div>
         <div class="font-medium text-xl text-neutral-900 dark:text-white">
-          {{ formatPrice(monthlyPayment) }} so'm / {{ installmentPeriod }} oy
+          {{ formatPrice(displayMonthlyPayment) }} so'm / {{ installmentPeriod }} oy
         </div>
       </div>
 
       <!-- Actions -->
-      <div class="grid grid-cols-2 gap-3 mt-2">
-        <UButton
-          color="primary"
-          variant="solid"
-          size="xl"
-          class="justify-center rounded-[14px]"
-          :ui="{ base: 'h-12' }"
-        >
-          Add to Cart
-        </UButton>
-        <UButton
-          color="secondary"
-          variant="solid"
-          size="xl"
-          class="justify-center rounded-[14px] text-neutral-900 bg-secondary-500!"
-          :ui="{ base: 'h-12' }"
-        >
-          Checkout Now
-        </UButton>
-      </div>
+      <ProductAddToCart
+        :product="product"
+        :sku="selectedSku"
+      />
     </div>
   </div>
 </template>

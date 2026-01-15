@@ -1,4 +1,4 @@
-import type { ProductsResponse, Product } from '~/types/product.types'
+import type { ProductsResponse, Product, ProductCalculation } from '~/types/product.types'
 
 export const ProductService = {
   getProducts(params: any = {}) {
@@ -17,6 +17,14 @@ export const ProductService = {
   getSimilarProducts(id: number) {
     return useApi<ProductsResponse>(`/v1/_c/products/${id}/similar`, {
       query: { limit: 5 }
+    })
+  },
+  calculateProduct(amount: number, provider = 'uzum') {
+    return useApi<ProductCalculation>(`/v1/_c/products/calc`, {
+      query: {
+        amount,
+        provider
+      }
     })
   }
 }
