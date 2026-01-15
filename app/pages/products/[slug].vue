@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Product, ProductSku } from '~/types/product.types'
+import { cleanHTMLContent } from '~/utils'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -165,13 +166,13 @@ const price = computed(() => {
               <div
                 v-for="(spec, i) in product.characteristics"
                 :key="i"
-                class="flex items-baseline overflow-hidden"
+                class="flex items-start justify-between gap-3 py-1"
               >
-                <div class="text-[#8F8FA1] text-sm whitespace-nowrap">
+                <div class="text-[#8F8FA1] text-sm whitespace-nowrap shrink-0">
                   {{ spec.label[locale] }}
                 </div>
-                <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mx-2 relative top-[-4px]" />
-                <div class="text-neutral-900 dark:text-white font-medium text-sm text-right">
+                <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mt-[14px] min-w-[20px]" />
+                <div class="text-neutral-900 dark:text-white font-medium text-sm text-right wrap-break-word min-w-0">
                   {{ spec.title[locale] }}
                 </div>
               </div>
@@ -183,8 +184,8 @@ const price = computed(() => {
               Tavsif
             </h3>
             <div
-              class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none"
-              v-html="getLoc(product.description)"
+              class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none wrap-break-word"
+              v-html="cleanHTMLContent(getLoc(product.description))"
             />
           </div>
         </div>

@@ -39,7 +39,7 @@ const navigations = ref([
 </script>
 
 <template>
-  <UContainer class="bg-[#F6F6F9] min-h-screen">
+  <UContainer class="bg-gray min-h-screen">
     <div class="py-5">
       <Breadcrumbs
         v-bind="{ items }"

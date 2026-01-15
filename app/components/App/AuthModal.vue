@@ -1,0 +1,252 @@
+<script setup lang="ts">
+import { AuthService } from '~/services/auth.api'
+import { useAuthStore } from '~/stores/auth'
+import type { AuthResponse } from '~/types/auth.types'
+import type { Ref } from 'vue'
+
+const authStore = useAuthStore()
+const toast = useToast()
+
+const step = ref<'phone' | 'otp'>('phone')
+const phone = ref('')
+const otp = ref([])
+const hasAccountResponse: Ref<AuthResponse | null> = ref(null)
+const loading = ref(false)
+const timer = ref(60)
+const timerInterval = ref<any>(null)
+const error = ref('')
+
+const formattedPhone = computed(() => {
+  const cleaned = phone.value.replace(/\D/g, '')
+  if (cleaned.startsWith('998')) {
+    const match = cleaned.match(/^998(\d{2})(\d{3})(\d{2})(\d{2})$/)
+    if (match) {
+      return `+998 ${match[1]} ${match[2]}-${match[3]}-${match[4]}`
+    }
+  }
+  return phone.value
+})
+
+const startTimer = () => {
+  timer.value = 60
+  if (timerInterval.value) clearInterval(timerInterval.value)
+  timerInterval.value = setInterval(() => {
+    if (timer.value > 0) {
+      timer.value--
+    } else {
+      clearInterval(timerInterval.value)
+    }
+  }, 1000)
+}
+
+const handleSendOtp = async () => {
+  const cleanedPhone = phone.value.replace(/\D/g, '')
+  if (cleanedPhone.length < 9) {
+    error.value = 'Raqam noto\'g\'ri'
+    return
+  }
+
+  loading.value = true
+  error.value = ''
+  try {
+    const fullPhone = cleanedPhone.startsWith('998') ? cleanedPhone : `998${cleanedPhone}`
+    hasAccountResponse.value = await AuthService.hasAccount(fullPhone)
+    await AuthService.sendCode(fullPhone)
+    step.value = 'otp'
+    authStore.authPhone = fullPhone
+    startTimer()
+  } catch (err: any) {
+    // error.value = err.data?.message || 'Xatolik yuz berdi'
+    // toast.add({
+    //   title: 'Xatolik',
+    //   description: error.value,
+    //   color: 'error'
+    // })
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleOtpInput = async (value: string[]) => {
+  const code = value.join('')
+  if (code.length < 4) return
+
+  loading.value = true
+  error.value = ''
+  try {
+    if (hasAccountResponse.value?.status) {
+      const response = await AuthService.login(authStore.authPhone, code)
+      authStore.setToken(response.access_token)
+      authStore.setUser(response.user)
+      authStore.closeModal()
+    } else {
+      const response = await AuthService.register(authStore.authPhone, code)
+      authStore.setToken(response.access_token)
+      authStore.setUser(response.user)
+      authStore.closeModal()
+    }
+
+    toast.add({
+      title: 'Muvaffaqiyatli',
+      description: 'Tizimga kirdingiz',
+      color: 'success'
+    })
+    // Reset state
+    step.value = 'phone'
+    phone.value = ''
+    otp.value = []
+  } catch (err) {
+    console.log(err)
+  } finally {
+    loading.value = false
+  }
+}
+
+
+const resendOtp = () => {
+  if (timer.value === 0) {
+    handleSendOtp()
+  }
+}
+
+onUnmounted(() => {
+  if (timerInterval.value) clearInterval(timerInterval.value)
+})
+</script>
+
+<template>
+  <UModal
+    v-model:open="authStore.isAuthModalOpen"
+    :ui="{ content: 'sm:max-w-[480px] rounded-[24px] divide-none', header: 'sm:py-6 pb-0!', body: 'sm:pt-5 sm:pb-9 sm:px-6' }"
+  >
+    <template #header>
+      <div class="flex items-center justify-between w-full">
+        <div class="min-w-[40px]">
+          <UButton
+            v-if="step !== 'phone'"
+            color="neutral"
+            variant="ghost"
+            icon="i-heroicons-arrow-left"
+            class="rounded-full bg-[#F4F4F4]! dark:bg-neutral-800!"
+            @click="step = 'phone'"
+          />
+        </div>
+        <div class="min-w-[40px] flex justify-end">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-heroicons-x-mark"
+            class="rounded-full bg-[#F4F4F4]! dark:bg-neutral-800!"
+            @click="authStore.closeModal"
+          />
+        </div>
+      </div>
+    </template>
+    <template #body>
+      <div>
+        <div
+          v-if="step === 'phone'"
+          class="space-y-5"
+        >
+          <div class="text-center">
+            <h2 class="text-2xl font-semibold text-neutral-900 dark:text-white mb-2">
+              Kirish yoki profil yaratish
+            </h2>
+          </div>
+
+          <div>
+            <label class="text-base font-medium text-[#474C54] mb-2 block">Telefon raqamingiz</label>
+            <div class="flex items-center gap-3 bg-gray dark:bg-neutral-800 rounded-2xl px-4 h-14 focus-within:ring-2 focus-within:ring-black dark:focus-within:ring-white transition-all">
+              <div class="flex items-center gap-2 shrink-0 cursor-pointer group">
+                <img
+                  src="https://flagcdn.com/w40/uz.png"
+                  alt="UZ"
+                  class="w-6 h-4 object-cover rounded-sm"
+                >
+                <UIcon
+                  name="i-heroicons-chevron-down-20-solid"
+                  class="w-4 h-4 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors"
+                />
+              </div>
+
+              <div class="w-px h-6 bg-neutral-200 dark:bg-neutral-700" />
+
+              <div class="flex items-center gap-2 flex-1">
+                <span class="text-neutral-900 dark:text-white font-medium text-lg shrink-0">+998</span>
+                <input
+                  v-model="phone"
+                  type="tel"
+                  placeholder="00 000-00-00"
+                  class="flex-1 bg-transparent outline-none text-neutral-900 dark:text-white text-lg placeholder:text-neutral-300"
+                  @keyup.enter="handleSendOtp"
+                >
+              </div>
+            </div>
+          </div>
+          <UButton
+            block
+            size="xl"
+            color="neutral"
+            class="h-12 bg-black! text-white! rounded-xl font-medium"
+            :loading="loading"
+            @click="handleSendOtp"
+          >
+            Tasdiqlash kodini olish
+          </UButton>
+        </div>
+
+        <!-- Step 2: OTP -->
+        <div
+          v-else
+          class="space-y-5 text-center"
+        >
+          <div>
+            <h2 class="text-2xl font-semibold text-neutral-900 dark:text-white mb-2">
+              SMS xabardagi kodni kiriting
+            </h2>
+            <p class="text-sm text-neutral-500">
+              Kodni {{ formattedPhone }} raqamiga jo'natdik
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <UPinInput
+              v-model="otp"
+              type="number"
+              size="lg"
+              :length="4"
+              otp
+              :invalid="error"
+              @complete="handleOtpInput"
+            />
+
+            <p
+              v-if="error"
+              class="text-sm text-red-500 font-medium"
+            >
+              {{ error }}
+            </p>
+
+            <div class="pt-4">
+              <p
+                v-if="timer > 0"
+                class="text-sm text-neutral-500"
+              >
+                00:{{ timer.toString().padStart(2, '0') }} dan keyin yangi kodni olish mumkin
+              </p>
+              <UButton
+                v-else
+                variant="subtle"
+                color="neutral"
+                class="bg-neutral-100! text-neutral-900! rounded-xl w-full h-12"
+                @click="resendOtp"
+              >
+                Yana bir bor kodni olish
+              </UButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </UModal>
+</template>
