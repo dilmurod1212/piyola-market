@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia'
-import { AuthService } from '~/services/auth.api'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 30 }) // 30 days

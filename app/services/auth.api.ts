@@ -14,13 +14,13 @@ export const AuthService = {
     })
   },
   login(phone: string, code: string) {
-    return useApi<{ access_token: string }>('/v1/auth/login-otp', {
+    return useApi<VerifyResponse>('/v1/auth/login-otp', {
       method: 'POST',
       body: { contact: phone, code }
     })
   },
   register(phone: string, code: string) {
-    return useApi<{ access_token: string }>('/v1/register', {
+    return useApi<VerifyResponse>('/v1/register', {
       method: 'POST',
       body: { phone, code }
     })

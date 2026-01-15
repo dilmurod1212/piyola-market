@@ -67,7 +67,7 @@ const handleSendOtp = async () => {
   }
 }
 
-const handleOtpInput = async (value: string[]) => {
+const handleOtpInput = async (value: number[]) => {
   const code = value.join('')
   if (code.length < 4) return
 

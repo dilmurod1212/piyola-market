@@ -130,7 +130,7 @@ const handleCheckout = () => {
 
   const authStore = useAuthStore()
 
-  if (!authStore.token) {
+  if (!authStore.user) {
     authStore.openModal()
     return
   }
@@ -157,8 +157,8 @@ onMounted(() => {
 const availableDurations = computed(() => {
   if (!calculationResult.value) return []
   // Extract periods and sort them (e.g. ascending or descending as per design, usually 3, 6, 12, 24)
-  // The design in Installment.vue seemed to have 24, 12, 6, 3 (descending) or arbitrary. 
-  // Let's sort ascending for standard feel, or respect API order. 
+  // The design in Installment.vue seemed to have 24, 12, 6, 3 (descending) or arbitrary.
+  // Let's sort ascending for standard feel, or respect API order.
   // API usually returns sorted, but let's be safe.
   return calculationResult.value.calculations.map(c => c.period).sort((a, b) => a - b)
 })
