@@ -1,13 +1,3 @@
 <script setup lang="ts">
-
+navigateTo('/profile/orders')
 </script>
-
-<template>
-  <UContainer>
-    bu orders page
-  </UContainer>
-</template>
-
-<style scoped>
-
-</style>

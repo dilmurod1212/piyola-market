@@ -26,7 +26,7 @@ const createProduct = async () => {
     })
     console.log('Created:', newProduct)
   } catch (err) {
-    // Note: for manual $fetch, you might want a separate helper 
+    // Note: for manual $fetch, you might want a separate helper
     // or use useApi with immediate: false (available in useFetch/useAsyncData)
   }
 }
@@ -40,22 +40,48 @@ const createProduct = async () => {
     />
 
     <UPageSection title="Fetch List">
-      <div v-if="loading" class="flex items-center gap-2">
-        <UIcon name="i-lucide-loader-2" class="animate-spin" />
+      <div
+        v-if="loading"
+        class="flex items-center gap-2"
+      >
+        <UIcon
+          name="i-lucide-loader-2"
+          class="animate-spin"
+        />
         Loading...
       </div>
 
-      <div v-else-if="error" class="p-4 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg">
+      <div
+        v-else-if="error"
+        class="p-4 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg"
+      >
         <p>Error: {{ error.message }}</p>
-        <UButton color="error" variant="soft" class="mt-2" @click="refresh">Retry</UButton>
+        <UButton
+          color="error"
+          variant="soft"
+          class="mt-2"
+          @click="refresh"
+        >
+          Retry
+        </UButton>
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <UCard v-for="item in data" :key="item.id">
+      <div
+        v-else
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        <UCard
+          v-for="item in data"
+          :key="item.id"
+        >
           <template #header>
-            <h3 class="font-bold">{{ item.title }}</h3>
+            <h3 class="font-bold">
+              {{ item.title }}
+            </h3>
           </template>
-          <p class="text-sm text-gray-500">{{ item.description }}</p>
+          <p class="text-sm text-gray-500">
+            {{ item.description }}
+          </p>
           <template #footer>
             <span class="font-mono font-bold">${{ item.price }}</span>
           </template>
@@ -65,10 +91,16 @@ const createProduct = async () => {
 
     <UPageSection title="Watch & Lazy Fetch">
       <div class="flex items-center gap-4 mb-4">
-        <UInput v-model="productId" type="number" label="Product ID" />
-        <UButton @click="refreshProduct">Refresh Single</UButton>
+        <UInput
+          v-model="productId"
+          type="number"
+          label="Product ID"
+        />
+        <UButton @click="refreshProduct">
+          Refresh Single
+        </UButton>
       </div>
-      
+
       <UCard v-if="product">
         <pre class="text-xs">{{ product }}</pre>
       </UCard>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
+
 const { locale, locales } = useI18n()
 const localePath = useLocalePath()
 
@@ -10,7 +12,7 @@ const leftMenu = [
 
 const rightActions = [
   { label: 'Search', icon: 'icon-search', click: () => console.log('Search') },
-  { label: 'Orders', icon: 'icon-order', to: '/orders', click: () => console.log('orders') },
+  { label: 'Orders', icon: 'icon-order', to: '/profile/orders', click: () => console.log('orders') },
   { label: 'Favourites', icon: 'icon-heart', to: '/favourites' }
 ]
 
@@ -53,7 +55,7 @@ const switchLocale = (code: 'uz' | 'ru' | 'en') => {
       <div class="flex items-center gap-[16px]">
         <!-- Search, Orders, Favourites -->
         <component
-          :is="item.to ? 'NuxtLinkLocale' : 'button'"
+          :is="item.to ? NuxtLink : 'button'"
           v-for="item in rightActions"
           :key="item.label"
           :to="item.to ? localePath(item.to) : undefined"
@@ -86,7 +88,7 @@ const switchLocale = (code: 'uz' | 'ru' | 'en') => {
 
         <!-- Profile Dropdown -->
         <UDropdownMenu
-          :items="[[{ label: 'Profile', icon: 'i-lucide-user' }, { label: 'Settings', icon: 'i-lucide-settings' }, { label: 'Logout', icon: 'i-lucide-log-out' }]]"
+          :items="[[{ label: 'Profile', icon: 'i-lucide-user', to: '/profile' }, { label: 'Settings', icon: 'i-lucide-settings' }, { label: 'Logout', icon: 'i-lucide-log-out' }]]"
           :popper="{ placement: 'bottom-end' }"
         >
           <button class="flex flex-col items-center gap-1 min-w-[60px] group">
