@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
 
+import { useAuthStore } from '~/stores/auth'
+
 const { locale, locales } = useI18n()
 const localePath = useLocalePath()
+const authStore = useAuthStore()
 
 const leftMenu = [
   { label: 'Home', to: '/' },
@@ -23,6 +26,20 @@ const currentLocaleName = computed(() => {
 const switchLocale = (code: 'uz' | 'ru' | 'en') => {
   locale.value = code
 }
+
+const handleProfileClick = () => {
+  if (!authStore.user) {
+    authStore.openModal()
+  }
+}
+
+const profileItems = computed(() => [
+  [
+    { label: 'Profile', icon: 'i-lucide-user', to: localePath('/profile') },
+    { label: 'Settings', icon: 'i-lucide-settings' },
+    { label: 'Logout', icon: 'i-lucide-log-out', click: () => authStore.logout() }
+  ]
+])
 </script>
 
 <template>
@@ -86,20 +103,37 @@ const switchLocale = (code: 'uz' | 'ru' | 'en') => {
           </button>
         </UDropdownMenu>
 
-        <!-- Profile Dropdown -->
+        <!-- Profile / Login -->
         <UDropdownMenu
-          :items="[[{ label: 'Profile', icon: 'i-lucide-user', to: '/profile' }, { label: 'Settings', icon: 'i-lucide-settings' }, { label: 'Logout', icon: 'i-lucide-log-out' }]]"
+          v-if="authStore.user"
+          :items="profileItems"
           :popper="{ placement: 'bottom-end' }"
         >
-          <button class="flex flex-col items-center gap-1 min-w-[60px] group">
+          <NuxtLinkLocale
+            :to="localePath('/profile')"
+            class="flex flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
+          >
             <i
               class="icon-profile text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
             />
             <span class="font-['Onest'] font-normal text-[12px] leading-[16px] text-neutral-600 dark:text-neutral-400 group-hover:text-green-500 text-center">
               Profile
             </span>
-          </button>
+          </NuxtLinkLocale>
         </UDropdownMenu>
+
+        <button
+          v-else
+          class="flex flex-col items-center gap-1 min-w-[60px] group cursor-pointer"
+          @click="handleProfileClick"
+        >
+          <i
+            class="icon-profile text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
+          />
+          <span class="font-['Onest'] font-normal text-[12px] leading-[16px] text-neutral-600 dark:text-neutral-400 group-hover:text-green-500 text-center">
+            Login
+          </span>
+        </button>
       </div>
     </UContainer>
   </header>

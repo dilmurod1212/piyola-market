@@ -3,7 +3,7 @@ export const useApi = <T = any>(
   options: any = {}
 ) => {
   const config = useRuntimeConfig()
-  const token = useCookie('access_token')
+  const token = useCookie('auth_token')
   const toast = import.meta.client ? useToast() : null
 
   const defaults = {

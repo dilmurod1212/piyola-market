@@ -7,5 +7,6 @@
     </div>
 
     <LayoutFooter />
+    <AppAuthModal />
   </div>
 </template>
