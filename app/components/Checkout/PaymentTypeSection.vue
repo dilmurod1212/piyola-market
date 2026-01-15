@@ -48,5 +48,49 @@ const paymentType = defineModel('type')
         </template>
       </URadioGroup>
     </UFormField>
+    <div
+      v-if="paymentType === 'installment_payment'"
+      class="mt-6"
+    >
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold">
+          Muddatli to’lov ma’lumotlari
+        </h2>
+        <UButton
+          class="rounded-xl px-6"
+          size="lg"
+          variant="soft"
+          label="To’lov muddatini o’zgartirish"
+        />
+      </div>
+      <div
+        class="mt-3 rounded-2xl px-4 py-3 border border-gray-50 grid grid-cols-2 md:grid-cols-4 gap-4"
+      >
+        <div class="space-y-1">
+          <span class="font-normal text-sm text-gray leading-5">Muddatli to’lov</span>
+          <p class="leading-6 font-semibold">
+            Uzum Nasiya
+          </p>
+        </div>
+        <div class="space-y-1">
+          <span class="font-normal text-sm text-gray leading-5">To’lov muddati</span>
+          <p class="leading-6 font-semibold">
+            24 oy
+          </p>
+        </div>
+        <div class="space-y-1">
+          <span class="font-normal text-sm text-gray leading-5">Oylik to’lov</span>
+          <p class="leading-6 font-semibold">
+            13 800 so’m
+          </p>
+        </div>
+        <div class="space-y-1">
+          <span class="font-normal text-sm text-gray leading-5">Jami to’lov</span>
+          <p class="leading-6 font-semibold">
+            1 643 400 so’m
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

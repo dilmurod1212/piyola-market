@@ -44,7 +44,7 @@ const handleClick = () => {
     </div>
     <UButton
       color="neutral"
-      class="w-full justify-center mt-4 bg-black! text-white rounded-2xl h-12"
+      class="w-full justify-center  bg-black! text-white rounded-2xl h-12 text-base mt-4"
       size="lg"
       trailing-icon="i-lucide-arrow-right"
       @click="handleClick"
