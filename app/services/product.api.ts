@@ -13,5 +13,10 @@ export const ProductService = {
     return useApi<ProductsResponse>('/v1/_c/products/random', {
       query: { category_id: categoryId }
     })
+  },
+  getSimilarProducts(id: number) {
+    return useApi<ProductsResponse>(`/v1/_c/products/${id}/similar`, {
+      query: { limit: 5 }
+    })
   }
 }

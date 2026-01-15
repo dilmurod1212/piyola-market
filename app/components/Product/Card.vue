@@ -36,7 +36,7 @@ const formatPrice = (value: number) => {
 
 <template>
   <NuxtLinkLocale
-    :to="`/product/${product.id}`"
+    :to="`/products/${product.slug}`"
     class="group relative flex flex-col max-w-[232px] transition-all duration-500 rounded-xl bg-white dark:bg-neutral-900 border border-transparent dark:hover:border-neutral-700"
   >
     <!-- Image Container with Magic -->

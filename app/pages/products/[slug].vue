@@ -1,0 +1,219 @@
+<script setup lang="ts">
+import type { Product, ProductSku } from '~/types/product.types'
+
+const route = useRoute()
+const config = useRuntimeConfig()
+const slug = route.params.slug as string
+
+const product = ref<Product | null>(null)
+
+const { data, status } = await useAsyncData<Product>(
+  `product_${slug}`,
+  (_nuxtApp, { signal }) => $fetch(`${config.public.apiBase}/v1/_c/products/${slug}`, { signal })
+)
+console.log(data.value, 'data')
+
+if (data.value && data.value) {
+  product.value = data.value
+}
+
+// SEO
+const { locale } = useI18n()
+
+// Active SKU state raised from ProductInfo
+const currentSku = ref<ProductSku | undefined>(undefined)
+
+const breadcrumbs = computed(() => {
+  return [
+    { label: 'Home', to: '/', icon: 'i-heroicons-arrow-left' },
+    { label: (product.value?.name as any)?.[locale.value] || 'Product Details' }
+  ]
+})
+
+useSeoMeta({
+  'title': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
+  'ogTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
+  'description': () => (product.value?.short_description as any)?.[locale.value] || (product.value?.description as any)?.[locale.value] || 'Product description',
+  'ogDescription': () => (product.value?.short_description as any)?.[locale.value] || (product.value?.description as any)?.[locale.value] || 'Product description',
+  'ogImage': () => product.value?.main_image || '/placeholder.png',
+  'twitterCard': 'summary_large_image',
+  'twitterTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
+  'twitterDescription': () => (product.value?.short_description as any)?.[locale.value] || (product.value?.description as any)?.[locale.value] || 'Product description',
+  'twitterImage': () => product.value?.main_image || '/placeholder.png',
+  // @ts-expect-error - Nuxt SEO types might be strict but standard allows simple strings for custom meta
+  'ogType': 'product',
+  'product:price:amount': () => currentSku.value?.sale_price || currentSku.value?.price || product.value?.skus?.[0]?.sale_price || product.value?.skus?.[0]?.price || '0',
+  'product:price:currency': 'UZS'
+})
+
+const isDrawerOpen = ref(false)
+const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
+const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
+
+const price = computed(() => {
+  const sku = currentSku.value || product.value?.skus?.[0]
+  if (!sku) return 0
+
+  const base = Number(sku.sale_price ?? sku.price ?? 0)
+  const discount = Number(sku.discount || 0)
+  const type = sku.discount_type
+
+  if (discount > 0) {
+    if (type === 'percent') {
+      return base - (base * (discount / 100))
+    } else {
+      return base - discount
+    }
+  }
+  return base
+})
+</script>
+
+<template>
+  <div class="py-5">
+    <UContainer>
+      <!-- Breadcrumb -->
+      <div class="mb-6">
+        <AppBreadcrumbs
+          :items="breadcrumbs"
+          separator-icon="i-heroicons-slash"
+        />
+      </div>
+
+      <div
+        v-if="status === 'pending'"
+        class="py-10"
+      >
+        <ProductSkeleton />
+      </div>
+      <div
+        v-else-if="product"
+        class="flex flex-col gap-10"
+      >
+        <!-- Top Section: Gallery + Info -->
+        <div class="grid grid-cols-1 lg:grid-cols-[610px_1fr] gap-5">
+          <ProductGallery
+            :product="product"
+            :active-sku="currentSku"
+          />
+
+          <ProductInfo
+            :product="product"
+            @update:sku="(sku) => currentSku = sku"
+            @open-specs="isDrawerOpen = true"
+          />
+        </div>
+
+        <!-- Middle: Reviews & Specs -->
+        <ProductDetails
+          :product="product"
+          @open-specs="isDrawerOpen = true"
+        />
+
+        <!-- Similar Products -->
+        <SectionsSimilarProducts
+          v-if="product"
+          :product-id="product.id"
+        />
+      </div>
+      <div
+        v-else
+        class="text-center py-20"
+      >
+        Product not found
+      </div>
+    </UContainer>
+    <UDrawer
+      v-model:open="isDrawerOpen"
+      direction="right"
+      :handle="false"
+      :ui="{
+        content: 'max-w-[600px] w-full h-full bg-[#F6F6F9]! flex flex-col',
+        container: 'p-0 m-0 h-full gap-2',
+        header: 'bg-white rounded-b-[24px] px-8 py-6',
+        body: 'bg-white rounded-[24px] flex-1 grow overflow-y-auto px-8 py-6',
+        footer: 'bg-white rounded-t-[24px] px-8 py-6',
+        overlay: 'bg-black/50'
+      }"
+    >
+      <template #header>
+        <div class="flex items-center justify-between w-full">
+          <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
+            Xususiyatlar va tavsif
+          </h2>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-heroicons-x-mark-20-solid"
+            class="rounded-full"
+            @click="isDrawerOpen = false"
+          />
+        </div>
+      </template>
+
+      <template #body>
+        <div
+          v-if="product"
+          class="space-y-8"
+        >
+          <!-- Asosiy Ma'lumotlar (Main Specs) -->
+          <div v-if="product.characteristics?.length">
+            <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
+              Asosiy Ma'lumotlar
+            </h3>
+            <div class="flex flex-col gap-4">
+              <div
+                v-for="(spec, i) in product.characteristics"
+                :key="i"
+                class="flex items-baseline overflow-hidden"
+              >
+                <div class="text-[#8F8FA1] text-sm whitespace-nowrap">
+                  {{ spec.label[locale] }}
+                </div>
+                <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mx-2 relative top-[-4px]" />
+                <div class="text-neutral-900 dark:text-white font-medium text-sm text-right">
+                  {{ spec.title[locale] }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Tavsif (Description) -->
+          <div v-if="getLoc(product.description)">
+            <h3 class="text-base font-bold mb-3 text-neutral-900 dark:text-white">
+              Tavsif
+            </h3>
+            <div
+              class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none"
+              v-html="getLoc(product.description)"
+            />
+          </div>
+        </div>
+      </template>
+
+      <template #footer>
+        <div class="flex items-center justify-between w-full gap-4">
+          <div class="text-2xl font-semibold text-neutral-900 dark:text-white whitespace-nowrap">
+            {{ formatPrice(price) }} so'm
+          </div>
+          <div class="flex gap-2">
+            <UButton
+              color="primary"
+              variant="solid"
+              class="justify-center rounded-xl"
+              size="lg"
+            >
+              Add to Cart
+            </UButton>
+            <UButton
+              variant="subtle"
+              class="justify-center rounded-xl bg-secondary-500! text-neutral-900!"
+              size="lg"
+            >
+              Checkout Now
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </UDrawer>
+  </div>
+</template>

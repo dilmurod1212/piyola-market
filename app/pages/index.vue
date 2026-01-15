@@ -23,7 +23,7 @@ onMounted(async () => {
         :title="category.name[locale]"
         :category-id="category.id"
       />
-      
+
       <!-- Show Banner after second section if it exists -->
       <SectionsBanner
         v-if="index === 1 && commonStore.separateBanners?.image"
