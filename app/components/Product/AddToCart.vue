@@ -2,12 +2,17 @@
 import { useCartStore } from '~/stores/cart'
 import type { Product, ProductSku } from '~/types/product.types'
 
+import { useAuthStore } from '~/stores/auth'
+import { CartService } from '~/services/cart.api'
+import type { CartResponse, CheckoutPayload } from '~/types/cart.types'
+
 const props = defineProps<{
   product: Product
   sku: ProductSku | undefined
 }>()
 
 const cartStore = useCartStore()
+const authStore = useAuthStore()
 const localePath = useLocalePath()
 const router = useRouter()
 
@@ -27,12 +32,40 @@ const handleAddToCart = () => {
   }
 }
 
-const handleBuyNow = () => {
-  if (props.product && props.sku) {
-    if (!isInCart.value) {
-      cartStore.addItem(props.product, props.sku)
+const handleBuyNow = async () => {
+  if (!props.product || !props.sku) return
+
+  if (!authStore.user) {
+    authStore.openModal()
+    return
+  }
+
+  try {
+    // 1. Update cart
+    const res = await CartService.updateCart(props.sku.id, 1) as CartResponse
+    
+    // 2. Find the item
+    const item = res.items.find(i => i.product_sku_id === props.sku!.id)
+    
+    if (item) {
+      // 3. Prepare payload
+      const payload: CheckoutPayload = {
+        items: [item],
+        installment: {
+          active: false,
+          duration: null
+        }
+      }
+
+      // 4. Save & Redirect
+      const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
+      clearCheckoutPayload()
+      saveCheckoutPayload(payload)
+      
+      router.push(localePath('/checkout'))
     }
-    router.push(localePath('/checkout'))
+  } catch (err) {
+    console.error('Failed to process buy now:', err)
   }
 }
 

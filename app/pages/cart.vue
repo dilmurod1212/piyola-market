@@ -170,7 +170,7 @@ watch(availableDurations, (durations) => {
     if (durations.includes(12)) {
       installmentDuration.value = 12
     } else {
-      installmentDuration.value = durations[0]
+      installmentDuration.value = durations[0]!
     }
   }
 })
