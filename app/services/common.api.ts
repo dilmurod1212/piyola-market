@@ -1,4 +1,5 @@
 import type { Banner, Category } from '~/types/other.types'
+import type { District, Region, PaymentProvider } from '~/types/common.types'
 
 export const CommonService = {
   getBanners() {
@@ -9,5 +10,19 @@ export const CommonService = {
     return useApi<Category[]>('/v1/_c/categories', {
       query: params
     })
+  },
+
+  getRegions() {
+    return useApi<Region[]>('/v1/_c/regions')
+  },
+
+  getDistricts(regionId: number) {
+    return useApi<District[]>('/v1/_c/districts', {
+      query: { region_id: regionId }
+    })
+  },
+
+  getPaymentProviders() {
+    return useApi<PaymentProvider[]>('/v1/payment-providers')
   }
 }

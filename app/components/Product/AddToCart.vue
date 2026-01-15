@@ -41,29 +41,35 @@ const handleBuyNow = async () => {
   }
 
   try {
-    // 1. Update cart
-    const res = await CartService.updateCart(props.sku.id, 1) as CartResponse
-    
-    // 2. Find the item
-    const item = res.items.find(i => i.product_sku_id === props.sku!.id)
-    
-    if (item) {
-      // 3. Prepare payload
-      const payload: CheckoutPayload = {
-        items: [item],
-        installment: {
-          active: false,
-          duration: null
-        }
+    // Construct payload directly without API call
+    const item: any = {
+      id: 0, // Temporary ID
+      cart_id: 0,
+      product_sku_id: props.sku.id,
+      quantity: 1,
+      price: props.sku.price,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      product_sku: {
+        ...props.sku,
+        product: props.product
       }
-
-      // 4. Save & Redirect
-      const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
-      clearCheckoutPayload()
-      saveCheckoutPayload(payload)
-      
-      router.push(localePath('/checkout'))
     }
+
+    const payload: CheckoutPayload = {
+      items: [item],
+      installment: {
+        active: false,
+        duration: null
+      }
+    }
+
+    // Save & Redirect
+    const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
+    clearCheckoutPayload()
+    saveCheckoutPayload(payload)
+    
+    router.push(localePath('/checkout'))
   } catch (err) {
     console.error('Failed to process buy now:', err)
   }
