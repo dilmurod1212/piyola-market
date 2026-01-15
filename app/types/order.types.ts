@@ -1,24 +1,22 @@
 import type { LocaleText } from './core.types'
 
-export interface OrderItem {
+export interface OrderProduct {
+  product_id: number
   product_sku_id: number
   quantity: number
-  price: number
 }
 
 export interface OrderPayload {
-  full_name: string
-  phone: string
+  sale_type: 'online' | string
+  payment_type: 'installment' | 'cash' | 'card' | string
+  delivery_price: number
+  payment_provider_id: number
+  installment_months?: number
   region_id: number | null
   district_id: number | null
   address: string
-  payment_method: 'click' | 'payme' | 'uzum' | 'installment' | string
-  items: OrderItem[]
-  installment?: {
-    active: boolean
-    duration: number | null
-    monthly_payment: number
-  }
+  full_name: string
+  products: OrderProduct[]
 }
 
 export interface OrderResponse {
