@@ -4,6 +4,8 @@ import CheckoutSummary from '~/components/Checkout/Summary.vue'
 import CheckoutInstallment from '~/components/Checkout/Installment.vue'
 import { CartService } from '~/services/cart.api'
 import type { CartItem, CartResponse, CheckoutPayload } from '~/types/cart.types'
+import { ProductService } from '~/services/product.api'
+import type { ProductCalculation } from '~/types/product.types'
 
 const { t } = useI18n()
 
@@ -34,11 +36,41 @@ const isAllSelected = computed({
 })
 
 const isInstallmentActive = ref(false)
-const installmentDuration = ref(24)
+const installmentDuration = ref(12) // Default to 12 months as it's common
+const calculationResult = ref<ProductCalculation | null>(null)
+const isCalculating = ref(false)
+
+const calculateInstallments = async () => {
+  if (!totalPrice.value) {
+    calculationResult.value = null
+    return
+  }
+
+  isCalculating.value = true
+  try {
+    const res = await ProductService.calculateProduct(totalPrice.value)
+    calculationResult.value = res
+  } catch (err) {
+    console.error('Failed to calculate installments:', err)
+  } finally {
+    isCalculating.value = false
+  }
+}
+
+watch([totalPrice, isInstallmentActive], ([newPrice, active]) => {
+  if (active && newPrice > 0) {
+    // Debounce or just call it. Since totalPrice changes on user interaction, maybe debounce is better but simple call is fine for now.
+    // Use a small timeout to avoid multiple calls if price updates rapidly (though not likely in cart quantity inputs usually)
+    calculateInstallments()
+  } else if (!active) {
+    calculationResult.value = null
+  }
+})
 
 const monthlyPayment = computed(() => {
-  // Simple calculation for demo purposes
-  return Math.round(totalPrice.value / installmentDuration.value)
+  if (!calculationResult.value || !isInstallmentActive.value) return 0
+  const plan = calculationResult.value.calculations.find(c => c.period === installmentDuration.value)
+  return plan ? plan.monthly_payment : 0
 })
 
 const toggleSelection = (skuId: number, selected: boolean) => {
@@ -93,8 +125,15 @@ const removeItem = async (skuId: number) => {
 
 const handleCheckout = () => {
   const selectedItems = items.value.filter(i => selectedIds.value.includes(i.product_sku_id))
-  
+
   if (!selectedItems.length) return
+
+  const authStore = useAuthStore()
+
+  if (!authStore.token) {
+    authStore.openModal()
+    return
+  }
 
   const payload: CheckoutPayload = {
     items: selectedItems,
@@ -105,15 +144,35 @@ const handleCheckout = () => {
   }
 
   const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
-  
+
   clearCheckoutPayload()
   saveCheckoutPayload(payload)
-  
+
   navigateTo('/checkout')
 }
 
 onMounted(() => {
   fetchCart()
+})
+const availableDurations = computed(() => {
+  if (!calculationResult.value) return []
+  // Extract periods and sort them (e.g. ascending or descending as per design, usually 3, 6, 12, 24)
+  // The design in Installment.vue seemed to have 24, 12, 6, 3 (descending) or arbitrary. 
+  // Let's sort ascending for standard feel, or respect API order. 
+  // API usually returns sorted, but let's be safe.
+  return calculationResult.value.calculations.map(c => c.period).sort((a, b) => a - b)
+})
+
+watch(availableDurations, (durations) => {
+  // If current duration is not in new list, pick the first one (or a default preference like 12)
+  if (durations.length > 0 && !durations.includes(installmentDuration.value)) {
+    // Prefer 12 if available, else first
+    if (durations.includes(12)) {
+      installmentDuration.value = 12
+    } else {
+      installmentDuration.value = durations[0]
+    }
+  }
 })
 </script>
 
@@ -210,11 +269,12 @@ onMounted(() => {
             v-model="isInstallmentActive"
             v-model:duration="installmentDuration"
             :monthly-payment="monthlyPayment"
+            :available-durations="availableDurations"
           />
 
           <UButton
             color="neutral"
-            class="w-full justify-center bg-black! text-white rounded-[20px] h-14 text-base font-bold"
+            class="w-full justify-center bg-black! text-white rounded-2xl h-14 text-base font-bold"
             @click="handleCheckout"
           >
             Rasmiylashtirishga o'tish

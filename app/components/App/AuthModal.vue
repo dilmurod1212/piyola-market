@@ -102,7 +102,6 @@ const handleOtpInput = async (value: string[]) => {
   }
 }
 
-
 const resendOtp = () => {
   if (timer.value === 0) {
     handleSendOtp()
@@ -156,7 +155,7 @@ onUnmounted(() => {
 
           <div>
             <label class="text-base font-medium text-[#474C54] mb-2 block">Telefon raqamingiz</label>
-            <div class="flex items-center gap-3 bg-gray dark:bg-neutral-800 rounded-2xl px-4 h-14 focus-within:ring-2 focus-within:ring-black dark:focus-within:ring-white transition-all">
+            <div class="flex items-center gap-3 rounded-2xl p-4 bg-gray-50 border border-transparent focus:border-gray transition-all focus-within:border-gray focus-within:ring-2 focus-within:ring-black dark:focus-within:ring-white">
               <div class="flex items-center gap-2 shrink-0 cursor-pointer group">
                 <img
                   src="https://flagcdn.com/w40/uz.png"
