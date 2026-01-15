@@ -42,7 +42,7 @@ getOrders()
         color="neutral"
         :content="false"
         :items="tabs"
-        :ui="{ trigger: 'min-w-30', label: '', indicator: 'rounded-lg', list: 'rounded-xl bg-gray' }"
+        :ui="{ trigger: 'min-w-30', label: '', indicator: 'rounded-lg', list: 'rounded-xl bg-muted' }"
       />
     </div>
     <div>

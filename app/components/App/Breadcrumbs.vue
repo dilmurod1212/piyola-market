@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const router = useRouter()
 defineProps<{
   items: {
     label: string
@@ -9,12 +10,27 @@ defineProps<{
 </script>
 
 <template>
-  <UBreadcrumb
-    :items="items"
-    :ui="{
-      list: 'gap-2',
-      item: 'text-[#8F8FA1] text-sm',
-      link: 'text-[#8F8FA1] text-sm'
-    }"
-  />
+  <div class="flex items-center gap-2">
+    <UButton
+      variant="link"
+      @click="router.go(-1)"
+    >
+      <i class="icon-up-arrow text-xl -rotate-[135deg]" />
+    </UButton>
+    <UBreadcrumb
+      v-bind="$attrs"
+      :items="items"
+      :ui="{
+        list: 'gap-2',
+        item: 'text-[#8F8FA1] text-sm',
+        link: 'text-[#8F8FA1] text-sm'
+      }"
+    >
+      <template #separator>
+        <span class="text-[#8F8FA1] text-xs">
+          /
+        </span>
+      </template>
+    </UBreadcrumb>
+  </div>
 </template>

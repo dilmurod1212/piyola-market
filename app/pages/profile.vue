@@ -8,14 +8,14 @@ const items = ref([
 </script>
 
 <template>
-  <div class="bg-[#F6F6F9] py-5 h-max">
+  <div class="bg-[#F6F6F9] py-6 h-max">
     <UContainer>
       <div class="pb-5">
         <Breadcrumbs
           v-bind="{ items }"
         />
       </div>
-      <div class="flex gap-5 ">
+      <div class="flex gap-5">
         <ProfileSidebar />
         <div class="p-6 rounded-3xl bg-secondary-50 w-full">
           <NuxtPage />

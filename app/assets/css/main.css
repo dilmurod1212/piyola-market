@@ -6,7 +6,8 @@
 @theme static {
   --font-sans: "Onest Variable", "Onest", sans-serif;
 
-  --color-gray:#F6F6F9;
+  --color-muted:#F6F6F9;
+  --color-gray:#8F8FA1;
 
   --color-green-50: #effdf5;
   --color-green-100: #d9fbe8;
