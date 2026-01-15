@@ -22,7 +22,7 @@ const paymentType = defineModel('type')
 
 <template>
   <div
-    class="p-6 rounded-3xl bg-secondary-50 w-full"
+    class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full"
   >
     <h2 class="text-xl font-bold">
       To’lov turi
@@ -33,7 +33,7 @@ const paymentType = defineModel('type')
         variant="card"
         class="mt-4"
         orientation="horizontal"
-        :ui="{ fieldset: 'grid sm:grid-cols-2 lg:grid-cols-4 gap-5', item: 'w-full pr-6 rounded-2xl bg-gray-50 border-2 transition-all border-transparent', container: 'hidden' }"
+        :ui="{ fieldset: 'grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5', item: 'w-full pr-6 rounded-2xl bg-gray-50 border-2 transition-all border-transparent', container: 'hidden' }"
         :items="paymentTypes"
       >
         <template #label="{ item }">

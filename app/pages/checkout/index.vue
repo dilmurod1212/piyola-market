@@ -74,7 +74,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
           @submit="onSubmit"
         >
           <div
-            class="p-6 rounded-3xl bg-secondary-50 w-full"
+            class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full"
           >
             <h2 class="text-xl font-bold">
               Buyurtmani oluvchi
@@ -88,7 +88,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             </div>
           </div>
           <div
-            class="p-6 rounded-3xl bg-secondary-50 w-full my-4"
+            class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full my-4"
           >
             <h2 class="text-xl font-bold">
               Yetkazib berish manzili

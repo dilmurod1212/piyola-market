@@ -14,7 +14,7 @@ const handleClick = () => {
   <div
     class=" lg:max-w-[400px] w-full flex-shrink-0 h-fit lg:sticky top-20"
   >
-    <div class="p-6 rounded-3xl bg-secondary-50">
+    <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
       <CheckoutFormInput
         v-model="promoCode"
         placeholder="Promokod"
