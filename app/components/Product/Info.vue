@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Product, ProductSku, ProductCalculation } from '~/types/product.types'
 import { useCartStore } from '~/stores/cart'
+import { ProductService } from '~/services/product.api'
 
 // Props & Emits
 const props = defineProps<{
@@ -21,6 +22,8 @@ const cartStore = useCartStore()
 const selectedSku = ref<ProductSku | undefined>(props.product.skus?.[0])
 
 // Current quantity in cart for the selected SKU
+const calculations = ref<any>(null)
+
 const currentQuantity = computed(() => {
   if (!selectedSku.value) return 1
   const item = cartStore.getItem(selectedSku.value.id)
@@ -113,6 +116,20 @@ const displayMonthlyPayment = computed(() => {
   return Math.round((price.value / installmentPeriod.value * 1.2))
 })
 
+const fetchCalculations = async () => {
+  if (price.value > 0) {
+    try {
+      calculations.value = await ProductService.calculateProduct(price.value)
+    } catch (err) {
+      console.error('Failed to fetch calculations:', err)
+    }
+  }
+}
+watch(() => price.value, () => {
+  fetchCalculations()
+}, {
+  immediate: true
+})
 </script>
 
 <template>

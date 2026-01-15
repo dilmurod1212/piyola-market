@@ -32,17 +32,23 @@ const fetchCart = async () => {
 }
 
 const updateQuantity = async (skuId: number, quantity: number) => {
+  if (quantity <= 0) {
+    await removeItem(skuId)
+    return
+  }
   try {
-    await CartService.updateCart(skuId, Math.max(0, quantity))
-    await fetchCart()
+    const res = await CartService.updateCart(skuId, quantity)
+    items.value = res?.items || []
   } catch (err) {
     console.error('Failed to update quantity:', err)
   }
 }
 
 const removeItem = async (skuId: number) => {
+  const item = items.value.find(i => i.product_sku_id === skuId)
+  if (!item) return
   try {
-    await CartService.updateCart(skuId, 0)
+    await CartService.deleteItem(item.id)
     await fetchCart()
   } catch (err) {
     console.error('Failed to remove item:', err)

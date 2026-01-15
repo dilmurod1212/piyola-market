@@ -12,7 +12,7 @@ const slug = route.params.slug as string
 const product = ref<Product | null>(null)
 const currentSku = ref<ProductSku | undefined>(undefined)
 const isDrawerOpen = ref(false)
-const calculations = ref<any>(null)
+
 const cartStore = useCartStore()
 
 const { data, status } = await useAsyncData<Product>(
@@ -51,7 +51,7 @@ const price = computed(() => {
 
 const breadcrumbs = computed(() => {
   return [
-    { label: 'Home', to: '/', icon: 'i-heroicons-arrow-left' },
+    { label: 'Home', to: '/', icon: '' },
     { label: (product.value?.name as any)?.[locale.value] || 'Product Details' }
   ]
 })
@@ -75,22 +75,7 @@ useSeoMeta({
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
-const fetchCalculations = async () => {
-  if (price.value > 0) {
-    try {
-      calculations.value = await ProductService.calculateProduct(price.value)
-    } catch (err) {
-      console.error('Failed to fetch calculations:', err)
-    }
-  }
-}
-
-watch(price, () => {
-  fetchCalculations()
-}, { immediate: true })
-
 onMounted(() => {
-  fetchCalculations()
   cartStore.fetchCart()
 })
 </script>
@@ -125,7 +110,6 @@ onMounted(() => {
 
           <ProductInfo
             :product="product"
-            :calculations="calculations"
             @update:sku="(sku: ProductSku) => currentSku = sku"
             @open-specs="isDrawerOpen = true"
           />

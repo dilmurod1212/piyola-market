@@ -6,7 +6,12 @@ export const useSession = () => {
 
   const getOrGenerateSessionId = () => {
     if (!sessionId.value) {
-      sessionId.value = crypto.randomUUID()
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        sessionId.value = crypto.randomUUID()
+      } else {
+        // Fallback for non-secure contexts or older environments
+        sessionId.value = Date.now().toString(36) + Math.random().toString(36).substring(2)
+      }
     }
     return sessionId.value
   }
