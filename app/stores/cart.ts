@@ -1,89 +1,62 @@
 import { defineStore } from 'pinia'
-import type { CartItem, CartState } from '~/types/cart.types'
+import type { CartItem, CartState, CartResponse } from '~/types/cart.types'
 import type { Product, ProductSku } from '~/types/product.types'
 import { CartService } from '~/services/cart.api'
-import { useAuthStore } from '~/stores/auth'
 
 export const useCartStore = defineStore('cart', {
-  state: (): CartState => ({
-    items: []
+  state: (): CartState & { isLoading: boolean } => ({
+    items: [],
+    isLoading: false
   }),
 
   getters: {
     totalItems: (state) => state.items.reduce((acc, item) => acc + item.quantity, 0),
-    isInCart: (state) => (skuId: number) => state.items.some(item => item.sku.id === skuId),
-    getItem: (state) => (skuId: number) => state.items.find(item => item.sku.id === skuId)
+    totalPrice: (state) => state.items.reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0),
+    isInCart: (state) => (skuId: number) => state.items.some(item => item.product_sku_id === skuId),
+    getItem: (state) => (skuId: number) => state.items.find(item => item.product_sku_id === skuId)
   },
 
   actions: {
-    syncWithBackend(skuId: number, quantity: number) {
-      const authStore = useAuthStore()
-      if (authStore.user || useCookie('auth_token').value) {
-        CartService.updateCart(skuId, quantity).catch(err => {
-          console.error('Failed to sync cart with backend:', err)
-        })
+    async addItem(product: Product, sku: ProductSku) {
+      const existing = this.getItem(sku.id)
+      const newQuantity = existing ? existing.quantity + 1 : 1
+
+      try {
+        await CartService.updateCart(sku.id, newQuantity)
+        await this.fetchCart() // Refresh to get full data from backend
+      } catch (err) {
+        console.error('Failed to add item to cart:', err)
       }
     },
 
-    addItem(product: Product, sku: ProductSku) {
-      const existing = this.items.find(item => item.sku.id === sku.id)
-      let newQuantity = 1
-
-      if (existing) {
-        existing.quantity++
-        newQuantity = existing.quantity
-      } else {
-        this.items.push({
-          id: sku.id,
-          product,
-          sku,
-          quantity: 1
-        })
-      }
-
-      this.syncWithBackend(sku.id, newQuantity)
-    },
-
-    removeItem(skuId: number) {
-      const index = this.items.findIndex(item => item.sku.id === skuId)
-      if (index !== -1) {
-        this.items.splice(index, 1)
-        this.syncWithBackend(skuId, 0)
+    async removeItem(skuId: number) {
+      try {
+        await CartService.updateCart(skuId, 0)
+        await this.fetchCart()
+      } catch (err) {
+        console.error('Failed to remove item from cart:', err)
       }
     },
 
-    updateQuantity(skuId: number, quantity: number) {
-      const item = this.items.find(item => item.sku.id === skuId)
-      if (item) {
-        item.quantity = Math.max(0, quantity)
-        this.syncWithBackend(skuId, item.quantity)
-
-        if (item.quantity === 0) {
-          this.removeItem(skuId)
-        }
+    async updateQuantity(skuId: number, quantity: number) {
+      try {
+        await CartService.updateCart(skuId, Math.max(0, quantity))
+        await this.fetchCart()
+      } catch (err) {
+        console.error('Failed to update quantity:', err)
       }
     },
 
     async fetchCart() {
-      const authStore = useAuthStore()
-      // We always fetch if session ID exists, as per latest requirements
+      this.isLoading = true
       try {
-        const res = await CartService.getCart()
-        // The backend returns a wrapper object with an 'items' array
-        const rawItems = res?.items || res?.data?.items || []
-
-        if (Array.isArray(rawItems)) {
-          this.items = rawItems.map((item: any) => ({
-            id: item.product_sku_id,
-            quantity: item.quantity,
-            sku: item.product_sku,
-            product: item.product_sku?.product
-          }))
-        } else {
-          this.items = []
-        }
+        const res = await CartService.getCart() as CartResponse
+        this.items = res?.items || []
       } catch (err) {
         console.error('Failed to fetch cart:', err)
+        this.items = []
+      } finally {
+        this.isLoading = false
       }
     },
 

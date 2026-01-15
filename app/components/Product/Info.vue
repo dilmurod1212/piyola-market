@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Product, ProductSku, ProductCalculation } from '~/types/product.types'
+import { useCartStore } from '~/stores/cart'
 
 // Props & Emits
 const props = defineProps<{
@@ -14,9 +15,17 @@ const emit = defineEmits<{
 
 const { locale } = useI18n()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
+const cartStore = useCartStore()
 
 // Selected SKU State
 const selectedSku = ref<ProductSku | undefined>(props.product.skus?.[0])
+
+// Current quantity in cart for the selected SKU
+const currentQuantity = computed(() => {
+  if (!selectedSku.value) return 1
+  const item = cartStore.getItem(selectedSku.value.id)
+  return item ? item.quantity : 1
+})
 
 // Emit default immediately on mount
 onMounted(() => {
@@ -38,8 +47,8 @@ const currentPriceData = computed(() => {
   if (!selectedSku.value) return { price: 0, oldPrice: null, discountLabel: null }
 
   // User rule: "price" is hidden cost. Use "sale_price" as base.
-  // Fallback to "price" only if sale_price is missing (though user said hidden, we need A price).
   const base = Number(selectedSku.value.sale_price ?? selectedSku.value.price ?? 0)
+  const qty = currentQuantity.value
 
   const discount = Number(selectedSku.value.discount || 0)
   const type = selectedSku.value.discount_type
@@ -57,14 +66,14 @@ const currentPriceData = computed(() => {
     }
 
     return {
-      price: final,
-      oldPrice: base,
+      price: final * qty,
+      oldPrice: base * qty,
       discountLabel: label
     }
   }
 
   return {
-    price: base,
+    price: base * qty,
     oldPrice: null,
     discountLabel: null
   }
@@ -98,7 +107,10 @@ const displayMonthlyPayment = computed(() => {
     return currentCalculation.value.monthly_payment || 0
   }
   // Fallback to old hardcoded logic if no calculations provided
-  return Math.round(price.value / installmentPeriod.value * 1.2)
+  // In fallback case we still need qty because it's a frontend calc
+  const qty = currentQuantity.value
+  const basePrice = price.value / qty // convert total back to unit price for clear math if needed, but easier to use price directly
+  return Math.round((price.value / installmentPeriod.value * 1.2))
 })
 
 </script>

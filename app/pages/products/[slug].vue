@@ -24,6 +24,12 @@ if (data.value && data.value) {
   product.value = data.value
 }
 
+const currentQuantity = computed(() => {
+  const skuId = currentSku.value?.id || product.value?.skus?.[0]?.id
+  if (!skuId) return 1
+  return cartStore.getItem(skuId)?.quantity || 1
+})
+
 const price = computed(() => {
   const sku = currentSku.value || product.value?.skus?.[0]
   if (!sku) return 0
@@ -32,14 +38,15 @@ const price = computed(() => {
   const discount = Number(sku.discount || 0)
   const type = sku.discount_type
 
+  let unitPrice = base
   if (discount > 0) {
     if (type === 'percent') {
-      return base - (base * (discount / 100))
+      unitPrice = base - (base * (discount / 100))
     } else {
-      return base - discount
+      unitPrice = base - discount
     }
   }
-  return base
+  return unitPrice * currentQuantity.value
 })
 
 const breadcrumbs = computed(() => {
@@ -119,7 +126,7 @@ onMounted(() => {
           <ProductInfo
             :product="product"
             :calculations="calculations"
-            @update:sku="(sku) => currentSku = sku"
+            @update:sku="(sku: ProductSku) => currentSku = sku"
             @open-specs="isDrawerOpen = true"
           />
         </div>
