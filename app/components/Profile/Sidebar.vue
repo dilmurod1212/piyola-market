@@ -37,7 +37,7 @@ const handleLogout = () => {
 </script>
 
 <template>
-  <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-[400px] lg:flex-shrink-0">
+  <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-[400px] lg:flex-shrink-0 sticky top-20">
     <UUser
       class="mb-4"
       :name="authStore.user?.name || 'Foydalanuvchi'"

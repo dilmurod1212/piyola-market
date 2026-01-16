@@ -18,10 +18,10 @@ useSeoMeta({
 
 })
 
-const getOrders = async () => {
+const getComments = async () => {
   try {
     isLoading.value = true
-    const { data } = await useApi<any[]>('/v1/_c/orders')
+    const { data } = await useApi<any[]>('v1/_c/products/22/reviews')
     content.value = data
   } catch (e) {
     console.log(e)
@@ -29,7 +29,7 @@ const getOrders = async () => {
     isLoading.value = false
   }
 }
-getOrders()
+getComments()
 </script>
 
 <template>
@@ -48,27 +48,28 @@ getOrders()
     <div>
       <div
         v-if="isLoading"
-        class="space-y-4"
+        class="grid grid-cols-1 md:grid-cols-2 gap-4"
       >
         <OrdersCardSkeleton
           v-for="item in 4"
           :key="`order-card-skeleton-${item}`"
+          class="h-[160px] rounded-[20px]"
         />
       </div>
       <div
-        v-else-if="content.length && !isLoading"
-        class="space-y-4"
+        v-else-if="content.data && !isLoading"
+        class="grid grid-cols-1 md:grid-cols-2 gap-4"
       >
-        <OrdersCard
+        <CommentCard
           v-for="card in 4"
-          :key="`order-card-${card}`"
+          :key="`comment-card-${card}`"
         />
       </div>
       <div v-else>
         <UEmpty
           variant="naked"
           icon="i-lucide-file"
-          title="Buyurtmalar mavjud emas"
+          title="Sharhlar mavjud emas"
           description="It looks like you haven't added any projects. Create one to get started."
         />
       </div>
