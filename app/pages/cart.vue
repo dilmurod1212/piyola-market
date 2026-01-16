@@ -7,8 +7,6 @@ import type { CartItem, CartResponse, CheckoutPayload } from '~/types/cart.types
 import { ProductService } from '~/services/product.api'
 import type { ProductCalculation } from '~/types/product.types'
 
-const { t } = useI18n()
-
 const breadcrumbs = [
   { label: 'Asosiy', to: '/' },
   { label: 'Savat' }
@@ -17,8 +15,6 @@ const breadcrumbs = [
 const items = ref<CartItem[]>([])
 const selectedIds = ref<number[]>([])
 const isLoading = ref(true)
-
-const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
 const totalItems = computed(() => items.value.reduce((acc, item) => acc + item.quantity, 0))
 const selectedCount = computed(() => items.value.filter(i => selectedIds.value.includes(i.product_sku_id)).reduce((acc, item) => acc + item.quantity, 0))
@@ -59,8 +55,6 @@ const calculateInstallments = async () => {
 
 watch([totalPrice, isInstallmentActive], ([newPrice, active]) => {
   if (active && newPrice > 0) {
-    // Debounce or just call it. Since totalPrice changes on user interaction, maybe debounce is better but simple call is fine for now.
-    // Use a small timeout to avoid multiple calls if price updates rapidly (though not likely in cart quantity inputs usually)
     calculateInstallments()
   } else if (!active) {
     calculationResult.value = null
@@ -84,11 +78,9 @@ const toggleSelection = (skuId: number, selected: boolean) => {
 }
 
 const fetchCart = async () => {
-  isLoading.value = true
   try {
     const res = await CartService.getCart() as CartResponse
     items.value = res?.items || []
-    // Initialize selection: default all selected or keep existing
     selectedIds.value = items.value.map(i => i.product_sku_id)
   } catch (err) {
     console.error('Failed to fetch cart:', err)
@@ -128,13 +120,6 @@ const handleCheckout = () => {
 
   if (!selectedItems.length) return
 
-  const authStore = useAuthStore()
-
-  if (!authStore.user) {
-    authStore.openModal()
-    return
-  }
-
   const payload: CheckoutPayload = {
     items: selectedItems,
     installment: {
@@ -144,9 +129,16 @@ const handleCheckout = () => {
   }
 
   const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
-
   clearCheckoutPayload()
   saveCheckoutPayload(payload)
+
+  const authStore = useAuthStore()
+
+  if (!authStore.user) {
+    authStore.pendingAction = 'checkout'
+    authStore.openModal()
+    return
+  }
 
   navigateTo('/checkout')
 }

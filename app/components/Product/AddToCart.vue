@@ -10,7 +10,7 @@ const props = withDefaults(defineProps<{
   product: Product
   sku: ProductSku | undefined
   layout?: 'grid' | 'flex'
-  size?: string
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 }>(), {
   layout: 'grid',
   size: 'xl'
@@ -44,11 +44,6 @@ const handleAddToCart = () => {
 const handleBuyNow = async () => {
   if (!props.product || !props.sku) return
 
-  if (!authStore.user) {
-    authStore.openModal()
-    return
-  }
-
   try {
     // Construct payload directly without API call
     const item: any = {
@@ -77,7 +72,13 @@ const handleBuyNow = async () => {
     const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
     clearCheckoutPayload()
     saveCheckoutPayload(payload)
-    
+
+    if (!authStore.user) {
+      authStore.pendingAction = 'checkout'
+      authStore.openModal()
+      return
+    }
+
     router.push(localePath('/checkout'))
   } catch (err) {
     console.error('Failed to process buy now:', err)

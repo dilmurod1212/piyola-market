@@ -6,6 +6,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthModalOpen = ref(false)
   const authPhone = ref('')
+  const pendingAction = ref<string | null>(null)
 
   const openModal = () => {
     isAuthModalOpen.value = true
@@ -14,6 +15,7 @@ export const useAuthStore = defineStore('auth', () => {
   const closeModal = () => {
     isAuthModalOpen.value = false
     authPhone.value = ''
+    // Do not clear pendingAction here, let the consumer clear it or it clears on execution
   }
 
   const setUser = (userData: any) => {
@@ -34,6 +36,7 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     isAuthModalOpen,
     authPhone,
+    pendingAction,
     openModal,
     closeModal,
     setUser,

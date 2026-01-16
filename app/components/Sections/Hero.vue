@@ -12,10 +12,6 @@ const items = computed(() => {
 })
 
 const carouselRef = ref()
-
-onMounted(() => {
-  commonStore.fetchBanners()
-})
 </script>
 
 <template>
@@ -67,6 +63,7 @@ onMounted(() => {
               :alt="'Slider Image ' + (index + 1)"
               class="absolute inset-0 w-full h-full object-cover transform transition-transform duration-700 group-hover/item:scale-105"
               draggable="false"
+              fetchpriority="high"
             />
 
             <!-- Hover Overlay Effect -->

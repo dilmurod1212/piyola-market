@@ -9,13 +9,15 @@ export const useApi = <T = any>(
   const defaults = {
     baseURL: config.public.apiBase,
     headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
       ...(token.value ? { Authorization: `Bearer ${token.value}` } : {})
     },
     onResponseError({ response }: any) {
       if (!import.meta.client) return
 
       const errorData = response._data
-      const message = errorData?.message || 'Salomatlikda xatolik yuz berdi'
+      const message = errorData?.message || 'Ichki xatolik yuz berdi'
 
       if (response.status === 401) {
         // Handle unauthorized

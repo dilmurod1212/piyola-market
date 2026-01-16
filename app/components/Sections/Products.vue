@@ -71,7 +71,7 @@ onMounted(() => {
       >
         <ProductCard
           v-for="product in products"
-          :key="product.id"
+          :key="product.name['en']"
           :product="product"
         />
       </div>

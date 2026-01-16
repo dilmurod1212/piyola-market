@@ -40,7 +40,10 @@ const formatPrice = (value: number) => {
     class="group relative flex flex-col max-w-[232px] transition-all duration-500 rounded-xl bg-white dark:bg-neutral-900 border border-transparent dark:hover:border-neutral-700"
   >
     <!-- Image Container with Magic -->
-    <div class="relative w-full aspect-232/309 rounded-xl bg-white dark:bg-neutral-900">
+    <div
+      class="relative w-full rounded-xl bg-white dark:bg-neutral-900"
+      style="aspect-ratio: 232/309;"
+    >
       <!-- Main Carousel (Base Layer) -->
       <UCarousel
         v-slot="{ item }"
@@ -56,12 +59,16 @@ const formatPrice = (value: number) => {
         class="h-full relative z-0"
       >
         <div class="w-full h-full rounded-xl overflow-hidden">
-          <NuxtImg
-            :src="item"
+          <img
+            :src="item as string"
             :alt="(props.product.name as any)[locale]"
-            class="w-full  h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             loading="lazy"
-          />
+            decoding="async"
+            width="232"
+            height="309"
+            sizes="160px md:200px lg:232px"
+          >
         </div>
       </UCarousel>
       <button

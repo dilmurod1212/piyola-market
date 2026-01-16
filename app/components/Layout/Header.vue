@@ -32,21 +32,13 @@ const handleProfileClick = () => {
     authStore.openModal()
   }
 }
-
-const profileItems = computed(() => [
-  [
-    { label: 'Profile', icon: 'i-lucide-user', to: localePath('/profile') },
-    { label: 'Settings', icon: 'i-lucide-settings' },
-    { label: 'Logout', icon: 'i-lucide-log-out', click: () => authStore.logout() }
-  ]
-])
 </script>
 
 <template>
   <header class="py-4 bg-white dark:bg-neutral-900 sticky top-0 z-50">
     <UContainer class="relative flex items-center justify-between">
       <!-- Left side: Navigation -->
-      <nav class="flex items-center gap-[30px]">
+      <nav class="hidden lg:flex items-center gap-[30px]">
         <NuxtLinkLocale
           v-for="item in leftMenu"
           :key="item.label"
@@ -58,7 +50,7 @@ const profileItems = computed(() => [
       </nav>
 
       <!-- Center: Logo -->
-      <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
+      <div class="md:absolute md:left-1/2 md:top-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
         <NuxtLinkLocale to="/">
           <img
             src="/logo/logo.svg"
@@ -76,7 +68,7 @@ const profileItems = computed(() => [
           v-for="item in rightActions"
           :key="item.label"
           :to="item.to ? localePath(item.to) : undefined"
-          class="flex flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
+          class="md:flex hidden flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
           @click="item.click"
         >
           <i
@@ -90,6 +82,7 @@ const profileItems = computed(() => [
 
         <!-- Language Switcher Dropdown -->
         <UDropdownMenu
+          class="md:flex hidden"
           :items="[locales.map(l => ({ label: l.code.toUpperCase(), click: () => switchLocale(l.code) }))]"
           :popper="{ placement: 'bottom-end' }"
         >
@@ -104,23 +97,18 @@ const profileItems = computed(() => [
         </UDropdownMenu>
 
         <!-- Profile / Login -->
-        <UDropdownMenu
+        <NuxtLinkLocale
           v-if="authStore.user"
-          :items="profileItems"
-          :popper="{ placement: 'bottom-end' }"
+          :to="localePath('/profile')"
+          class="flex flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
         >
-          <NuxtLinkLocale
-            :to="localePath('/profile')"
-            class="flex flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
-          >
-            <i
-              class="icon-profile text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
-            />
-            <span class="font-['Onest'] font-normal text-[12px] leading-[16px] text-neutral-600 dark:text-neutral-400 group-hover:text-green-500 text-center">
-              Profile
-            </span>
-          </NuxtLinkLocale>
-        </UDropdownMenu>
+          <i
+            class="icon-profile text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
+          />
+          <span class="font-['Onest'] font-normal text-[12px] leading-[16px] text-neutral-600 dark:text-neutral-400 group-hover:text-green-500 text-center">
+            Profile
+          </span>
+        </NuxtLinkLocale>
 
         <button
           v-else

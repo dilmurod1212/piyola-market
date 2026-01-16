@@ -3,15 +3,23 @@ const emits = defineEmits<{
   (e: 'submit'): void
 }>()
 
-defineProps<{
+const props = defineProps<{
   loading?: boolean
   count: number
   subtotal: number
   discount: number
   total: number
+  paymentType?: string
 }>()
 
 const promoCode = defineModel('promocode')
+
+const buttonLabel = computed(() => {
+  if (props.paymentType === 'uzum') {
+    return 'Muddatli to’lovga rasmiylashtirish'
+  }
+  return 'To’lov sahifasiga o’tish'
+})
 
 const handleClick = () => {
   emits('submit')
@@ -61,7 +69,7 @@ const handleClick = () => {
       :loading="loading"
       @click="handleClick"
     >
-      To’lov sahifasiga o’tish
+      {{ buttonLabel }}
     </UButton>
   </div>
 </template>

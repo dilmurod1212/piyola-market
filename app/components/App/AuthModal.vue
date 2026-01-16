@@ -86,6 +86,11 @@ const handleOtpInput = async (value: number[]) => {
       authStore.closeModal()
     }
 
+    if (authStore.pendingAction === 'checkout') {
+      authStore.pendingAction = null
+      navigateTo('/checkout')
+    }
+
     toast.add({
       title: 'Muvaffaqiyatli',
       description: 'Tizimga kirdingiz',

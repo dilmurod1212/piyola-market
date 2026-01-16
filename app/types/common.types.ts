@@ -19,8 +19,12 @@ export interface District {
 
 export interface PaymentProvider {
   id: number
-  name: string
-  code: string // 'click', 'payme', 'uzum', 'installment'
   logo: string
-  is_active: boolean
+  name: LocaleText
+  code: string
+  status: boolean
+  created_at: string
+  updated_at: string
+  type: 'online_payment' | 'installment'
+  commissions: []
 }
