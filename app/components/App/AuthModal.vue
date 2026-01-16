@@ -157,7 +157,6 @@ onUnmounted(() => {
               Kirish yoki profil yaratish
             </h2>
           </div>
-
           <div>
             <label class="text-base font-medium text-[#474C54] mb-2 block">Telefon raqamingiz</label>
             <div class="flex items-center gap-3 rounded-2xl p-4 bg-gray-50 border border-transparent focus:border-gray transition-all focus-within:border-gray focus-within:ring-2 focus-within:ring-black dark:focus-within:ring-white">
