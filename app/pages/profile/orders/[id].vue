@@ -67,7 +67,7 @@ onMounted(() => {
     </div>
     <div v-else-if="order">
       <h1>Order #{{ order.id }}</h1>
-      <pre>{{ order }}</pre>
+      <!--      <pre>{{ order }}</pre> -->
     </div>
   </div>
 </template>
