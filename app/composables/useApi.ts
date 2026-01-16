@@ -15,7 +15,7 @@ export const useApi = <T = any>(
       if (!import.meta.client) return
 
       const errorData = response._data
-      const message = errorData?.message || 'Salomatlikda xatolik yuz berdi'
+      const message = errorData?.message || 'Ichki xatolik yuz berdi'
 
       if (response.status === 401) {
         // Handle unauthorized

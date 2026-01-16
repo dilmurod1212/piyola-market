@@ -55,7 +55,9 @@ export interface IOrderCreateResponse {
 
   has_limit: boolean
   is_enough_limit: boolean
-
+  uzum_contract_confirm_client_url: string
+  uzum_contract_confirm_client: boolean
+  uzum_contract_number: number
   kpi_value: number | null
 
   client_status_text: string

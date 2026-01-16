@@ -3,8 +3,6 @@ const emits = defineEmits<{
   (e: 'submit'): void
 }>()
 
-
-
 const props = defineProps<{
   loading?: boolean
   count: number
@@ -17,7 +15,7 @@ const props = defineProps<{
 const promoCode = defineModel('promocode')
 
 const buttonLabel = computed(() => {
-  if (props.paymentType === 'installment_payment') {
+  if (props.paymentType === 'uzum') {
     return 'Muddatli to’lovga rasmiylashtirish'
   }
   return 'To’lov sahifasiga o’tish'

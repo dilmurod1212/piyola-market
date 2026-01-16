@@ -9,15 +9,16 @@ import type { OrderPayload } from '~/types/order.types'
 import type { CheckoutPayload } from '~/types/cart.types'
 
 import { CommonService } from '~/services/common.api'
-import type { Region, District } from '~/types/common.types'
+import type { Region, District, PaymentProvider } from '~/types/common.types'
 
 type Schema = z.output<typeof schema>
 
+const paymentProviders: Ref<PaymentProvider[]> = ref([])
 const paymentTypeValues = [
   'click',
   'payme',
   'uzum',
-  'installment_payment'
+  'uzum_bank'
 ] as const
 
 const schema = z.object({
@@ -52,7 +53,7 @@ const state = reactive<Partial<Schema>>({
   region: undefined,
   district: undefined,
   address: undefined,
-  paymentType: undefined
+  paymentType: 'uzum'
 })
 
 const regions = ref<Region[]>([])
@@ -68,16 +69,12 @@ const payload = ref<CheckoutPayload | null>(null)
 const totalItems = computed(() => payload.value?.items.reduce((acc, item) => acc + item.quantity, 0) || 0)
 const totalPrice = computed(() => payload.value?.items.reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0) || 0)
 const subtotal = computed(() => payload.value?.items.reduce((acc, item) => {
-  // Use original sku price if available, otherwise fallback to item price (which might be the same)
-  // Assuming item.product_sku.price is the base price.
   if (!item.product_sku) return acc + (Number(item.price) * item.quantity)
   return acc + (Number(item.product_sku.price) * item.quantity)
 }, 0) || 0)
 const discount = computed(() => subtotal.value - totalPrice.value)
 
 const loading = ref(false)
-
-const isInstallment = computed(() => payload.value?.installment.active || false)
 
 // Fetch districts when region is selected
 watch(() => state.region, async (newRegionId) => {
@@ -133,7 +130,12 @@ onMounted(async () => {
   }
 
   if (data.installment.active) {
-    state.paymentType = 'installment_payment'
+    state.paymentType = 'uzum'
+  }
+  try {
+    paymentProviders.value = await CommonService.getPaymentProviders()
+  } catch (e) {
+    console.log(e)
   }
 })
 
@@ -142,14 +144,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 
   loading.value = true
   try {
-    const paymentMap: Record<string, { type: string, providerId: number }> = {
-      installment_payment: { type: 'installment', providerId: 1 },
-      click: { type: 'online', providerId: 2 },
-      payme: { type: 'online', providerId: 3 },
-      uzum: { type: 'online', providerId: 4 }
-    }
-
-    const selectedPayment = paymentMap[event.data.paymentType] || { type: 'online', providerId: 1 }
+    const selectedPayment = paymentProviders.value?.find(provider => provider.code === event.data.paymentType)
 
     const orderPayload: OrderPayload = {
       full_name: event.data.fullName,
@@ -157,10 +152,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       district_id: event.data.district ? Number(event.data.district) : null,
       address: event.data.address,
       sale_type: 'online',
-      payment_type: selectedPayment.type,
-      payment_provider_id: selectedPayment.providerId,
+      payment_type: selectedPayment?.type || 'installment',
+      payment_provider_id: selectedPayment?.id || 1,
       delivery_price: 0,
-      installment_months: payload.value.installment.active ? (payload.value.installment.duration || 0) : undefined,
+      installment_months: selectedPayment?.type === 'installment' ? (payload.value.installment.duration || 6) : undefined,
       products: payload.value.items.map(i => ({
         product_id: i.product_sku.product_id,
         product_sku_id: i.product_sku_id,
@@ -169,20 +164,17 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     }
 
     const res = await OrderService.createOrder(orderPayload)
-    // if (selectedPayment.type === 'installment' && res?.is_enough_limit && res.has_limit) {
-    //   const contractRes = await OrderService.createContract({
-    //     order_id: res.id,
-    //     callback: window.location.origin
-    //   })
-    //   if (contractRes.redirect_url) {
-    //     window.location.href = contractRes.redirect_url
-    //     return
-    //   }
-    // }
-    //
-    toast.add({ title: 'Muvaffaqiyatli', description: 'Buyurtma qabul qilindi', color: 'success' })
-    clearCheckoutPayload()
-    await navigateTo(localePath(`/profile/orders/${res.id}`))
+    if (!res?.uzum_contract_confirm_client && res?.uzum_contract_number) {
+      await OrderService.updateContract({ order_id: res.id })
+    }
+    if (res?.uzum_contract_confirm_client_url && !res?.uzum_contract_confirm_client) {
+      clearCheckoutPayload()
+      window.location.href = res.uzum_contract_confirm_client_url
+    } else {
+      toast.add({ title: 'Muvaffaqiyatli', description: 'Buyurtma qabul qilindi', color: 'success' })
+      clearCheckoutPayload()
+      await navigateTo(localePath(`/profile/orders/${res.id}`))
+    }
   } catch (error) {
     console.error(error)
     toast.add({ title: 'Xatolik', description: 'Buyurtma yaratishda xatolik yuz berdi', color: 'error' })
@@ -202,99 +194,99 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       </div>
       <div
         v-if="payload"
-        class="flex flex-col lg:flex-row gap-5"
+        class="flex max-lg:flex-col gap-5"
       >
-        <div class="flex max-lg:flex-col gap-5">
-          <UForm
-            ref="checkoutForm"
-            class="w-full"
-            :schema="schema"
-            :state="state"
-            @submit="onSubmit"
+        <UForm
+          ref="checkoutForm"
+          class="w-full"
+          :schema="schema"
+          :state="state"
+          @submit="onSubmit"
+        >
+          <div
+            class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full"
           >
-            <div
-              class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full"
-            >
-              <h2 class="text-xl font-bold">
-                Buyurtmani oluvchi
-              </h2>
-              <div class="mt-4">
-                <CheckoutFormInput
-                  v-model="state.fullName"
-                  label="To'liq ism"
-                  name="fullName"
-                />
-              </div>
+            <h2 class="text-xl font-bold">
+              Buyurtmani oluvchi
+            </h2>
+            <div class="mt-4">
+              <CheckoutFormInput
+                v-model="state.fullName"
+                label="To'liq ism"
+                name="fullName"
+              />
             </div>
-            <div
-              class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full my-4"
-            >
-              <h2 class="text-xl font-bold">
-                Yetkazib berish manzili
-              </h2>
-              <div class="grid grid-cols-2 gap-5 mt-4">
-                <!-- Region Select -->
-                <UFormField
-                  name="region"
-                  label="Viloyat"
-                  :ui="{ label: 'text-base' }"
-                >
-                  <USelectMenu
-                    v-model="state.region"
-                    :items="regions"
-                    value-key="id"
-                    label-key="name.uz"
-                    placeholder="Viloyatni tanlang"
-                    class="w-full"
-                    variant="none"
-                    :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
-                  />
-                </UFormField>
-
-                <!-- District Select -->
-                <UFormField
-                  name="district"
-                  label="Shahar/Tuman"
-                  :ui="{ label: 'text-base' }"
-                >
-                  <USelectMenu
-                    v-model="state.district"
-                    :items="districts"
-                    value-key="id"
-                    label-key="name.uz"
-                    placeholder="Tumanni tanlang"
-                    class="w-full"
-                    :disabled="!state.region"
-                    variant="none"
-                    :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
-                  />
-                </UFormField>
-
-                <CheckoutFormInput
-                  v-model="state.address"
-                  label="Manzil"
-                  name="address"
-                  class="col-span-2"
+          </div>
+          <div
+            class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full my-4"
+          >
+            <h2 class="text-xl font-bold">
+              Yetkazib berish manzili
+            </h2>
+            <div class="grid grid-cols-2 gap-5 mt-4">
+              <!-- Region Select -->
+              <UFormField
+                name="region"
+                label="Viloyat"
+                :ui="{ label: 'text-base' }"
+              >
+                <USelectMenu
+                  v-model="state.region"
+                  :items="regions"
+                  value-key="id"
+                  label-key="name.uz"
+                  placeholder="Viloyatni tanlang"
+                  class="w-full"
+                  variant="none"
+                  :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
                 />
-              </div>
+              </UFormField>
+
+              <!-- District Select -->
+              <UFormField
+                name="district"
+                label="Shahar/Tuman"
+                :ui="{ label: 'text-base' }"
+              >
+                <USelectMenu
+                  v-model="state.district"
+                  :items="districts"
+                  value-key="id"
+                  label-key="name.uz"
+                  placeholder="Tumanni tanlang"
+                  class="w-full"
+                  :disabled="!state.region"
+                  variant="none"
+                  :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+                />
+              </UFormField>
+
+              <CheckoutFormInput
+                v-model="state.address"
+                label="Manzil"
+                name="address"
+                class="col-span-2"
+              />
             </div>
-            <CheckoutPaymentTypeSection
-              v-model:type="state.paymentType"
-              :amount="totalPrice"
-              :installment="payload!.installment"
-              @update:installment="val => payload!.installment = val"
-            />
-          </UForm>
-          <CheckoutSidebar
-            :count="totalItems"
-            :subtotal="subtotal"
-            :discount="discount"
-            :total="totalPrice"
-            :loading="loading"
-            :payment-type="state.paymentType"
-            @submit="checkoutForm?.submit()"
+          </div>
+          <CheckoutPaymentTypeSection
+            v-if="paymentProviders?.length"
+            v-model:type="state.paymentType"
+            :amount="totalPrice"
+            :installment="payload!.installment"
+            :providers="paymentProviders"
+            @update:installment="val => payload!.installment = val"
           />
-        </div>
+        </UForm>
+        <CheckoutSidebar
+          :count="totalItems"
+          :subtotal="subtotal"
+          :discount="discount"
+          :total="totalPrice"
+          :loading="loading"
+          :payment-type="state.paymentType"
+          @submit="checkoutForm?.submit()"
+        />
       </div>
     </UContainer>
   </div>

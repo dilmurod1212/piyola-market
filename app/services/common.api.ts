@@ -23,6 +23,6 @@ export const CommonService = {
   },
 
   getPaymentProviders() {
-    return useApi<PaymentProvider[]>('/v1/payment-providers')
+    return useApi<PaymentProvider[]>('/v1/_c/payment-providers')
   }
 }

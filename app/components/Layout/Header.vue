@@ -39,7 +39,7 @@ const handleProfileClick = () => {
   <header class="py-4 bg-white dark:bg-neutral-900 sticky top-0 z-50">
     <UContainer class="relative flex items-center justify-between">
       <!-- Left side: Navigation -->
-      <nav class="flex items-center gap-[30px]">
+      <nav class="hidden lg:flex items-center gap-[30px]">
         <NuxtLinkLocale
           v-for="item in leftMenu"
           :key="item.label"
@@ -51,7 +51,7 @@ const handleProfileClick = () => {
       </nav>
 
       <!-- Center: Logo -->
-      <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
+      <div class="md:absolute md:left-1/2 md:top-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
         <NuxtLinkLocale to="/">
           <img
             src="/logo/logo.svg"
@@ -69,7 +69,7 @@ const handleProfileClick = () => {
           v-for="item in rightActions"
           :key="item.label"
           :to="item.to ? localePath(item.to) : undefined"
-          class="flex flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
+          class="md:flex hidden flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
           @click="item.click"
         >
           <i
@@ -83,6 +83,7 @@ const handleProfileClick = () => {
 
         <!-- Language Switcher Dropdown -->
         <UDropdownMenu
+          class="md:flex hidden"
           :items="[locales.map(l => ({ label: l.code.toUpperCase(), click: () => switchLocale(l.code) }))]"
           :popper="{ placement: 'bottom-end' }"
         >
