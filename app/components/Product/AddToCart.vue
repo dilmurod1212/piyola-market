@@ -6,15 +6,24 @@ import { useAuthStore } from '~/stores/auth'
 import { CartService } from '~/services/cart.api'
 import type { CartResponse, CheckoutPayload } from '~/types/cart.types'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   product: Product
   sku: ProductSku | undefined
-}>()
+  layout?: 'grid' | 'flex'
+  size?: string
+}>(), {
+  layout: 'grid',
+  size: 'xl'
+})
 
 const cartStore = useCartStore()
 const authStore = useAuthStore()
 const localePath = useLocalePath()
 const router = useRouter()
+
+const heightClass = computed(() => {
+  return props.size === 'xl' ? 'h-12' : 'h-10'
+})
 
 const isInCart = computed(() => {
   if (!props.sku) return false
@@ -93,15 +102,22 @@ const decrement = () => {
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3 mt-2">
+  <div 
+    :class="[
+      layout === 'grid' ? 'grid grid-cols-2 gap-3 mt-2' : 'flex items-center gap-3'
+    ]"
+  >
     <!-- Left Action: Buy Now OR Counter -->
-    <div v-if="!isInCart">
+    <div 
+      v-if="!isInCart"
+      :class="layout === 'flex' ? 'flex-1' : ''"
+    >
       <UButton
         color="neutral"
         variant="solid"
-        size="xl"
-        class="w-full justify-center rounded-[14px] text-neutral-900 bg-[#EAEAEA]! border-none"
-        :ui="{ base: 'h-12' }"
+        :size="size"
+        class="w-full shrink-0 justify-center rounded-[14px] text-neutral-900 bg-[#EAEAEA]! border-none"
+        :ui="{ base: heightClass }"
         @click="handleBuyNow"
       >
         Hozir sotib olish
@@ -109,7 +125,8 @@ const decrement = () => {
     </div>
     <div
       v-else
-      class="flex items-center justify-between bg-[#EAEAEA] rounded-[14px] h-12 px-2"
+      class="flex items-center justify-between bg-[#EAEAEA] rounded-[14px] px-2"
+      :class="[layout === 'flex' ? 'flex-1' : '', heightClass]"
     >
       <UButton
         color="neutral"
@@ -129,33 +146,35 @@ const decrement = () => {
     </div>
 
     <!-- Right Action: Add to Cart OR Go to Cart -->
-    <UButton
-      v-if="!isInCart"
-      color="neutral"
-      variant="solid"
-      size="xl"
-      class="justify-center rounded-[14px] text-white bg-black!"
-      :ui="{ base: 'h-12' }"
-      @click="handleAddToCart"
-    >
-      Savatga qo'shish
-    </UButton>
-    <UButton
-      v-else
-      color="neutral"
-      variant="solid"
-      size="xl"
-      class="justify-center rounded-[14px] text-white bg-black!"
-      :ui="{ base: 'h-12' }"
-      @click="handleGoToCart"
-    >
-      Savatga o'tish
-      <template #trailing>
-        <UIcon
-          name="i-heroicons-arrow-right"
-          class="w-5 h-5"
-        />
-      </template>
-    </UButton>
+    <div :class="layout === 'flex' ? 'flex-1' : ''">
+      <UButton
+        v-if="!isInCart"
+        color="neutral"
+        variant="solid"
+        :size="size"
+        class="justify-center rounded-[14px] text-white bg-black! w-full shrink-0"
+        :ui="{ base: heightClass }"
+        @click="handleAddToCart"
+      >
+        Savatga qo'shish
+      </UButton>
+      <UButton
+        v-else
+        color="neutral"
+        variant="solid"
+        :size="size"
+        class="justify-center rounded-[14px] text-white bg-black! w-full shrink-0"
+        :ui="{ base: heightClass }"
+        @click="handleGoToCart"
+      >
+        Savatga o'tish
+        <template #trailing>
+          <UIcon
+            name="i-heroicons-arrow-right"
+            class="w-5 h-5"
+          />
+        </template>
+      </UButton>
+    </div>
   </div>
 </template>

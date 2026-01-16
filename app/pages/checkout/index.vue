@@ -70,7 +70,7 @@ const totalPrice = computed(() => payload.value?.items.reduce((acc, item) => acc
 const subtotal = computed(() => payload.value?.items.reduce((acc, item) => {
   // Use original sku price if available, otherwise fallback to item price (which might be the same)
   // Assuming item.product_sku.price is the base price.
-  if(!item.product_sku) return acc + (Number(item.price) * item.quantity)
+  if (!item.product_sku) return acc + (Number(item.price) * item.quantity)
   return acc + (Number(item.product_sku.price) * item.quantity)
 }, 0) || 0)
 const discount = computed(() => subtotal.value - totalPrice.value)
@@ -143,10 +143,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   loading.value = true
   try {
     const paymentMap: Record<string, { type: string, providerId: number }> = {
-      'installment_payment': { type: 'installment', providerId: 1 },
-      'click': { type: 'online', providerId: 2 },
-      'payme': { type: 'online', providerId: 3 },
-      'uzum': { type: 'online', providerId: 4 }
+      installment_payment: { type: 'installment', providerId: 1 },
+      click: { type: 'online', providerId: 2 },
+      payme: { type: 'online', providerId: 3 },
+      uzum: { type: 'online', providerId: 4 }
     }
 
     const selectedPayment = paymentMap[event.data.paymentType] || { type: 'online', providerId: 1 }
@@ -175,7 +175,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         order_id: res.id,
         callback: window.location.origin
       })
-      
       if (contractRes.redirect_url) {
         window.location.href = contractRes.redirect_url
         return

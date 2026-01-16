@@ -206,22 +206,15 @@ onMounted(() => {
           <div class="text-2xl font-semibold text-neutral-900 dark:text-white whitespace-nowrap">
             {{ formatPrice(price) }} so'm
           </div>
-          <div class="flex gap-2">
-            <UButton
-              color="primary"
-              variant="solid"
-              class="justify-center rounded-xl"
-              size="lg"
-            >
-              Add to Cart
-            </UButton>
-            <UButton
-              variant="subtle"
-              class="justify-center rounded-xl bg-secondary-500! text-neutral-900!"
-              size="lg"
-            >
-              Checkout Now
-            </UButton>
+          <div class="">
+             <ProductAddToCart
+               v-if="product && currentSku"
+               :product="product"
+               :sku="currentSku"
+               layout="flex"
+               size="md"
+               class="w-fit"
+             />
           </div>
         </div>
       </template>
