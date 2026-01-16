@@ -7,7 +7,6 @@ import { useAuthStore } from '~/stores/auth'
 import { OrderService } from '~/services/order.api'
 import type { OrderPayload } from '~/types/order.types'
 import type { CheckoutPayload } from '~/types/cart.types'
-import CheckoutSummary from '~/components/Checkout/Summary.vue'
 
 import { CommonService } from '~/services/common.api'
 import type { Region, District } from '~/types/common.types'

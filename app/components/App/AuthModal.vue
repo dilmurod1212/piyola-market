@@ -152,7 +152,6 @@ onUnmounted(() => {
               Kirish yoki profil yaratish
             </h2>
           </div>
-
           <div>
             <label class="text-base font-medium text-[#474C54] mb-2 block">Telefon raqamingiz</label>
             <div class="flex items-center gap-3 rounded-2xl p-4 bg-gray-50 border border-transparent focus:border-gray transition-all focus-within:border-gray focus-within:ring-2 focus-within:ring-black dark:focus-within:ring-white">
@@ -174,6 +173,7 @@ onUnmounted(() => {
                 <span class="text-neutral-900 dark:text-white font-medium text-lg shrink-0">+998</span>
                 <input
                   v-model="phone"
+                  v-maska="'## ###-##-##'"
                   type="tel"
                   placeholder="00 000-00-00"
                   class="flex-1 bg-transparent outline-none text-neutral-900 dark:text-white text-lg placeholder:text-neutral-300"
