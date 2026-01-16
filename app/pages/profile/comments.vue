@@ -51,7 +51,7 @@ getComments()
     </div>
     <div>
       <div
-        v-if="false"
+        v-if="isLoading"
       >
         <div
           v-if="activeTab === 'pending'"
@@ -74,9 +74,9 @@ getComments()
           />
         </div>
       </div>
-      <!--      content.data && !isLoading -->
+      <!--       -->
       <div
-        v-else-if="true"
+        v-else-if="content.data && !isLoading"
       >
         <div
           v-if="activeTab === 'pending'"
