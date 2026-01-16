@@ -26,3 +26,123 @@ export interface OrderResponse {
   created_at: string
   payment_url?: string
 }
+
+export interface IOrderCreateResponse {
+  id: number
+  user_id: number
+  buyer_id: number
+
+  region_id: number
+  district_id: number
+  address: string
+  full_name: string
+
+  total_amount: number
+  delivery_price: number
+
+  promo_code_id: number | null
+
+  sale_type: 'online' | 'offline'
+  payment_type: 'installment' | 'cash' | 'card'
+  payment_provider_id: number
+
+  installment_months: number | null
+
+  current_status: 'order_placed' | string
+  manager_status: 'pending' | 'approved' | 'rejected' | string
+  payment_status: 'unpaid' | 'paid' | 'failed' | string
+  delivery_status: 'pending' | 'delivered' | string
+
+  has_limit: boolean
+  is_enough_limit: boolean
+
+  kpi_value: number | null
+
+  client_status_text: string
+  admin_status_text: string
+
+  created_by: number
+
+  created_at: string
+  updated_at: string
+
+  items: IOrderItem[]
+}
+
+export interface IOrderItem {
+  id: number
+  order_id: number
+  product_id: number
+  product_sku_id: number
+
+  quantity: number
+  price: string
+  total_price: string
+
+  attributes: string // JSON string "[]"
+  is_bonus: boolean
+
+  created_at: string
+  updated_at: string
+}
+
+export interface IOrderDetail {
+  id: number
+  user_id: number
+  buyer_id: number
+
+  total_amount: string
+  delivery_price: string
+
+  promo_code_id: number | null
+
+  current_status: string
+  payment_status: string
+  delivery_status: string
+  manager_status: string
+
+  payment_type: 'installment' | 'cash' | 'card'
+  sale_type: 'online' | 'offline'
+  site_sale_type: string | null
+
+  manager_id: number | null
+  seller_id: number | null
+  delivery_man_id: number | null
+
+  created_by: number
+
+  created_at: string
+  updated_at: string
+  deleted_at: string | null
+
+  kpi_value: number | null
+
+  installment_provider: string | null
+  installment_months: number | null
+  payment_provider_id: number | null
+
+  has_limit: boolean
+  is_enough_limit: boolean
+  installment_provider_error: string | null
+
+  uzum_contract_number: string | null
+  uzum_contract_confirm_admin: boolean
+  uzum_contract_confirm_client: boolean
+  uzum_contract_confirm_client_url: string | null
+  uzum_contract_confirm_client_act: string | null
+  uzum_log: any | null
+  uzum_contract_status: string | null
+  uzum_contract_confirm_user_id: number | null
+
+  region_id: number
+  district_id: number
+  address: string
+  full_name: string
+
+  client_status_text: string
+  admin_status_text: string
+
+  // items: IOrderDetailItem[]
+  // status_history: IOrderStatusHistory[]
+  // delivery_man: IDeliveryMan | null
+}

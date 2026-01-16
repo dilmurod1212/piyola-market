@@ -7,7 +7,6 @@ import { useAuthStore } from '~/stores/auth'
 import { OrderService } from '~/services/order.api'
 import type { OrderPayload } from '~/types/order.types'
 import type { CheckoutPayload } from '~/types/cart.types'
-import CheckoutSummary from '~/components/Checkout/Summary.vue'
 
 import { CommonService } from '~/services/common.api'
 import type { Region, District } from '~/types/common.types'
@@ -59,6 +58,7 @@ const state = reactive<Partial<Schema>>({
 const regions = ref<Region[]>([])
 const districts = ref<District[]>([])
 
+const localePath = useLocalePath()
 const toast = useToast()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -121,12 +121,12 @@ onMounted(async () => {
     // state.phone = user.phone || ''
 
     if (user.region_id) {
-      state.region = String(user.region_id)
+      state.region = user.region_id
       try {
         const dRes = await CommonService.getDistricts(user.region_id)
         districts.value = dRes
         if (user.district_id) {
-          state.district = String(user.district_id)
+          state.district = user.district_id
         }
       } catch (e) { console.error(e) }
     }
@@ -169,21 +169,20 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     }
 
     const res = await OrderService.createOrder(orderPayload)
-
-    if (selectedPayment.type === 'installment') {
-      const contractRes = await OrderService.createContract({
-        order_id: res.id,
-        callback: window.location.origin
-      })
-      if (contractRes.redirect_url) {
-        window.location.href = contractRes.redirect_url
-        return
-      }
-    }
-
+    // if (selectedPayment.type === 'installment' && res?.is_enough_limit && res.has_limit) {
+    //   const contractRes = await OrderService.createContract({
+    //     order_id: res.id,
+    //     callback: window.location.origin
+    //   })
+    //   if (contractRes.redirect_url) {
+    //     window.location.href = contractRes.redirect_url
+    //     return
+    //   }
+    // }
+    //
     toast.add({ title: 'Muvaffaqiyatli', description: 'Buyurtma qabul qilindi', color: 'success' })
     clearCheckoutPayload()
-    router.push('/')
+    await navigateTo(localePath(`/profile/orders/${res.id}`))
   } catch (error) {
     console.error(error)
     toast.add({ title: 'Xatolik', description: 'Buyurtma yaratishda xatolik yuz berdi', color: 'error' })
@@ -292,6 +291,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             :discount="discount"
             :total="totalPrice"
             :loading="loading"
+            :payment-type="state.paymentType"
             @submit="checkoutForm?.submit()"
           />
         </div>

@@ -128,13 +128,6 @@ const handleCheckout = () => {
 
   if (!selectedItems.length) return
 
-  const authStore = useAuthStore()
-
-  if (!authStore.user) {
-    authStore.openModal()
-    return
-  }
-
   const payload: CheckoutPayload = {
     items: selectedItems,
     installment: {
@@ -144,9 +137,16 @@ const handleCheckout = () => {
   }
 
   const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
-
   clearCheckoutPayload()
   saveCheckoutPayload(payload)
+
+  const authStore = useAuthStore()
+
+  if (!authStore.user) {
+    authStore.pendingAction = 'checkout'
+    authStore.openModal()
+    return
+  }
 
   navigateTo('/checkout')
 }

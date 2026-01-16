@@ -86,6 +86,11 @@ const handleOtpInput = async (value: number[]) => {
       authStore.closeModal()
     }
 
+    if (authStore.pendingAction === 'checkout') {
+      authStore.pendingAction = null
+      navigateTo('/checkout')
+    }
+
     toast.add({
       title: 'Muvaffaqiyatli',
       description: 'Tizimga kirdingiz',
@@ -174,6 +179,7 @@ onUnmounted(() => {
                 <span class="text-neutral-900 dark:text-white font-medium text-lg shrink-0">+998</span>
                 <input
                   v-model="phone"
+                  v-maska="'## ###-##-##'"
                   type="tel"
                   placeholder="00 000-00-00"
                   class="flex-1 bg-transparent outline-none text-neutral-900 dark:text-white text-lg placeholder:text-neutral-300"
