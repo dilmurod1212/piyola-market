@@ -53,7 +53,7 @@ const state = reactive<Partial<Schema>>({
   region: undefined,
   district: undefined,
   address: undefined,
-  paymentType: 'uzum'
+  paymentType: undefined
 })
 
 const regions = ref<Region[]>([])
@@ -155,7 +155,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       payment_type: selectedPayment?.type || 'installment',
       payment_provider_id: selectedPayment?.id || 1,
       delivery_price: 0,
-      installment_months: selectedPayment?.type === 'installment' ? (payload.value.installment.duration || 6) : undefined,
+      installment_months: selectedPayment?.type === 'installment' ? (payload.value.installment.duration || 0) : undefined,
       products: payload.value.items.map(i => ({
         product_id: i.product_sku.product_id,
         product_sku_id: i.product_sku_id,

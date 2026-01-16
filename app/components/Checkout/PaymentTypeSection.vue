@@ -18,9 +18,7 @@ const emit = defineEmits<{
 }>()
 const { locale } = useI18n()
 
-const paymentType = defineModel('type', {
-  default: 'uzum_bank'
-})
+const paymentType = defineModel('type')
 const isModalOpen = ref(false)
 const plans = ref<CalculationPeriod[]>([])
 const selectedPlan = computed(() => {
