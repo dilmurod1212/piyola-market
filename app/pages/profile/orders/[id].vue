@@ -21,20 +21,20 @@ async function fetchOrder() {
 
 async function processOrder(data: IOrderDetail) {
   // CREATE_CONTRACT
-  if (data.has_limit && data.is_enough_limit && data.payment_provider_id === 1 && !data.uzum_contract_number) {
-    try {
-      await OrderService.createContract({
-        order_id: data.id,
-        callback: window.location.href
-      })
-      const res = await OrderService.getMyOrder(String(route.params.id))
-      order.value = res
-      data = res
-    } catch (e) {
-      console.error('Create contract error', e)
-      return
-    }
-  }
+  // if (data.has_limit && data.is_enough_limit && data.payment_provider_id === 1 && !data.uzum_contract_number) {
+  //   try {
+  //     await OrderService.createContract({
+  //       order_id: data.id,
+  //       callback: window.location.href
+  //     })
+  //     const res = await OrderService.getMyOrder(String(route.params.id))
+  //     order.value = res
+  //     data = res
+  //   } catch (e) {
+  //     console.error('Create contract error', e)
+  //     return
+  //   }
+  // }
 
   // CHECK_CONTRACT
   if (!data.uzum_contract_confirm_client) {
