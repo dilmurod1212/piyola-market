@@ -34,7 +34,12 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { prerender: true }
+    '/': { prerender: true },
+    '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/**/*.svg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/**/*.png': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/**/*.jpg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/**/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }
   },
 
   compatibilityDate: '2025-01-15',
@@ -57,5 +62,9 @@ export default defineNuxtConfig({
     defaultLocale: 'uz',
     strategy: 'prefix_except_default',
     langDir: './locales'
+  },
+
+  image: {
+    format: ['avif', 'webp']
   }
 })

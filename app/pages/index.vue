@@ -2,12 +2,16 @@
 const commonStore = useCommonStore()
 const { locale } = useI18n()
 
-onMounted(async () => {
-  await Promise.all([
-    commonStore.fetchBanners(),
-    commonStore.fetchCategories()
-  ])
-})
+// onMounted(async () => {
+//   await Promise.all([
+//     commonStore.fetchBanners(),
+//     commonStore.fetchCategories()
+//   ])
+// })
+useAsyncData('banners', () => Promise.all([
+  commonStore.fetchBanners(),
+  commonStore.fetchCategories()
+]))
 </script>
 
 <template>
@@ -19,13 +23,13 @@ onMounted(async () => {
       v-for="(category, index) in commonStore.categories"
       :key="'section__' + index"
     >
-      <SectionsProducts
+      <LazySectionsProducts
         :title="category.name[locale]"
         :category-id="category.id"
       />
 
       <!-- Show Banner after second section if it exists -->
-      <SectionsBanner
+      <LazySectionsBanner
         v-if="index === 1 && commonStore.separateBanners?.image"
         :image="commonStore.separateBanners?.image"
         :link="commonStore.separateBanners?.url"

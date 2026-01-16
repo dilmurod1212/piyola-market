@@ -9,6 +9,8 @@ export const useApi = <T = any>(
   const defaults = {
     baseURL: config.public.apiBase,
     headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
       ...(token.value ? { Authorization: `Bearer ${token.value}` } : {})
     },
     onResponseError({ response }: any) {
