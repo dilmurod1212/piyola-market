@@ -3,18 +3,21 @@ import type { TabsItem } from '@nuxt/ui'
 
 const tabs = ref<TabsItem[]>([
   {
-    label: 'Baholash kutilmoqda'
+    label: 'Baholash kutilmoqda',
+    value: 'pending'
   },
   {
-    label: 'Baholangan'
+    label: 'Baholangan',
+    value: 'rated'
   }
 ])
 
 const isLoading = ref<boolean>(false)
 const content = ref<any[]>([])
+const activeTab = ref<'pending' | 'rated'>('pending')
 
 useSeoMeta({
-  title: 'Buyurtmalarim'
+  title: 'Sharhlarim'
 
 })
 
@@ -39,6 +42,7 @@ getComments()
         Sharhlarim
       </h1>
       <UTabs
+        v-model="activeTab"
         color="neutral"
         :content="false"
         :items="tabs"
@@ -47,23 +51,51 @@ getComments()
     </div>
     <div>
       <div
-        v-if="isLoading"
-        class="grid grid-cols-1 md:grid-cols-2 gap-4"
+        v-if="false"
       >
-        <OrdersCardSkeleton
-          v-for="item in 4"
-          :key="`order-card-skeleton-${item}`"
-          class="h-[160px] rounded-[20px]"
-        />
+        <div
+          v-if="activeTab === 'pending'"
+          class="grid grid-cols-1 lg:grid-cols-2 gap-4"
+        >
+          <OrdersCardSkeleton
+            v-for="item in 4"
+            :key="`order-card-skeleton-${item}`"
+            class="h-[160px] rounded-[20px]"
+          />
+        </div>
+        <div
+          v-else
+          class="space=y-4"
+        >
+          <OrdersCardSkeleton
+            v-for="item in 4"
+            :key="`order-card-skeleton-${item}`"
+            class="h-[224px] rounded-[20px]"
+          />
+        </div>
       </div>
+      <!--      content.data && !isLoading -->
       <div
-        v-else-if="content.data && !isLoading"
-        class="grid grid-cols-1 md:grid-cols-2 gap-4"
+        v-else-if="true"
       >
-        <CommentCard
-          v-for="card in 4"
-          :key="`comment-card-${card}`"
-        />
+        <div
+          v-if="activeTab === 'pending'"
+          class="grid grid-cols-1 lg:grid-cols-2 gap-4"
+        >
+          <CommentCard
+            v-for="card in 4"
+            :key="`comment-card-${card}`"
+          />
+        </div>
+        <div
+          v-else
+          class="space-y-4"
+        >
+          <CommentRatedCard
+            v-for="card in 4"
+            :key="`comment-rated-card-${card}`"
+          />
+        </div>
       </div>
       <div v-else>
         <UEmpty
