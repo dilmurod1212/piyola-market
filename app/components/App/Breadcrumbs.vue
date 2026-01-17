@@ -13,7 +13,7 @@ defineProps<{
   <div class="flex items-center gap-2">
     <UButton
       variant="link"
-      @click="router.go(-1)"
+      @click="router.push('/')"
     >
       <i class="icon-up-arrow text-xl -rotate-[135deg]" />
     </UButton>

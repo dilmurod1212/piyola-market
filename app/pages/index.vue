@@ -26,6 +26,7 @@ useAsyncData('banners', () => Promise.all([
       <LazySectionsProducts
         :title="category.name[locale]"
         :category-id="category.id"
+        :slug="category.slug"
       />
 
       <!-- Show Banner after second section if it exists -->

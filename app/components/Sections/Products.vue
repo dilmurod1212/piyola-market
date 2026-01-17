@@ -13,7 +13,11 @@ const props = defineProps({
   },
   link: {
     type: String,
-    default: '/products'
+    default: '/catalog'
+  },
+  slug: {
+    type: String,
+    required: true
   }
 })
 
@@ -82,7 +86,7 @@ onMounted(() => {
         class="flex justify-center"
       >
         <UButton
-          :to="`${link}?category_id=${categoryId}`"
+          :to="`${link}/${slug}`"
           variant="ghost"
           label="See More Products"
           class="rounded-full font-semibold px-8 py-3 ring-1 ring-neutral-900 text-neutral-900 dark:ring-white dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"

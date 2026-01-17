@@ -51,7 +51,7 @@ onMounted(() => {
           :autoplay="{ delay: 5000 }"
         >
           <NuxtLinkLocale
-            :to="`/catalog/${item.slug}`"
+            :to="`/category/${item.slug}`"
             class="group/item flex flex-col items-center gap-2"
           >
             <!-- Image -->

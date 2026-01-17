@@ -16,9 +16,17 @@ export const CommonService = {
     })
   },
 
-  getCategory(slug: string) {
+  getCategory(slug: string, tree?: boolean) {
     return useApi<Category>(`/v1/_c/categories/by-slug/`, {
-      query: { slug }
+      query: { slug, tree }
+    })
+  },
+
+  getCategoryById(id: number | string) {
+    return useApi<Category>(`/v1/_c/categories/${id}`, {
+      query: {
+        with_items: true
+      }
     })
   },
 

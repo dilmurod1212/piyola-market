@@ -45,21 +45,54 @@ const handleCategoryChange = (id: number | null) => {
   }
 }
 
+// Parsing Query
+const parseQuery = () => {
+    const q = route.query
+    if (q.brand_ids) {
+        // Handle array or comma-separated string
+        const val = Array.isArray(q.brand_ids) ? q.brand_ids[0] : q.brand_ids
+        filterForm.value.brand_id = (val as string).split(',').map(Number).filter(Boolean)
+    } else {
+        filterForm.value.brand_id = []
+    }
+    
+    filterForm.value.min_price = q.price_min ? Number(q.price_min) : 0
+    filterForm.value.max_price = q.price_max ? Number(q.price_max) : 0
+}
+
 const applyBrandFilter = (ids: number[]) => {
-  filterForm.value.brand_id = ids
-  page.value = 1
-  products.value = []
-  fetchProducts()
+  const query: any = { ...route.query }
+  if (ids.length) {
+      query.brand_ids = ids.join(',')
+  } else {
+      delete query.brand_ids
+  }
+  router.replace({ query })
 }
 
 const applyPriceFilter = (range: { min: number | null, max: number | null }) => {
-  filterForm.value.min_price = range.min || 0
-  filterForm.value.max_price = range.max || 0
-  page.value = 1
-  products.value = []
-  fetchProducts()
+  const query: any = { ...route.query }
+  if (range.min) query.price_min = range.min
+  else delete query.price_min
+  if (range.max) query.price_max = range.max
+  else delete query.price_max
+  router.replace({ query })
 }
 
+// Ensure filterForm is populated from query on init and changes
+watch(() => route.query, () => {
+    parseQuery()
+    if (categoryId.value) {
+        page.value = 1
+        products.value = []
+        fetchProducts()
+    }
+}, { deep: true })
+
+// Initialize
+parseQuery()
+
+// Add badges logic if needed
 const fetchProducts = async (isLoadMore = false) => {
   loading.value = true
   try {
@@ -101,6 +134,37 @@ const fetchProducts = async (isLoadMore = false) => {
 
 const filterOptions = ref<IFilterOptions | null>(null)
 
+const breadcrumbs = computed(() => {
+  const items: { label: string; to?: string }[] = [{ label: 'Home', to: '/' }]
+  
+  if (category.value && commonStore.categories.length) {
+    const findPath = (cats: Category[], targetId: number, path: Category[] = []): Category[] | null => {
+      for (const cat of cats) {
+        if (cat.id === targetId) return [...path, cat]
+        if (cat.children?.length) {
+          const found = findPath(cat.children, targetId, [...path, cat])
+          if (found) return found
+        }
+      }
+      return null
+    }
+
+    const path = findPath(commonStore.categories, category.value.id)
+    if (path) {
+      path.forEach((p, index) => {
+        const isLast = index === path.length - 1
+        items.push({
+           label: p.name[locale.value],
+           to: isLast ? undefined : `/category/${p.id}`
+        })
+      })
+    } else {
+        items.push({ label: category.value.name[locale.value], to: undefined })
+    }
+  }
+  return items
+})
+
 // Add title meta
 useHead({
   title: computed(() => category.value?.name[locale.value] || 'Catalog')
@@ -108,7 +172,7 @@ useHead({
 const categoryId = computed(() => category.value?.id || null)
 
 // Fetch Category & Initial Data
-const { data: fetchedCategory } = await useAsyncData(`category-${slug.value}`, () => CommonService.getCategory(slug.value))
+const { data: fetchedCategory } = await useAsyncData(`category-${slug.value}`, () => CommonService.getCategory(slug.value, true))
 
 if (fetchedCategory.value) {
   category.value = fetchedCategory.value
@@ -146,6 +210,7 @@ useIntersectionObserver(
 
 <template>
   <UContainer class="py-6">
+    <AppBreadcrumbs class="mb-4" :items="breadcrumbs" />
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
         {{ category?.name[locale] || 'Products' }}
@@ -158,6 +223,8 @@ useIntersectionObserver(
       <ProductFilterBar
         :category-id="categoryId"
         :options="filterOptions"
+        :initial-brands="filterForm.brand_id"
+        :initial-price="{ min: filterForm.min_price || null, max: filterForm.max_price || null }"
         @update:category-id="handleCategoryChange"
         @filter:brands="applyBrandFilter"
         @filter:price="applyPriceFilter"
