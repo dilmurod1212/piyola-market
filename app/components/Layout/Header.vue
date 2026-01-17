@@ -32,7 +32,6 @@ const handleProfileClick = () => {
     authStore.openModal()
   }
 }
-
 </script>
 
 <template>

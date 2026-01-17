@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ProfileIconComment, ProfileIconOrder, ProfileIconProfileCard, ProfileIconLogout } from '#components'
+
 import { useAuthStore } from '~/stores/auth'
 
 const authStore = useAuthStore()
@@ -7,22 +9,22 @@ const isLogoutModalOpen = ref(false)
 const navigations = ref([
   {
     label: 'Buyurtmalarim',
-    icon: 'i-lucide-book-open',
+    icon: ProfileIconOrder,
     to: '/profile/orders'
   },
   {
     label: 'Sharhlarim',
-    icon: 'i-lucide-database',
+    icon: ProfileIconComment,
     to: '/profile/comments'
   },
   {
     label: 'Ma’lumotlarim',
-    icon: 'i-lucide-box',
+    icon: ProfileIconProfileCard,
     to: '/profile/info'
   },
   {
     label: 'Hisobdan chiqish',
-    icon: 'i-lucide-circle-help',
+    icon: ProfileIconLogout,
     onSelect: () => { isLogoutModalOpen.value = true }
   }
 ])
@@ -35,15 +37,15 @@ const handleLogout = () => {
 </script>
 
 <template>
-  <div class="p-6 h-fit rounded-3xl bg-secondary-50 w-[400px] lg:shrink-0">
+  <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-[400px] lg:flex-shrink-0 sticky top-20">
     <UUser
       class="mb-4"
       :name="authStore.user?.name || 'Foydalanuvchi'"
       size="xl"
-      :ui="{ name: 'text-xl font-bold' }"
       :avatar="{
-        icon: 'i-lucide-image'
+        icon: 'i-lucide-user'
       }"
+      :ui="{ name: 'text-xl font-bold' }"
     />
     <UNavigationMenu
       :items="navigations"
