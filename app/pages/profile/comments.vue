@@ -18,7 +18,6 @@ const activeTab = ref<'pending' | 'rated'>('pending')
 
 useSeoMeta({
   title: 'Sharhlarim'
-
 })
 
 const getComments = async () => {

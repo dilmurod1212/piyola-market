@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import * as z from 'zod'
-import type { FormSubmitEvent, Form, TabsItem } from '@nuxt/ui'
+import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
 
 type Schema = z.output<typeof schema>
 
@@ -9,16 +9,36 @@ const schema = z.object({
     .string({ message: 'Ism va familiya majburiy' })
     .min(3, 'Ism va familiya kamida 3 ta belgidan iborat bo‘lishi kerak'),
 
-  region: z
-    .union([z.string(), z.number()], { message: 'Viloyat kiritilishi shart' }),
+  birthDate: z
+    .string({ message: 'Tug‘ilgan sana majburiy' })
+    .min(1, 'Tug‘ilgan sana majburiy'),
 
-  district: z
-    .union([z.string(), z.number()], { message: 'Tuman kiritilishi shart' }),
+  gender: z.enum(['male', 'female'], {
+    message: 'Jins tanlanishi kerak'
+  }),
+
+  email: z
+    .email('Email formati noto‘g‘ri'),
+
+  phone: z
+    .string({ message: 'Telefon raqam majburiy' })
+    .min(12, { message: 'Telefon raqam 9 ta raqamdan iborat bo‘lishi kerak' }),
+
+  region: z.union([z.string(), z.number()], {
+    message: 'Viloyat tanlanishi shart'
+  }),
+
+  district: z.union([z.string(), z.number()], {
+    message: 'Tuman tanlanishi shart'
+  }),
 
   address: z
     .string({ message: 'Manzil majburiy' })
-    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak')
+    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak'),
 
+  addressTitle: z
+    .string({ message: 'Manzil nomi majburiy' })
+    .min(2, 'Manzil nomi kamida 2 ta belgidan iborat bo‘lishi kerak')
 })
 
 const tabs = ref<TabsItem[]>([
@@ -31,26 +51,39 @@ const tabs = ref<TabsItem[]>([
     value: 'female'
   }
 ])
-const activeTab = ref<'male' | 'female'>('male')
+
+const activeTab = computed({
+  get: () => state.gender,
+  set: v => (state.gender = v)
+})
 
 const state = reactive<Partial<Schema>>({
-  fullName: undefined,
+  fullName: '',
+  birthDate: '',
+  gender: 'male',
+  email: '',
+  phone: '',
   region: undefined,
   district: undefined,
-  address: undefined
+  address: '',
+  addressTitle: ''
 })
 
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
   console.log(event.data)
 }
+
+useSeoMeta({
+  title: 'Ma’lumotlarim'
+})
 </script>
 
 <template>
   <div>
     <div class="mb-4">
-      <h1 class="text-black text-xl font-semibold">
+      <h2 class="text-black text-xl font-bold">
         Ma’lumotlarim
-      </h1>
+      </h2>
     </div>
     <UForm
       ref="checkoutForm"
@@ -67,9 +100,9 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
           class="lg:col-span-2"
         />
         <CheckoutFormInput
-          v-model="state.fullName"
-          label="Tug’ilgan sana"
-          name="fullName"
+          v-model="state.birthDate"
+          label="Tug‘ilgan sana"
+          name="birthDate"
         />
         <UFormField
           label="Jins"
@@ -84,15 +117,17 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
           />
         </UFormField>
         <CheckoutFormInput
-          v-model="state.fullName"
+          v-model="state.email"
           label="Elektron pochta"
-          name="fullName"
+          name="email"
         />
         <UFormField
           label="Telefon raqamingiz"
+          name="phone"
           :ui="{ label: 'text-base' }"
         >
           <UInput
+            v-model="state.phone"
             v-maska="'## ###-##-##'"
             placeholder="00 000-00-00"
             variant="none"
@@ -120,6 +155,47 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
           </UInput>
         </UFormField>
       </div>
+      <div class="mb-4 mt-6 flex justify-between items-center">
+        <h2 class="text-black text-xl">
+          Saqlangan manzillar
+        </h2>
+        <UButton
+          class="rounded-xl px-6"
+          size="xl"
+          variant="soft"
+          label="Yangi manzil qo’shish"
+        />
+      </div>
+      <UFormField
+        label="Manzil nomi"
+        name="addressTitle"
+        :ui="{ label: 'text-base' }"
+      >
+        <UInput
+          v-model="state.addressTitle"
+          class="w-full"
+          variant="none"
+          placeholder="Manzil nomi"
+          :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+        >
+          <template #trailing>
+            <UButton
+              variant="ghost"
+              class="rounded-xl"
+              size="sm"
+            >
+              <IconEdit class="text-xl text-[#767F8C]" />
+            </UButton>
+            <UButton
+              variant="ghost"
+              class="rounded-xl"
+              size="sm"
+            >
+              <IconTrash class="text-xl text-[#767F8C]" />
+            </UButton>
+          </template>
+        </UInput>
+      </UFormField>
     </UForm>
   </div>
 </template>
