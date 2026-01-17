@@ -1,4 +1,5 @@
 import type { Banner, Category, Brand } from '~/types/other.types'
+import type { Product } from '~/types/product.types'
 import { defineStore } from 'pinia'
 import { CommonService } from '~/services/common.api'
 import { ProductService } from '~/services/product.api'
@@ -6,9 +7,14 @@ import { ProductService } from '~/services/product.api'
 export const useCommonStore = defineStore('common', () => {
   const banners = ref<Banner[]>([])
   const categories = ref<Category[]>([])
+  const brands = ref<Brand[]>([])
+  const favorites = ref<Product[]>([])
+
   const bannersLoading = ref(true)
   const categoriesLoading = ref(true)
-  const brands = ref<Brand[]>([])
+  const favoritesLoading = ref(false)
+
+  const favoriteIds = computed(() => new Set(favorites.value.map(p => p.id)))
 
   const separateBanners = computed(() => banners.value.length ? banners.value.find(banner => banner.is_active && banner.type === 'site_ad') : null)
   const fetchBanners = async () => {
@@ -69,6 +75,44 @@ export const useCommonStore = defineStore('common', () => {
     }
   }
 
+  const fetchFavorites = async () => {
+    favoritesLoading.value = true
+    try {
+      const res = await CommonService.getFavorites()
+      // The API response might be { data: [...] } or [...] depending on API.
+      // Based on Step 595 user edit: `favorites.value = res || []`.
+      // Based on Step 586 I used `res?.data`.
+      // I will trust existing services pattern. CommonService often modifies response structure via `useApi`.
+      // `getFavorites` uses `useApi<any>`.
+      // If `useApi` returns `data`.
+      // I will assume standard response but handle both or check user snippet 595.
+      // User snippet 595: `favorites.value = res || []`.
+      // I will follow that.
+      favorites.value = res?.data || res || []
+    } catch (error) {
+      console.error('Failed to fetch favorites:', error)
+    } finally {
+      favoritesLoading.value = false
+    }
+  }
+
+  const toggleFavorite = async (product: Product) => {
+      const isFav = favoriteIds.value.has(product.id)
+      if (isFav) {
+          favorites.value = favorites.value.filter(p => p.id !== product.id)
+      } else {
+          favorites.value.push(product)
+      }
+      
+      try {
+          await CommonService.addFavorite(product.id)
+      } catch (e) {
+          console.error(e)
+          if (isFav) favorites.value.push(product)
+          else favorites.value = favorites.value.filter(p => p.id !== product.id)
+      }
+  }
+
   return {
     banners,
     categories,
@@ -91,6 +135,11 @@ export const useCommonStore = defineStore('common', () => {
     }),
     fetchProducts,
     brands,
-    fetchBrands
+    fetchBrands,
+    favorites,
+    favoritesLoading,
+    favoriteIds,
+    fetchFavorites,
+    toggleFavorite
   }
 })

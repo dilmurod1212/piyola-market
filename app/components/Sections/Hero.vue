@@ -12,6 +12,10 @@ const items = computed(() => {
 })
 
 const carouselRef = ref()
+
+onMounted(() => {
+  commonStore.fetchBanners()
+})
 </script>
 
 <template>

@@ -19,6 +19,10 @@ useSeoMeta({
   ogTitle: title,
   ogDescription: description
 })
+
+import { useCommonStore } from '~/stores/common'
+const commonStore = useCommonStore()
+useAsyncData('favorites-init', () => commonStore.fetchFavorites())
 </script>
 
 <template>

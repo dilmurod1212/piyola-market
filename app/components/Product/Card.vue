@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product.types'
+import { useCommonStore } from '~/stores/common'
 
 const { locale } = useI18n()
 
@@ -7,7 +8,7 @@ const props = defineProps<{
   product: Product
 }>()
 
-const isFavorite = ref(false)
+const commonStore = useCommonStore()
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -74,12 +75,12 @@ const formatPrice = (value: number) => {
       <button
         type="button"
         class="absolute top-3 right-3 z-30 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"
-        @click.stop.prevent="isFavorite = !isFavorite"
+        @click.stop.prevent="commonStore.toggleFavorite(product)"
       >
         <UIcon
-          :name="isFavorite ? 'i-heroicons-heart-solid' : 'i-heroicons-heart'"
+          :name="commonStore.favoriteIds.has(product.id) ? 'i-heroicons-heart-solid' : 'i-heroicons-heart'"
           class="w-5 h-5 transition-colors duration-300"
-          :class="{ 'text-red-500': isFavorite, 'text-neutral-400 group-hover:text-neutral-900': !isFavorite }"
+          :class="{ 'text-red-500': commonStore.favoriteIds.has(product.id), 'text-neutral-400 group-hover:text-neutral-900': !commonStore.favoriteIds.has(product.id) }"
         />
       </button>
     </div>

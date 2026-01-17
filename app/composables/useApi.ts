@@ -4,6 +4,10 @@ export const useApi = <T = any>(
 ) => {
   const config = useRuntimeConfig()
   const token = useCookie('auth_token')
+  const sessionId = useCookie('session_id', { maxAge: 60 * 60 * 24 * 365 })
+  if (!sessionId.value) {
+    sessionId.value = Date.now().toString(36) + Math.random().toString(36).substring(2)
+  }
   const toast = import.meta.client ? useToast() : null
 
   const defaults = {
@@ -11,6 +15,7 @@ export const useApi = <T = any>(
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'x-session-id': sessionId.value,
       ...(token.value ? { Authorization: `Bearer ${token.value}` } : {})
     },
     onResponseError({ response }: any) {

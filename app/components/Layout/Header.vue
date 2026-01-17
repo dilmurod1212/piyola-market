@@ -16,7 +16,7 @@ const leftMenu = [
 const rightActions = [
   { label: 'Search', icon: 'icon-search', click: () => console.log('Search') },
   { label: 'Orders', icon: 'icon-order', to: '/cart' },
-  { label: 'Favourites', icon: 'icon-heart', to: '/favourites' }
+  { label: 'Favourites', icon: 'icon-heart', to: '/favorites' }
 ]
 
 const currentLocaleName = computed(() => {

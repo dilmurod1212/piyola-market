@@ -42,5 +42,23 @@ export const CommonService = {
 
   getPaymentProviders() {
     return useApi<PaymentProvider[]>('/v1/_c/payment-providers')
+  },
+
+  getFavorites() {
+    const sessionId = useCookie('session_id').value
+    return useApi<any>('/v1/_c/favorites', {
+      query: { session_id: sessionId }
+    })
+  },
+
+  addFavorite(productId: number) {
+    const sessionId = useCookie('session_id').value
+    return useApi<any>('/v1/_c/favorites', {
+      method: 'POST',
+      query: {
+        session_id: sessionId,
+        product_id: productId
+      }
+    })
   }
 }
