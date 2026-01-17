@@ -1,4 +1,4 @@
-import type { ProductsResponse, Product, ProductCalculation } from '~/types/product.types'
+import type { ProductsResponse, Product, ProductCalculation, IFilterOptions } from '~/types/product.types'
 
 export const ProductService = {
   getProducts(params: any = {}) {
@@ -26,5 +26,8 @@ export const ProductService = {
         provider
       }
     })
+  },
+  getFilterOptions() {
+    return useApi<IFilterOptions>('/v1/_c/products/filter-options')
   }
 }

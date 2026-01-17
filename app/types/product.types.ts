@@ -126,3 +126,75 @@ export interface ProductCalculation {
   provider: PaymentProvider
   calculations: CalculationPeriod[]
 }
+
+export interface IFilterOptions {
+  price_range: {
+    min: string
+    max: string
+  }
+
+  categories: ICategory[]
+
+  brands: IBrand[]
+
+  badges: IBadge[]
+}
+
+/* ------------------ Categories ------------------ */
+export interface ICategory {
+  id: number
+  name: ILocalizedText
+  image: string
+  parent_id: number | null
+  is_active: boolean
+  order: number
+  created_at: string
+  updated_at: string
+  slug: string
+  products_count: number
+  children: ICategoryChild[]
+}
+
+export interface ICategoryChild {
+  id: number
+  name: ILocalizedText
+  image: string
+  parent_id: number
+  is_active: boolean
+  order: number
+  created_at: string
+  updated_at: string
+  slug: string
+  products_count: number
+}
+
+/* ------------------ Brands ------------------ */
+export interface IBrand {
+  id: number
+  name: string
+  image: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  products_count: number
+}
+
+/* ------------------ Badges ------------------ */
+export interface IBadge {
+  id: number
+  name: ILocalizedText
+  text_color: string
+  bg_color: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  icon: string | null
+  products_count: number
+}
+
+/* ------------------ Shared ------------------ */
+export interface ILocalizedText {
+  uz: string
+  ru: string
+  en: string
+}

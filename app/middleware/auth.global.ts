@@ -5,7 +5,7 @@ export default defineNuxtRouteMiddleware(async () => {
   const authStore = useAuthStore()
   const token = useCookie('auth_token')
 
-  if (import.meta.server) return
+  // if (import.meta.server) return
 
   if (token.value && !authStore.user) {
     try {

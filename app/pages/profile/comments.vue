@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { TabsItem } from '@nuxt/ui'
 
+definePageMeta({
+  middleware: ['checker']
+})
 const tabs = ref<TabsItem[]>([
   {
     label: 'Baholash kutilmoqda',

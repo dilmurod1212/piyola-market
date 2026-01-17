@@ -77,6 +77,18 @@ export const useCommonStore = defineStore('common', () => {
     separateBanners,
     fetchBanners,
     fetchCategories,
+    getCategoryBySlug: computed(() => (slug: string) => {
+      const findCategory = (cats: Category[]): Category | undefined => {
+        for (const cat of cats) {
+          if (cat.slug === slug) return cat
+          if (cat.children?.length) {
+            const found = findCategory(cat.children)
+            if (found) return found
+          }
+        }
+      }
+      return findCategory(categories.value)
+    }),
     fetchProducts,
     brands,
     fetchBrands

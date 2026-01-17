@@ -16,6 +16,12 @@ export const CommonService = {
     })
   },
 
+  getCategory(slug: string) {
+    return useApi<Category>(`/v1/_c/categories/by-slug/`, {
+      query: { slug }
+    })
+  },
+
   getRegions() {
     return useApi<Region[]>('/v1/_c/regions')
   },

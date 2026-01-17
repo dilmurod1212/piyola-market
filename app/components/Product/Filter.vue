@@ -67,22 +67,26 @@ watch([priceMin, priceMax], () => {
             </template>
 
             <template #content>
-              <div class="pl-0 pt-2 space-y-2">
-                <UCheckboxGroup
-                  :items="parent.children"
-                  v-model="localCategories"
-                  value-key="id"
-                  :ui="{
-                    wrapper: 'items-center',
-                    label:
-                      'text-sm text-neutral-600 dark:text-neutral-400 font-normal',
-                    base: 'cursor-pointer w-4 h-4 rounded text-primary-500 focus:ring-primary-500',
-                  }"
+              <div class="pl-0 pt-2 space-y-1">
+                <button
+                  v-for="child in parent.children"
+                  :key="child.id"
+                  @click="$emit('update:modelValue', child.id)"
+                  class="flex items-center w-full text-left py-1 text-sm transition-colors"
+                  :class="[
+                    modelValue === child.id
+                      ? 'text-primary-500 font-medium'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-primary-500'
+                  ]"
                 >
-                  <template #label="{ item }">
-                    {{ item.name[locale] }}
-                  </template>
-                </UCheckboxGroup>
+                  <span
+                    class="w-4 h-4 mr-2 rounded border border-gray-300 dark:border-gray-600 flex items-center justify-center transition-colors"
+                    :class="{ 'bg-primary-500 border-primary-500': modelValue === child.id }"
+                  >
+                   <UIcon v-if="modelValue === child.id" name="i-heroicons-check-20-solid" class="w-3 h-3 text-white" />
+                  </span>
+                  {{ child.name[locale] }}
+                </button>
               </div>
             </template>
           </UCollapsible>

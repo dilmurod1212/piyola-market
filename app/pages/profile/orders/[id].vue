@@ -2,6 +2,10 @@
 import { OrderService } from '~/services/order.api'
 import type { IOrderDetail } from '~/types/order.types'
 
+definePageMeta({
+  middleware: ['checker']
+})
+
 const route = useRoute()
 const order = ref<IOrderDetail | null>(null)
 const loading = ref(false)

@@ -3,7 +3,9 @@ import * as z from 'zod'
 import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
 
 type Schema = z.output<typeof schema>
-
+definePageMeta({
+  middleware: ['checker']
+})
 const schema = z.object({
   fullName: z
     .string({ message: 'Ism va familiya majburiy' })

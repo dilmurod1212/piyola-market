@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import Breadcrumbs from '~/components/App/Breadcrumbs.vue'
 
+definePageMeta({
+  middleware: ['checker']
+})
 const items = ref([
   { label: 'Home', to: '/' },
   { label: 'Orders' }
