@@ -19,7 +19,7 @@ const carouselRef = ref()
     <UContainer>
       <!-- Loading State -->
       <div
-        v-if="commonStore.bannersLoading"
+        v-if="commonStore.bannersLoading && !items.length"
         class="flex justify-center overflow-hidden gap-5"
       >
         <div
@@ -64,6 +64,7 @@ const carouselRef = ref()
               class="absolute inset-0 w-full h-full object-cover transform transition-transform duration-700 group-hover/item:scale-105"
               draggable="false"
               fetchpriority="high"
+              loading="eager"
             />
 
             <!-- Hover Overlay Effect -->

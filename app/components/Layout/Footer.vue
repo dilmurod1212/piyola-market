@@ -21,12 +21,11 @@ const menus = {
 }
 
 const socialLinks = [
-  { icon: 'i-simple-icons-telegram', to: '#' },
-  { icon: 'i-simple-icons-instagram', to: '#' },
-  { icon: 'i-simple-icons-facebook', to: '#' },
-  { icon: 'i-simple-icons-youtube', to: '#' },
-  { icon: 'i-simple-icons-twitter', to: '#' },
-  { icon: 'i-simple-icons-linkedin', to: '#' }
+  { icon: 'i-simple-icons-telegram', to: 'https://t.me/timauzbekistan' },
+  { icon: 'i-simple-icons-instagram', to: 'https://www.instagram.com/tima.uzbekistan/' },
+  { icon: 'i-simple-icons-facebook', to: 'https://www.facebook.com/profile.php?id=61584023399080' },
+  { icon: 'i-simple-icons-youtube', to: 'https://www.youtube.com/@TimaUzbekistan' },
+  { icon: 'i-simple-icons-linkedin', to: 'https://www.linkedin.com/company/timatim/' }
 ]
 </script>
 
@@ -107,17 +106,18 @@ const socialLinks = [
             Social Media
           </h3>
           <div class="flex flex-wrap gap-3 mb-8">
-            <NuxtLinkLocale
+            <NuxtLink
               v-for="social in socialLinks"
               :key="social.icon"
               :to="social.to"
+              target="_blank"
               class="w-8 h-8 rounded-full cursor-pointer bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
             >
               <UIcon
                 :name="social.icon"
                 class="w-5 h-5 text-white"
               />
-            </NuxtLinkLocale>
+            </NuxtLink>
           </div>
 
           <div class="font-bold text-[20px] md:text-[24px]">

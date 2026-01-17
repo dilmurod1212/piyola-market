@@ -19,4 +19,15 @@ export interface Category {
   name: LocaleText
   slug: string
   image: string
+  parent_id?: number | null
+  children?: Category[]
+}
+
+export interface Brand {
+  id: number
+  name: string
+  slug: string
+  image: string
+  is_active: boolean
+  order: number
 }

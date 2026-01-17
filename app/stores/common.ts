@@ -1,4 +1,4 @@
-import type { Banner, Category } from '~/types/other.types'
+import type { Banner, Category, Brand } from '~/types/other.types'
 import { defineStore } from 'pinia'
 import { CommonService } from '~/services/common.api'
 import { ProductService } from '~/services/product.api'
@@ -8,6 +8,7 @@ export const useCommonStore = defineStore('common', () => {
   const categories = ref<Category[]>([])
   const bannersLoading = ref(true)
   const categoriesLoading = ref(true)
+  const brands = ref<Brand[]>([])
 
   const separateBanners = computed(() => banners.value.length ? banners.value.find(banner => banner.is_active && banner.type === 'site_ad') : null)
   const fetchBanners = async () => {
@@ -46,6 +47,18 @@ export const useCommonStore = defineStore('common', () => {
     }
   }
 
+  const fetchBrands = async () => {
+    if (brands.value.length) return
+    try {
+      const data = await CommonService.getBrands()
+      if (data) {
+        brands.value = data
+      }
+    } catch (error) {
+      console.error('Failed to fetch brands:', error)
+    }
+  }
+
   const fetchProducts = async (params: any = {}) => {
     try {
       const data = await ProductService.getProducts(params)
@@ -64,6 +77,8 @@ export const useCommonStore = defineStore('common', () => {
     separateBanners,
     fetchBanners,
     fetchCategories,
-    fetchProducts
+    fetchProducts,
+    brands,
+    fetchBrands
   }
 })

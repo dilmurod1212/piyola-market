@@ -1,9 +1,13 @@
-import type { Banner, Category } from '~/types/other.types'
+import type { Banner, Category, Brand } from '~/types/other.types'
 import type { District, Region, PaymentProvider } from '~/types/common.types'
 
 export const CommonService = {
   getBanners() {
     return useApi<Banner[]>('/v1/_c/banners')
+  },
+
+  getBrands() {
+    return useApi<Brand[]>('/v1/_c/brands')
   },
 
   getCategories(params: any = {}) {
