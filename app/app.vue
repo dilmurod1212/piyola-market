@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useCommonStore } from '~/stores/common'
+
 const { t } = useI18n()
 
 useHead({
@@ -19,10 +21,10 @@ useSeoMeta({
   ogTitle: title,
   ogDescription: description
 })
-
-import { useCommonStore } from '~/stores/common'
 const commonStore = useCommonStore()
-useAsyncData('favorites-init', () => commonStore.fetchFavorites())
+onMounted(() => {
+  commonStore.fetchFavorites()
+})
 </script>
 
 <template>
