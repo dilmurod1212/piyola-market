@@ -1,4 +1,4 @@
-import type { ProductsResponse, Product, ProductCalculation, IFilterOptions } from '~/types/product.types'
+import type { ProductsResponse, Product, ProductCalculation, IFilterOptions, IGlobalSearchItem, IGlobalSearchResult } from '~/types/product.types'
 
 export const ProductService = {
   getProducts(params: any = {}) {
@@ -27,7 +27,16 @@ export const ProductService = {
       }
     })
   },
-  getFilterOptions() {
-    return useApi<IFilterOptions>('/v1/_c/products/filter-options')
+  getFilterOptions(categoryId?: number) {
+    return useApi<IFilterOptions>('/v1/_c/products/filter-options', {
+      query: {
+        category_id: categoryId
+      }
+    })
+  },
+  search(query: string) {
+    return useApi<IGlobalSearchResult>('/v1/_c/search', {
+      query: { query }
+    })
   }
 }

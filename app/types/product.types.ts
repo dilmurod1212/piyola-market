@@ -138,6 +138,24 @@ export interface IFilterOptions {
   brands: IBrand[]
 
   badges: IBadge[]
+
+  attributes: IFilterAttribute[]
+}
+
+export interface IFilterAttribute {
+  id: number
+  name: ILocalizedText
+  slug?: string // Optional as it might be missing in JSON
+  items: IFilterAttributeItem[]
+}
+
+export interface IFilterAttributeItem {
+  id: number
+  attribute_id: number
+  name: ILocalizedText
+  color?: string | null
+  created_at?: string
+  updated_at?: string
 }
 
 /* ------------------ Categories ------------------ */
@@ -197,4 +215,21 @@ export interface ILocalizedText {
   uz: string
   ru: string
   en: string
+}
+
+// ---------- Search ----------
+export interface IGlobalSearchItem {
+  id: number
+  name: LocaleText
+  type: string
+  image: string
+  price?: string
+  slug?: string // Optional, fallback to ID if missing
+  parent_slug?: string
+}
+
+export interface IGlobalSearchResult {
+  brands: IGlobalSearchItem[]
+  products: IGlobalSearchItem[]
+  categories: IGlobalSearchItem[]
 }

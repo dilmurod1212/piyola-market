@@ -207,14 +207,14 @@ onMounted(() => {
             {{ formatPrice(price) }} so'm
           </div>
           <div class="">
-             <ProductAddToCart
-               v-if="product && currentSku"
-               :product="product"
-               :sku="currentSku"
-               layout="flex"
-               size="md"
-               class="w-fit"
-             />
+            <ProductAddToCart
+              v-if="product && currentSku"
+              :product="product"
+              :sku="currentSku"
+              layout="flex"
+              size="md"
+              class="w-fit"
+            />
           </div>
         </div>
       </template>

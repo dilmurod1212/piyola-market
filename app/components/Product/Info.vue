@@ -243,6 +243,7 @@ watch(() => price.value, () => {
       <ProductAddToCart
         :product="product"
         :sku="selectedSku"
+        :installment="{ active: !!calculations?.calculations?.length, duration: installmentPeriod }"
       />
     </div>
   </div>

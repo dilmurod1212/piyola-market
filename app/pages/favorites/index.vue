@@ -4,9 +4,6 @@ import { useCommonStore } from '~/stores/common'
 const { locale } = useI18n()
 const commonStore = useCommonStore()
 
-// Fetch favorites on mount (client-side usually, or SSR if cookie present)
-// Using useAsyncData to handle SSR if needed but store actions are void.
-// Just call it.
 await useAsyncData('favorites-list', () => commonStore.fetchFavorites())
 
 useHead({

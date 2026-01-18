@@ -2,10 +2,13 @@
 import { NuxtLink } from '#components'
 
 import { useAuthStore } from '~/stores/auth'
+import GlobalSearch from '~/components/Common/GlobalSearch.vue'
 
 const { locale, locales } = useI18n()
 const localePath = useLocalePath()
 const authStore = useAuthStore()
+
+const isSearchOpen = ref(false)
 
 const leftMenu = [
   { label: 'Home', to: '/' },
@@ -14,7 +17,7 @@ const leftMenu = [
 ]
 
 const rightActions = [
-  { label: 'Search', icon: 'icon-search', click: () => console.log('Search') },
+  { label: 'Search', icon: 'icon-search', click: () => { isSearchOpen.value = true } },
   { label: 'Orders', icon: 'icon-order', to: '/cart' },
   { label: 'Favourites', icon: 'icon-heart', to: '/favorites' }
 ]
@@ -125,6 +128,8 @@ const handleProfileClick = () => {
       </div>
     </UContainer>
   </header>
+
+  <GlobalSearch v-model="isSearchOpen" />
 </template>
 
 <style scoped>

@@ -167,7 +167,7 @@ const getValueImage = (attrId: number, valueId: number) => {
             !isValueAvailable(attr.id, val.id) ? 'opacity-30 cursor-not-allowed grayscale' : 'cursor-pointer',
             attr.isColor
               ? 'w-16 h-20 rounded-xl overflow-hidden border-2 border-transparent flex flex-col'
-              : 'w-[51px] h-[32px] text-[16px] rounded-[40px] font-medium'
+              : 'w-auto px-2 h-[32px] text-[16px] rounded-[40px] font-medium'
           ]"
           :style="!attr.isColor
             ? (selections[attr.id] === val.id ? 'background-color: #010101; color: white;' : 'background-color: #F1F1F1; color: #010101;')

@@ -5,36 +5,77 @@ const props = defineProps<{
   categoryId: number | null
   options: IFilterOptions | null
   initialBrands?: number[]
+  initialAttributes?: number[]
   initialPrice?: { min: number | null, max: number | null }
+  initialSort?: string
 }>()
 
 const emit = defineEmits<{
   'update:categoryId': [id: number | null]
   'filter:brands': [brands: number[]]
   'filter:price': [price: { min: number | null, max: number | null }]
+  'filter:attributes': [attributes: number[]]
+  'filter:sort': [sort: string]
 }>()
 
 const commonStore = useCommonStore()
+const router = useRouter()
+const route = useRoute()
 
 const { locale } = useI18n()
 
 // Filters Data
+// Active State (Horizontal Bar)
 const selectedBrands = ref<number[]>(props.initialBrands || [])
+const selectedAttributes = ref<number[]>(props.initialAttributes || []) // item_ids
 const priceMin = ref<number | null>(props.initialPrice?.min || null)
 const priceMax = ref<number | null>(props.initialPrice?.max || null)
-const selectedSort = ref('popular')
+const selectedSort = ref(props.initialSort || 'popular')
 
-// Watch props
-watch(() => props.initialBrands, (val) => {
-  if (val) selectedBrands.value = val
-})
+// Drawer State (Buffered)
+const drawerBrands = ref<number[]>([])
+const drawerAttributes = ref<number[]>([])
+const drawerPriceMin = ref<number | null>(null)
+const drawerPriceMax = ref<number | null>(null)
 
-watch(() => props.initialPrice, (val) => {
-  if (val) {
-    priceMin.value = val.min
-    priceMax.value = val.max
+const isDrawerOpen = ref(false)
+
+// Sync Active -> Drawer when opening
+watch(isDrawerOpen, (isOpen) => {
+  if (isOpen) {
+    drawerBrands.value = [...selectedBrands.value]
+    drawerAttributes.value = [...selectedAttributes.value]
+    drawerPriceMin.value = priceMin.value
+    drawerPriceMax.value = priceMax.value
   }
 })
+
+// Sync Drawer -> Active (Apply)
+const applyDrawerFilters = () => {
+  selectedBrands.value = [...drawerBrands.value]
+  selectedAttributes.value = [...drawerAttributes.value]
+  priceMin.value = drawerPriceMin.value
+  priceMax.value = drawerPriceMax.value
+
+  // Triggers watchers below
+  isDrawerOpen.value = false
+}
+
+// Watchers to Emit changes from Active State
+watch(selectedBrands, val => emit('filter:brands', val), { deep: true })
+watch(selectedAttributes, val => emit('filter:attributes', val), { deep: true })
+watch(selectedSort, val => emit('filter:sort', val))
+watch([priceMin, priceMax], () => {
+  emit('filter:price', { min: priceMin.value, max: priceMax.value })
+})
+
+// Watch props to update active state
+watch(() => props.initialBrands, (val) => { if (val) selectedBrands.value = val })
+watch(() => props.initialAttributes, (val) => { if (val) selectedAttributes.value = val })
+watch(() => props.initialPrice, (val) => {
+  if (val) { priceMin.value = val.min; priceMax.value = val.max }
+})
+watch(() => props.initialSort, (val) => { if (val) selectedSort.value = val })
 
 // Price helper
 const appliedPrice = computed(() => {
@@ -46,86 +87,102 @@ const appliedPrice = computed(() => {
 
 const clearFilters = () => {
   selectedBrands.value = []
+  selectedAttributes.value = []
   priceMin.value = null
   priceMax.value = null
-  emit('filter:brands', [])
-  emit('filter:price', { min: null, max: null })
+  // watchers will emit
 }
 
-// Watchers
-watch(selectedBrands, (val) => {
-  emit('filter:brands', val)
-})
-
-watch([priceMin, priceMax], () => {
-  emit('filter:price', { min: priceMin.value, max: priceMax.value })
-})
+const selectCategory = (categorySlug: string) => {
+  if (route.params.category !== categorySlug) {
+    router.push({
+      params: { ...route.params, category: categorySlug },
+      query: { ...route.query } // preserve query params if needed
+    })
+  }
+}
 </script>
 
 <template>
   <div class="flex flex-wrap items-center gap-2 py-4 overflow-x-auto no-scrollbar">
     <!-- Sort -->
-    <UButton
-      class="rounded-lg px-4 py-2 text-sm font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border-none shadow-none ring-0"
-    >
-      <UIcon
-        name="i-heroicons-arrows-up-down"
-        class="w-4 h-4 mr-2"
-      />
-      {{ selectedSort === 'popular' ? 'Sort by Price' : selectedSort }}
-    </UButton>
+    <!-- Sort -->
+    <UPopover :ui="{ content: 'rounded-[16px]' }">
+      <UButton
+        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
+        :class="selectedSort !== 'popular' ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
+      >
+        <UIcon
+          name="i-heroicons-arrows-up-down"
+          class="w-5 h-5"
+        />
+        {{ selectedSort === 'popular' ? 'Sort by Price' : selectedSort }}
+      </UButton>
+      <template #content>
+        <div class="p-4 w-60">
+          <!-- Sort Options -->
+          <URadioGroup
+            v-model="selectedSort"
+            :items="[
+              { value: 'popular', label: 'Popular' },
+              { value: 'price_asc', label: 'Price: Low to High' },
+              { value: 'price_desc', label: 'Price: High to Low' },
+              { value: 'newest', label: 'Newest' }
+            ]"
+            :ui="{ fieldset: 'gap-y-3' }"
+          />
+        </div>
+      </template>
+    </UPopover>
 
     <!-- Filter Button -->
     <UButton
       icon="i-heroicons-adjustments-horizontal"
       label="Filter"
-      class="rounded-lg px-4 py-2 text-sm font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border-none shadow-none"
+      class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 border-none shadow-none"
+      @click="isDrawerOpen = true"
     />
 
     <!-- Clothes type (Categories) -->
-    <UPopover>
+    <!-- Clothes type (Categories) -->
+    <UPopover
+      v-if="options?.categories?.length"
+      :ui="{ content: 'rounded-[16px]' }"
+    >
       <UButton
         label="Clothes type"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-lg px-4 py-2 text-sm font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border-none shadow-none"
+        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
+        :class="categoryId ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
       />
       <template #content>
         <div class="p-4 w-64 max-h-80 overflow-y-auto">
           <div class="space-y-1">
-            <div
-              v-for="cat in commonStore.categories"
+            <button
+              v-for="cat in options.categories"
               :key="cat.id"
+              class="block w-full text-left text-base leading-6 py-1 px-2 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-[#010101] dark:text-white"
+              :class="{ 'font-bold': categoryId === cat.id }"
+              @click="selectCategory(cat.slug)"
             >
-              <div class="font-bold text-sm mb-1 mt-2 text-neutral-900 dark:text-white">
-                {{ cat.name[locale] }}
-              </div>
-              <div class="pl-2 space-y-1">
-                <button
-                  v-for="sub in cat.children"
-                  :key="sub.id"
-                  class="block w-full text-left text-sm py-1 px-2 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-                  :class="{ 'text-primary-500 font-medium bg-neutral-50 dark:bg-neutral-800': categoryId === sub.id, 'text-neutral-600 dark:text-neutral-400': categoryId !== sub.id }"
-                  @click="$emit('update:categoryId', sub.id)"
-                >
-                  {{ sub.name[locale] }}
-                </button>
-              </div>
-            </div>
+              {{ cat.name[locale] }}
+            </button>
           </div>
         </div>
       </template>
     </UPopover>
 
     <!-- Price -->
-    <UPopover>
+    <!-- Price -->
+    <UPopover :ui="{ content: 'rounded-[16px]' }">
       <UButton
         color="neutral"
         label="Price"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-lg px-4 py-2 text-sm font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border-none shadow-none"
-        :class="{ 'ring-2 ring-primary-500': appliedPrice }"
+        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
+        :class="appliedPrice ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
       />
-      <template #content>
+      <template #content="{ close }">
         <div class="p-4 w-72">
           <div class="flex items-center gap-2 mb-4">
             <UInput
@@ -133,7 +190,8 @@ watch([priceMin, priceMax], () => {
               type="number"
               placeholder="Min"
               class="w-full"
-              size="sm"
+              size="md"
+              :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
             />
             <span class="text-neutral-400">-</span>
             <UInput
@@ -141,71 +199,113 @@ watch([priceMin, priceMax], () => {
               type="number"
               placeholder="Max"
               class="w-full"
-              size="sm"
+              size="md"
+              :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
             />
           </div>
+          <UButton
+            block
+            label="Apply"
+            class="rounded-xl bg-black text-white hover:bg-neutral-900"
+            @click="() => { /* emit is handled by watcher on priceMin/Max change */ close() }"
+          />
         </div>
       </template>
     </UPopover>
 
     <!-- Dynamic Attributes (Size, Color, Season, etc.) -->
     <template v-if="options?.attributes">
-      <UPopover
-        v-for="attr in options.attributes"
-        :key="attr.id"
-        :ui="{ wrapper: '' }"
-      >
-        <UButton
-          color="neutral"
-          :label="attr.name[locale] || attr.slug"
-          trailing-icon="i-heroicons-chevron-down-20-solid"
-          class="rounded-lg px-4 py-2 text-sm font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border-none shadow-none"
-        />
-        <template #content>
-          <div class="p-4 w-64 max-h-64 overflow-y-auto">
-            <!-- Assuming generic values for now -->
-            <ul class="space-y-1">
-              <li
-                v-for="val in attr.values"
-                :key="val.id"
-                class="flex items-center gap-2"
+      <!-- Dynamic Attributes (Size, Color, Season, etc.) -->
+      <template v-if="options?.attributes?.length">
+        <UPopover
+          v-for="attr in options.attributes"
+          :key="attr.id"
+          :ui="{ content: 'rounded-[16px]' }"
+        >
+          <UButton
+            color="neutral"
+            :label="attr.name[locale]"
+            trailing-icon="i-heroicons-chevron-down-20-solid"
+            class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none text-capitalize"
+            :class="attr.items.some(item => selectedAttributes.includes(item.id)) ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
+          />
+          <template #content>
+            <div class="p-4 w-64 max-h-64 overflow-y-auto">
+              <UCheckboxGroup
+                v-model="selectedAttributes"
+                :items="attr.items"
+                value-key="id"
+                :ui="{ fieldset: 'gap-y-2', label: 'text-base leading-6 text-[#010101] dark:text-white', item: 'items-center' }"
               >
-                <span class="text-sm">{{ typeof val.value === 'object' ? (val.value as any)[locale] : val.value }}</span>
-              </li>
-            </ul>
-          </div>
-        </template>
-      </UPopover>
+                <template #label="{ item }">
+                  <!-- Color -->
+                  <div
+                    v-if="item.color || attr.slug?.includes('color')"
+                    class="flex items-center gap-2"
+                  >
+                    <div
+                      class="w-5 h-5 rounded-full border border-gray-200"
+                      :style="{ backgroundColor: item.color || '#ccc' }"
+                    />
+                    {{ item.name[locale] }}
+                  </div>
+                  <!-- Standard -->
+                  <div v-else>
+                    {{ item.name[locale] }}
+                  </div>
+                </template>
+              </UCheckboxGroup>
+            </div>
+          </template>
+        </UPopover>
+      </template>
     </template>
 
     <!-- Fallback if no options loaded yet (standard placeholders from mockup) -->
-    <template v-else>
+    <!-- Fallback if no options loaded yet (standard placeholders from mockup) -->
+    <template v-else-if="!options">
       <UButton
         v-for="label in ['Size', 'Color', 'Season']"
         :key="label"
         color="neutral"
         :label="label"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-lg px-4 py-2 text-sm font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border-none shadow-none"
+        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium text-[#010101] bg-neutral-100 hover:bg-neutral-200 border-none shadow-none"
       />
     </template>
 
     <!-- Brand -->
-    <UPopover>
+    <!-- Brand -->
+    <UPopover
+      v-if="options?.brands?.length"
+      :ui="{ content: 'rounded-[16px]' }"
+    >
       <UButton
         label="Brand"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-lg px-4 py-2 text-sm font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border-none shadow-none"
-        :class="{ 'ring-2 ring-primary-500': selectedBrands.length > 0 }"
+        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
+        :class="selectedBrands.length > 0 ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
       />
       <template #content>
         <div class="p-4 w-64 max-h-64 overflow-y-auto">
           <UCheckboxGroup
             v-model="selectedBrands"
-            :items="options?.brands?.length ? options.brands : commonStore.brands"
+            :items="options.brands"
             value-key="id"
-            label-key="name"
-          />
+            :ui="{ fieldset: 'gap-y-2', label: 'text-base leading-6 text-[#010101] dark:text-white', item: 'items-center' }"
+          >
+            <template #label="{ item }">
+              <div class="flex items-center gap-2">
+                <img
+                  v-if="item.image"
+                  :src="item.image"
+                  class="w-6 h-6 object-contain"
+                  :alt="item.name"
+                >
+                {{ item.name }}
+              </div>
+            </template>
+          </UCheckboxGroup>
         </div>
       </template>
     </UPopover>
@@ -218,5 +318,222 @@ watch([priceMin, priceMax], () => {
       class="rounded-lg ml-auto bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 border-none shadow-none"
       @click="clearFilters"
     />
+
+    <UDrawer
+      v-model:open="isDrawerOpen"
+      direction="right"
+      :handle="false"
+      :ui="{
+        content: 'max-w-[400px] w-full h-full bg-[#F6F6F9]! flex flex-col',
+        container: 'p-0 m-0 h-full gap-2',
+        header: 'bg-white rounded-b-[24px] px-8 py-6',
+        body: 'flex-1 grow overflow-y-auto',
+        footer: 'bg-white rounded-t-[24px] px-8 py-6',
+        overlay: 'bg-black/50'
+      }"
+    >
+      <template #header>
+        <div class="flex items-center justify-between w-full">
+          <h2 class="text-lg font-bold text-neutral-900 dark:text-white">
+            Filtr
+          </h2>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-heroicons-x-mark-20-solid"
+            class="rounded-full"
+            @click="isDrawerOpen = false"
+          />
+        </div>
+      </template>
+
+      <template #body>
+        <div class="space-y-2">
+          <!-- Price -->
+          <div class="rounded-[24px] bg-white px-6 py-4">
+            <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
+              Narx oralig'i
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-xs text-neutral-500">Quyidagidan</label>
+                <UInput
+                  v-model="drawerPriceMin"
+                  type="number"
+                  placeholder="0"
+                  class="w-full"
+                  size="md"
+                  :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
+                >
+                  <template #trailing>
+                    <span class="text-gray-500 text-xs">so'm</span>
+                  </template>
+                </UInput>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-neutral-500">Shungacha</label>
+                <UInput
+                  v-model="drawerPriceMax"
+                  type="number"
+                  placeholder="0"
+                  class="w-full"
+                  size="md"
+                  :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
+                >
+                  <template #trailing>
+                    <span class="text-gray-500 text-xs">so'm</span>
+                  </template>
+                </UInput>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categories -->
+          <div
+            v-if="options?.categories?.length"
+            class="rounded-[24px] bg-white px-6 py-4"
+          >
+            <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
+              Kategoriya
+            </h3>
+            <div class="space-y-1">
+              <template
+                v-for="cat in options.categories"
+                :key="cat.id"
+              >
+                <template v-if="cat.children && cat.children.length">
+                  <button
+                    v-for="sub in cat.children"
+                    :key="sub.id"
+                    class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
+                    :class="{ 'font-semibold text-primary-500': categoryId === sub.id, 'text-neutral-600 dark:text-neutral-400': categoryId !== sub.id }"
+                    @click="selectCategory(sub.slug)"
+                  >
+                    {{ sub.name[locale] }}
+                  </button>
+                </template>
+                <template v-else>
+                  <button
+                    class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
+                    :class="{ 'font-semibold text-primary-500': categoryId === cat.id, 'text-neutral-600 dark:text-neutral-400': categoryId !== cat.id }"
+                    @click="selectCategory(cat.slug)"
+                  >
+                    {{ cat.name[locale] }}
+                  </button>
+                </template>
+              </template>
+            </div>
+          </div>
+
+          <!-- Dynamic Attributes (Color, Size, etc) -->
+          <template
+            v-if="options?.attributes?.length"
+          >
+            <div
+              v-for="attr in options.attributes"
+              :key="attr.id"
+              class="rounded-[24px] bg-white px-6 py-4"
+            >
+              <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white capitalize">
+                {{ attr.name[locale] }}
+              </h3>
+
+              <!-- Color Swatches -->
+
+              <div
+                v-if="attr.slug?.includes('color') || attr.name.en?.toLowerCase() === 'color' || attr.name.uz?.toLowerCase() === 'rang' || attr.name.ru?.toLowerCase() === 'цвет'"
+                class="flex flex-wrap gap-2"
+              >
+                <UCheckboxGroup
+                  v-model="drawerAttributes"
+                  :items="attr.items"
+                  value-key="id"
+                  :ui="{ fieldset: 'gap-y-5', label: 'text-base', item: 'items-center' }"
+                >
+                  <template #label="{ item }">
+                    <div class="flex items-center gap-1">
+                      <div
+                        class="w-5 h-5 rounded-full"
+                        :style="{ backgroundColor: item.color || undefined }"
+                      />
+                      {{ item.name[locale] }}
+                    </div>
+                  </template>
+                </UCheckboxGroup>
+              </div>
+
+              <!-- Other Attributes (e.g. Size/O'lcham) -->
+              <div
+                v-else
+                class="space-y-2"
+              >
+                <UCheckboxGroup
+                  v-model="drawerAttributes"
+                  :items="attr.items"
+                  value-key="id"
+                  :ui="{ fieldset: 'gap-y-5', label: 'text-base' }"
+                >
+                  <template #label="{ item }">
+                    {{ item.name[locale] }}
+                  </template>
+                </UCheckboxGroup>
+              </div>
+            </div>
+          </template>
+
+          <!-- Brands -->
+          <div
+            v-if="options?.brands?.length"
+            class="rounded-[24px] bg-white px-6 py-4"
+          >
+            <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
+              Brand
+            </h3>
+            <div class="space-y-2">
+              <!-- Image shows simple list with checkboxes -->
+              <UCheckboxGroup
+                v-model="drawerBrands"
+                :items="options.brands"
+                value-key="id"
+                :ui="{ fieldset: 'gap-y-5', label: 'text-base', item: 'items-center' }"
+              >
+                <template #label="{ item }">
+                  <div class="flex items-center gap-2">
+                    <img
+                      :src="item.image"
+                      class="w-auto h-6 object-contain"
+                      alt="brand_image"
+                    >
+                    <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ item.name }}</span>
+                  </div>
+                </template>
+              </UCheckboxGroup>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <template #footer>
+        <div class="flex flex-col gap-3 w-full">
+          <UButton
+            block
+            color="neutral"
+            size="xl"
+            label="Ko'rsatish"
+            class="rounded-xl font-bold bg-black text-white hover:bg-neutral-900 border-none"
+            @click="applyDrawerFilters"
+          />
+          <UButton
+            block
+            color="neutral"
+            variant="solid"
+            size="xl"
+            label="Filtrni tozalash"
+            class="rounded-xl font-bold bg-gray-100 text-neutral-900 hover:bg-gray-200 dark:bg-neutral-800 dark:text-white border-none shadow-none"
+            @click="clearFilters"
+          />
+        </div>
+      </template>
+    </UDrawer>
   </div>
 </template>

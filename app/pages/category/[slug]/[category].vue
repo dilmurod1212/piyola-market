@@ -22,8 +22,10 @@ const filterForm = ref({
   category_id: [] as number[],
   brand_id: [] as number[],
   badge_id: [] as number[],
+  attributes: [] as number[],
   min_price: 0,
-  max_price: 0
+  max_price: 0,
+  sort: 'popular'
 })
 
 const loadMoreTarget = ref<HTMLElement | null>(null)
@@ -56,27 +58,55 @@ const parseQuery = () => {
     filterForm.value.brand_id = []
   }
 
+  if (q.attribute_value_ids) {
+    const val = Array.isArray(q.attribute_value_ids) ? q.attribute_value_ids[0] : q.attribute_value_ids
+    filterForm.value.attributes = (val as string).split(',').map(Number).filter(Boolean)
+  } else {
+    filterForm.value.attributes = []
+  }
+
   filterForm.value.min_price = q.price_min ? Number(q.price_min) : 0
   filterForm.value.max_price = q.price_max ? Number(q.price_max) : 0
+  filterForm.value.sort = q.sort ? (q.sort as string) : 'popular'
 }
 
-const applyBrandFilter = (ids: number[]) => {
-  const query: any = { ...route.query }
-  if (ids.length) {
-    query.brand_ids = ids.join(',')
-  } else {
-    delete query.brand_ids
+const applyFilters = (updates: Partial<typeof filterForm.value>) => {
+  // We can just update query based on the new state merged with old state?
+  // Actually, receiving specific updates. Let's merge locally then push to route.
+  // Or better, let's just make helper functions call a central route update.
+  
+  // Actually, better to take the direct values passed from event and update route.
+  
+  const currentQuery = { ...route.query }
+  
+  // Brands
+  if ('brand_id' in updates) {
+    if (updates.brand_id?.length) currentQuery.brand_ids = updates.brand_id.join(',')
+    else delete currentQuery.brand_ids
   }
-  router.replace({ query })
-}
+  
+  // Attributes
+  if ('attributes' in updates) {
+     if (updates.attributes?.length) currentQuery.attribute_value_ids = updates.attributes.join(',')
+     else delete currentQuery.attribute_value_ids
+  }
+  
+  // Price
+  if ('min_price' in updates || 'max_price' in updates) {
+    if (updates.min_price) currentQuery.price_min = String(updates.min_price)
+    else delete currentQuery.price_min
+    
+    if (updates.max_price) currentQuery.price_max = String(updates.max_price)
+    else delete currentQuery.price_max
+  }
 
-const applyPriceFilter = (range: { min: number | null, max: number | null }) => {
-  const query: any = { ...route.query }
-  if (range.min) query.price_min = range.min
-  else delete query.price_min
-  if (range.max) query.price_max = range.max
-  else delete query.price_max
-  router.replace({ query })
+  // Sort
+  if ('sort' in updates) {
+     if (updates.sort && updates.sort !== 'popular') currentQuery.sort = updates.sort
+     else delete currentQuery.sort
+  }
+
+  router.replace({ query: currentQuery })
 }
 
 // Ensure filterForm is populated from query on init and changes
@@ -106,13 +136,17 @@ const fetchProducts = async (isLoadMore = false) => {
       params.category_id = filterForm.value.category_id.join(',')
     }
     if (filterForm.value.brand_id.length) {
-      params.brand_ids = filterForm.value.brand_id.join(',')
+      params.brand_id = filterForm.value.brand_id.join(',')
+    }
+    if (filterForm.value.attributes.length) {
+      params.attributes = filterForm.value.attributes.join(',')
     }
     if (filterForm.value.min_price) params.price_min = filterForm.value.min_price
     if (filterForm.value.max_price) params.price_max = filterForm.value.max_price
+    if (filterForm.value.sort !== 'popular') params.sort = filterForm.value.sort
     // Add badge_id if needed
     if (filterForm.value.badge_id.length) {
-      params.badge_ids = filterForm.value.badge_id.join(',')
+      params.badge_id = filterForm.value.badge_id.join(',')
     }
 
     const res = await ProductService.getProducts(params)
@@ -165,7 +199,7 @@ const breadcrumbs = computed(() => {
 // Fetch Filter Options
 const fetchFilterOptions = async () => {
   try {
-    filterOptions.value = await ProductService.getFilterOptions()
+    filterOptions.value = await ProductService.getFilterOptions(category.value?.id)
   } catch (e) {
     console.error('Failed to fetch filter options', e)
   }
@@ -208,10 +242,14 @@ useIntersectionObserver(
         :category-id="categoryId"
         :options="filterOptions"
         :initial-brands="filterForm.brand_id"
+        :initial-attributes="filterForm.attributes"
         :initial-price="{ min: filterForm.min_price || null, max: filterForm.max_price || null }"
+        :initial-sort="filterForm.sort"
         @update:category-id="handleCategoryChange"
-        @filter:brands="applyBrandFilter"
-        @filter:price="applyPriceFilter"
+        @filter:brands="(ids) => applyFilters({ brand_id: ids })"
+        @filter:attributes="(attrs) => applyFilters({ attributes: attrs })"
+        @filter:price="(range) => applyFilters({ min_price: range.min || 0, max_price: range.max || 0 })"
+        @filter:sort="(s) => applyFilters({ sort: s })"
       />
     </div>
     <!-- Grid -->

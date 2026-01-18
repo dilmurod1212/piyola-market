@@ -11,9 +11,11 @@ const props = withDefaults(defineProps<{
   sku: ProductSku | undefined
   layout?: 'grid' | 'flex'
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  installment?: { active: boolean; duration: number | null }
 }>(), {
   layout: 'grid',
-  size: 'xl'
+  size: 'xl',
+  installment: () => ({ active: false, duration: null })
 })
 
 const cartStore = useCartStore()
@@ -62,10 +64,7 @@ const handleBuyNow = async () => {
 
     const payload: CheckoutPayload = {
       items: [item],
-      installment: {
-        active: false,
-        duration: null
-      }
+      installment: props.installment
     }
 
     // Save & Redirect
