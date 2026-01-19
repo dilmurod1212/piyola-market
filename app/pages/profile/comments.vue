@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import type { TabsItem } from '@nuxt/ui'
+import CommentModal from '~/components/Comment/CommentModal.vue'
+
+const overlay = useOverlay()
+
+const modal = overlay.create(CommentModal)
 
 definePageMeta({
   middleware: ['checker']
@@ -35,6 +40,11 @@ const getComments = async () => {
   }
 }
 getComments()
+
+const openCommentModal = (card) => {
+  console.log(card)
+  modal.open()
+}
 </script>
 
 <template>
@@ -53,7 +63,7 @@ getComments()
     </div>
     <div>
       <div
-        v-if="isLoading"
+        v-if="false"
       >
         <div
           v-if="activeTab === 'pending'"
@@ -76,9 +86,9 @@ getComments()
           />
         </div>
       </div>
-      <!--       -->
+      <!--    content.data && !isLoading   -->
       <div
-        v-else-if="content.data && !isLoading"
+        v-else-if="true"
       >
         <div
           v-if="activeTab === 'pending'"
@@ -87,6 +97,7 @@ getComments()
           <CommentCard
             v-for="card in 4"
             :key="`comment-card-${card}`"
+            @click="openCommentModal(card)"
           />
         </div>
         <div

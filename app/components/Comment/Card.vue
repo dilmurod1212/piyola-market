@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="p-4 bg-tima-50 rounded-[20px] w-full flex gap-4">
+  <div class="p-4 bg-tima-50 rounded-[20px] w-full flex gap-4 cursor-pointer">
     <div class="flex-shrink-0">
       <NuxtImg
         class="w-[100px] h-full object-cover rounded-xl"
