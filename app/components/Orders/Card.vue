@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { IOrderCreateResponse, IOrderDetail } from '~/types/order.types'
+import type { IOrderCreateResponse } from '~/types/order.types'
 import { formatAmount } from '~/utils'
 
 interface Props {
   order: IOrderCreateResponse
 }
-const props = defineProps<Props>()
+defineProps<Props>()
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IOrderCreateResponse, IOrderDetail } from '~/types/order.types'
+import type { IOrderCreateResponse } from '~/types/order.types'
 import { useAuthStore } from '~/stores/auth'
 import { formatPhone } from '~/utils'
 
@@ -10,7 +10,7 @@ interface Props {
 const authStore = useAuthStore()
 const user = computed(() => authStore.user)
 
-const props = defineProps<Props>()
+defineProps<Props>()
 </script>
 
 <template>

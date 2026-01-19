@@ -6,12 +6,16 @@ import { OrderService } from '~/services/order.api'
 definePageMeta({
   middleware: ['checker']
 })
+
+const activeTab = ref<string>('active')
 const tabs = ref<TabsItem[]>([
   {
-    label: 'Faol'
+    label: 'Faol',
+    value: 'active'
   },
   {
-    label: 'Tugallangan'
+    label: 'Tugallangan',
+    value: 'finished'
   }
 ])
 
@@ -23,19 +27,23 @@ useSeoMeta({
 
 })
 
-const getOrders = async () => {
+const getOrders = async (params: any = {}) => {
   try {
     isLoading.value = true
-    const { data } = await OrderService.getOrders()
-    console.log(data)
+    const { data } = await OrderService.getOrders(params)
     orders.value = data
   } catch (e) {
-    console.log(e)
+    console.error(e)
   } finally {
     isLoading.value = false
   }
 }
 getOrders()
+
+const handleTab = (tab: 'active' | 'finished') => {
+  if (tab === 'finished') getOrders({ is_final: true })
+  else getOrders()
+}
 </script>
 
 <template>
@@ -45,10 +53,12 @@ getOrders()
         Buyurtmalaringiz
       </h1>
       <UTabs
+        v-model="activeTab"
         color="neutral"
         :content="false"
         :items="tabs"
         :ui="{ trigger: 'min-w-30', label: '', indicator: 'rounded-lg', list: 'rounded-xl bg-muted' }"
+        @update:model-value="handleTab"
       />
     </div>
     <div>

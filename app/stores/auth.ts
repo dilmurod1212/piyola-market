@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
+import type { User } from '~/types/auth.types'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 30 }) // 30 days
-  const user = ref<any>(null)
+  const user = ref<User | null>(null)
 
   const isAuthModalOpen = ref(false)
   const authPhone = ref('')

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
+import { formatPhone } from '~/utils'
 
 type Schema = z.output<typeof schema>
 definePageMeta({
@@ -36,12 +37,11 @@ const schema = z.object({
 
   address: z
     .string({ message: 'Manzil majburiy' })
-    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak'),
-
-  addressTitle: z
-    .string({ message: 'Manzil nomi majburiy' })
-    .min(2, 'Manzil nomi kamida 2 ta belgidan iborat bo‘lishi kerak')
+    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak')
 })
+
+const authStore = useAuthStore()
+const user = computed(() => authStore.user)
 
 const tabs = ref<TabsItem[]>([
   {
@@ -67,8 +67,7 @@ const state = reactive<Partial<Schema>>({
   phone: '',
   region: undefined,
   district: undefined,
-  address: '',
-  addressTitle: ''
+  address: ''
 })
 
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
@@ -77,6 +76,14 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 
 useSeoMeta({
   title: 'Ma’lumotlarim'
+})
+onMounted(() => {
+  if (user.value) {
+    state.phone = user.value.phone?.split('998')[1]
+    state.fullName = user.value.name
+    state.email = user.value.email
+    state.address = user.value.address
+  }
 })
 </script>
 
@@ -103,7 +110,9 @@ useSeoMeta({
         />
         <CheckoutFormInput
           v-model="state.birthDate"
+          v-maska="'##/##/####'"
           label="Tug‘ilgan sana"
+          placeholder="kk/oo/yyyy"
           name="birthDate"
         />
         <UFormField
@@ -170,11 +179,11 @@ useSeoMeta({
       </div>
       <UFormField
         label="Manzil nomi"
-        name="addressTitle"
+        name="address"
         :ui="{ label: 'text-base' }"
       >
         <UInput
-          v-model="state.addressTitle"
+          v-model="state.address"
           class="w-full"
           variant="none"
           placeholder="Manzil nomi"
