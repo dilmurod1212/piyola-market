@@ -94,12 +94,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
       title: res.message || 'Muvaffaqiyatli',
       color: 'success'
     })
-    const { user } = await AuthService.getMe()
-    if (user) {
-      authStore.setUser(user)
-    } else {
-      authStore.logout()
-    }
+    authStore.setUser(res.user)
   } catch (e) {
     console.error(e)
   } finally {
