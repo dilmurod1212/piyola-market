@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { TabsItem } from '@nuxt/ui'
 import CommentModal from '~/components/Comment/CommentModal.vue'
+import { ReviewService } from '~/services/review.api'
+
+type Tabs = 'pending' | 'rated'
 
 const overlay = useOverlay()
 
@@ -22,19 +25,24 @@ const tabs = ref<TabsItem[]>([
 
 const isLoading = ref<boolean>(false)
 const content = ref<any[]>([])
-const activeTab = ref<'pending' | 'rated'>('pending')
+const activeTab = ref<Tabs>('pending')
 
 useSeoMeta({
   title: 'Sharhlarim'
 })
 
-const getComments = async () => {
+const getComments = async (params: any = {}) => {
   try {
     isLoading.value = true
-    const { data } = await useApi<any[]>('v1/_c/products/22/reviews')
-    content.value = data
+    if (activeTab.value === 'pending') {
+      const { data } = await ReviewService.getPendingReviews()
+      content.value = data
+    } else {
+      const { data } = await ReviewService.getMyReviews()
+      content.value = data
+    }
   } catch (e) {
-    console.log(e)
+    console.error(e)
   } finally {
     isLoading.value = false
   }
@@ -42,9 +50,11 @@ const getComments = async () => {
 getComments()
 
 const openCommentModal = (card) => {
-  console.log(card)
   modal.open()
 }
+watch(() => activeTab.value, (value, oldValue) => {
+  if (value !== oldValue) getComments()
+})
 </script>
 
 <template>
@@ -63,7 +73,7 @@ const openCommentModal = (card) => {
     </div>
     <div>
       <div
-        v-if="false"
+        v-if="isLoading"
       >
         <div
           v-if="activeTab === 'pending'"
@@ -77,7 +87,7 @@ const openCommentModal = (card) => {
         </div>
         <div
           v-else
-          class="space=y-4"
+          class="space-y-4"
         >
           <OrdersCardSkeleton
             v-for="item in 4"

@@ -92,7 +92,10 @@ defineProps<Props>()
             <span> {{ order.payment_type }}</span>
           </div>
 
-          <div class="flex">
+          <div
+            v-if="order.payment_type === 'installment'"
+            class="flex"
+          >
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               Oylik to'lov:
             </span>
@@ -103,7 +106,7 @@ defineProps<Props>()
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               Yetkazib berish narxi:
             </span>
-            <span class="text-green-600 font-normal">{{ order.delivery_price }}</span>
+            <span class="font-normal">{{ order.delivery_price && order.delivery_price.split('')[0] === '0' ? 'Bepul' : order.delivery_price }}</span>
           </div>
         </div>
       </div>

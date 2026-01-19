@@ -11,7 +11,7 @@ const items = ref([
 </script>
 
 <template>
-  <div class="py-6 block h-full!">
+  <div class="py-6 bg-muted min-h-screen">
     <UContainer class=" ">
       <div class="pb-5">
         <Breadcrumbs

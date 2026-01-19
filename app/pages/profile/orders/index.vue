@@ -40,10 +40,12 @@ const getOrders = async (params: any = {}) => {
 }
 getOrders()
 
-const handleTab = (tab: 'active' | 'finished') => {
-  if (tab === 'finished') getOrders({ is_final: true })
-  else getOrders()
-}
+watch(() => activeTab.value, (value, oldValue) => {
+  if (value !== oldValue) {
+    if (value === 'finished') getOrders({ is_final: true })
+    else getOrders()
+  }
+})
 </script>
 
 <template>
@@ -58,7 +60,6 @@ const handleTab = (tab: 'active' | 'finished') => {
         :content="false"
         :items="tabs"
         :ui="{ trigger: 'min-w-30', label: '', indicator: 'rounded-lg', list: 'rounded-xl bg-muted' }"
-        @update:model-value="handleTab"
       />
     </div>
     <div>

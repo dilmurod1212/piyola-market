@@ -100,7 +100,7 @@ function handleFileChange(event: Event) {
     toast.add({
       title: 'Xatolik',
       description: `Maksimal ${MAX_FILES} ta fayl yuklash mumkin.`,
-      color: 'red'
+      color: 'error'
     })
     return
   }
