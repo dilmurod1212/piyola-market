@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import type { IOrderCreateResponse, IOrderDetail } from '~/types/order.types'
+import { useAuthStore } from '~/stores/auth'
+import { formatPhone } from '~/utils'
+
+interface Props {
+  order: IOrderCreateResponse
+}
+
+const authStore = useAuthStore()
+const user = computed(() => authStore.user)
+
+const props = defineProps<Props>()
 </script>
 
 <template>
@@ -12,13 +24,20 @@
         <h3 class=" font-semibold ">
           Buyurtma tarkibi
         </h3>
-        <div class="my-4">
-          <NuxtImg class="w-14 h-[75px] rounded-xl border border-[#8F8FA1] object-cover size-full" />
+        <div
+          class="my-4 flex gap-3"
+        >
+          <NuxtImg
+            v-for="item in order.items"
+            :key="`order-item-${item.product_id}`"
+            :src="item.product?.product_images[0]"
+            class="w-14 h-[75px] rounded-xl border border-[#8F8FA1] object-cover size-full"
+          />
         </div>
         <div class="flex items-center gap-2 ">
-          <span class="text-sm font-normal leading-5 ">6 ta mahsulot</span>
+          <span class="text-sm font-normal leading-5 ">{{ order.items.length }} ta mahsulot</span>
           <span class="w-1 h-1 rounded-full bg-[#8F8FA1] inline-block" />
-          <span class="text-sm font-normal leading-5 ">156 980 so’m</span>
+          <span class="text-sm font-normal leading-5 ">{{ formatAmount(order.total_amount) }} so’m</span>
         </div>
       </div>
       <USeparator
@@ -36,7 +55,7 @@
               Yetkazib berish manzili:
             </span>
             <span>
-              Toshkent sh., Yangihayot tumani, Yangi chashtepa massiv, 19-uy
+              {{ order.address }}
             </span>
           </div>
 
@@ -44,14 +63,14 @@
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               Buyurtmani qabul qiluvchi:
             </span>
-            <span>Saidalixon Sobirov</span>
+            <span>{{ order.full_name }}</span>
           </div>
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               Telefon raqami:
             </span>
-            <span>+998 93 908 70 85</span>
+            <span>{{ formatPhone(user.phone) }}</span>
           </div>
         </div>
       </div>
@@ -70,21 +89,21 @@
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               To'lov usuli:
             </span>
-            <span>Muddati to'lov</span>
+            <span> {{ order.payment_type }}</span>
           </div>
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               Oylik to'lov:
             </span>
-            <span>6 980 so'mdan × 24 oy</span>
+            <span>6 980 so'mdan × {{ order.installment_months }} oy</span>
           </div>
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               Yetkazib berish narxi:
             </span>
-            <span class="text-green-600 font-normal">Bepul</span>
+            <span class="text-green-600 font-normal">{{ order.delivery_price }}</span>
           </div>
         </div>
       </div>

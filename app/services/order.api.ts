@@ -13,6 +13,11 @@ export const OrderService = {
       body: payload
     })
   },
+  getOrders(params: any = {}) {
+    return useApi<IOrderDetail[]>(`/v1/_c/orders`, {
+      query: params
+    })
+  },
   getMyOrder(id: string) {
     return useApi<IOrderDetail>(`/v1/_c/orders/${id}`)
   },

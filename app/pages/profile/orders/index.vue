@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { TabsItem } from '@nuxt/ui'
+import type { IOrderCreateResponse } from '~/types/order.types'
+import { OrderService } from '~/services/order.api'
 
 definePageMeta({
   middleware: ['checker']
@@ -14,7 +16,7 @@ const tabs = ref<TabsItem[]>([
 ])
 
 const isLoading = ref<boolean>(false)
-const content = ref<any[]>([])
+const orders = ref<IOrderCreateResponse[]>([])
 
 useSeoMeta({
   title: 'Buyurtmalarim'
@@ -24,8 +26,9 @@ useSeoMeta({
 const getOrders = async () => {
   try {
     isLoading.value = true
-    const { data } = await useApi<any[]>('/v1/_c/orders')
-    content.value = data
+    const { data } = await OrderService.getOrders()
+    console.log(data)
+    orders.value = data
   } catch (e) {
     console.log(e)
   } finally {
@@ -59,12 +62,13 @@ getOrders()
         />
       </div>
       <div
-        v-else-if="content.length && !isLoading"
+        v-else-if="orders.length && !isLoading"
         class="space-y-4"
       >
         <OrdersCard
-          v-for="card in 4"
-          :key="`order-card-${card}`"
+          v-for="order in orders"
+          v-bind="{ order }"
+          :key="`order-card-${order.id}`"
         />
       </div>
       <div v-else>

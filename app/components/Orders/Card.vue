@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import type { IOrderCreateResponse, IOrderDetail } from '~/types/order.types'
+import { formatAmount } from '~/utils'
 
+interface Props {
+  order: IOrderCreateResponse
+}
+const props = defineProps<Props>()
 </script>
 
 <template>
@@ -8,13 +14,13 @@
       <div class="space-y-0.5 ">
         <h4 class="leading-6 text-black">
           Buyurtma №123456
-          <span class="text-sm font-normal text-black/40">26 окт. 2024 г. 13:12</span>
+          <span class="text-sm font-normal text-black/40">{{ $dayjs(order.created_at).format('DD MMM YYYY г. HH:mm') }}</span>
         </h4>
         <UBadge
           variant="outline"
-          class="rounded-full"
+          class="rounded-full px-4"
         >
-          Yetkazilmoqda
+          {{ order.status || 'Yaratilgan' }}
         </UBadge>
       </div>
       <div class="space-y-0.5">
@@ -22,7 +28,7 @@
           Buyurtma narxi
         </p>
         <h4 class="leading-6 text-black">
-          159 980 so’m
+          {{ formatAmount(order.total_amount) }} so’m
         </h4>
       </div>
       <div class="flex justify-center items-center">
@@ -39,7 +45,7 @@
     </div>
 
     <template #content>
-      <OrdersCardContent />
+      <OrdersCardContent v-bind="{ order }" />
     </template>
   </UCollapsible>
 </template>

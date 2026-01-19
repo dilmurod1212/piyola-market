@@ -1,17 +1,10 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@pinia/nuxt'],
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@pinia/nuxt', 'dayjs-nuxt'],
 
   devtools: {
     enabled: true
   },
-
-  colorMode: {
-    preference: 'light',
-    fallback: 'light'
-  },
-
-  css: ['~/assets/css/main.css'],
 
   app: {
     head: {
@@ -25,6 +18,13 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
       ]
     }
+  },
+
+  css: ['~/assets/css/main.css'],
+
+  colorMode: {
+    preference: 'light',
+    fallback: 'light'
   },
 
   runtimeConfig: {
@@ -43,6 +43,12 @@ export default defineNuxtConfig({
   },
 
   compatibilityDate: '2025-01-15',
+  dayjs: {
+    locales: ['uz', 'ru', 'en'],
+    plugins: ['relativeTime', 'utc', 'timezone'],
+    defaultLocale: 'ru',
+    defaultTimezone: 'Asia/Tashkent'
+  },
 
   eslint: {
     config: {
