@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
-import { formatPhone } from '~/utils'
+import { UserService } from '~/services/user.api'
+import { AuthService } from '~/services/auth.api'
 
 type Schema = z.output<typeof schema>
 definePageMeta({
@@ -12,13 +13,13 @@ const schema = z.object({
     .string({ message: 'Ism va familiya majburiy' })
     .min(3, 'Ism va familiya kamida 3 ta belgidan iborat bo‘lishi kerak'),
 
-  birthDate: z
-    .string({ message: 'Tug‘ilgan sana majburiy' })
-    .min(1, 'Tug‘ilgan sana majburiy'),
-
-  gender: z.enum(['male', 'female'], {
-    message: 'Jins tanlanishi kerak'
-  }),
+  // birthDate: z
+  //   .string({ message: 'Tug‘ilgan sana majburiy' })
+  //   .min(1, 'Tug‘ilgan sana majburiy'),
+  //
+  // gender: z.enum(['male', 'female'], {
+  //   message: 'Jins tanlanishi kerak'
+  // }),
 
   email: z
     .email('Email formati noto‘g‘ri'),
@@ -27,19 +28,20 @@ const schema = z.object({
     .string({ message: 'Telefon raqam majburiy' })
     .min(12, { message: 'Telefon raqam 9 ta raqamdan iborat bo‘lishi kerak' }),
 
-  region: z.union([z.string(), z.number()], {
-    message: 'Viloyat tanlanishi shart'
-  }),
-
-  district: z.union([z.string(), z.number()], {
-    message: 'Tuman tanlanishi shart'
-  }),
+  // region: z.union([z.string(), z.number()], {
+  //   message: 'Viloyat tanlanishi shart'
+  // }),
+  //
+  // district: z.union([z.string(), z.number()], {
+  //   message: 'Tuman tanlanishi shart'
+  // }),
 
   address: z
     .string({ message: 'Manzil majburiy' })
     .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak')
 })
 
+const toast = useToast()
 const authStore = useAuthStore()
 const user = computed(() => authStore.user)
 
@@ -69,9 +71,40 @@ const state = reactive<Partial<Schema>>({
   district: undefined,
   address: ''
 })
+const isLoading = ref<boolean>(false)
 
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
-  console.log(event.data)
+  const { data } = event
+  const formattedPhone = () => {
+    const cleaned = data.phone.replace(/\D/g, '')
+
+    return `998${cleaned}`
+  }
+  const payload = {
+    name: data.fullName,
+    email: data.email,
+    phone: formattedPhone(),
+    address: data.address
+  }
+
+  try {
+    isLoading.value = true
+    const res = await UserService.updateUser(payload)
+    toast.add({
+      title: res.message || 'Muvaffaqiyatli',
+      color: 'success'
+    })
+    const { user } = await AuthService.getMe()
+    if (user) {
+      authStore.setUser(user)
+    } else {
+      authStore.logout()
+    }
+  } catch (e) {
+    console.error(e)
+  } finally {
+    isLoading.value = false
+  }
 }
 
 useSeoMeta({
@@ -207,6 +240,14 @@ onMounted(() => {
           </template>
         </UInput>
       </UFormField>
+      <div class="flex justify-end">
+        <UButton
+          type="submit"
+          :loading="isLoading"
+          label="Jo'natish"
+          class="h-12 mt-6 flex justify-center rounded-2xl min-w-40"
+        />
+      </div>
     </UForm>
   </div>
 </template>
