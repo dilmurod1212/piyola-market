@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { ProfileIconComment, ProfileIconOrder, ProfileIconProfileCard, ProfileIconLogout } from '#components'
+import {
+  ProfileIconComment,
+  ProfileIconOrder,
+  ProfileIconProfileCard,
+  ProfileIconLogout,
+  ProfileAvatarModal
+} from '#components'
 
 import { useAuthStore } from '~/stores/auth'
 
 const authStore = useAuthStore()
+const overlay = useOverlay()
+
 const isLogoutModalOpen = ref(false)
 
 const navigations = ref([
@@ -34,19 +42,36 @@ const handleLogout = () => {
   isLogoutModalOpen.value = false
   navigateTo('/')
 }
+
+const openAvatarModal = () => {
+  overlay.create(ProfileAvatarModal).open()
+}
 </script>
 
 <template>
-  <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-[400px] lg:flex-shrink-0 sticky top-20">
+  <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-100 lg:shrink-0 sticky top-20">
     <UUser
       class="mb-4"
       :name="authStore.user?.name || 'Foydalanuvchi'"
       size="xl"
-      :avatar="{
-        icon: 'i-lucide-user'
-      }"
       :ui="{ name: 'text-xl font-bold' }"
-    />
+    >
+      <template #avatar>
+        <UAvatar
+          icon="i-lucide-user"
+          size="xl"
+          class="group relative"
+        >
+          <div
+            class="opacity-0 z-20 cursor-pointer absolute inset-0 rounded-full bg-black/40 backdrop-blur-[2px] group-hover:opacity-100 transition-opacity flex justify-center items-center"
+            @click="openAvatarModal"
+          >
+            <IconCameraStroke class="text-white" />
+          </div>
+          <UIcon name="i-lucide-user" />
+        </UAvatar>
+      </template>
+    </UUser>
     <UNavigationMenu
       :items="navigations"
       orientation="vertical"

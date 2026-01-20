@@ -30,3 +30,7 @@ export function formatPhone(phone: string | number): string {
   // fallback
   return phone.toString()
 }
+
+export function createObjectUrl(file: File): string {
+  return URL.createObjectURL(file)
+}

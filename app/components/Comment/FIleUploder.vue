@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import * as z from 'zod'
+import { createObjectUrl } from '~/utils'
 
 interface Props {
   maxFileSize?: number
   maxFiles?: number
+  preview?: boolean
+  accept?: string
+  multiple?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   maxFiles: 6,
-  maxFileSize: 10
+  maxFileSize: 10,
+  preview: true,
+  accept: 'image/*,video/*',
+  multiple: true
 })
 
 const MAX_FILE_SIZE = props.maxFileSize * 1024 * 1024 // 2MB
@@ -62,10 +69,6 @@ const files = defineModel<File<Schema>>('files')
 const toast = useToast()
 const fileInputRef = ref<HTMLInputElement>()
 
-function createObjectUrl(file: File): string {
-  return URL.createObjectURL(file)
-}
-
 function isVideo(file: File): boolean {
   return file.type.startsWith('video/')
 }
@@ -106,13 +109,15 @@ function handleFileChange(event: Event) {
   }
 
   // Validate and filter files
-  const validFiles: File[] = []
+  let validFiles: File[] = []
   const errors: string[] = []
 
   newFiles.forEach((file) => {
     const validation = validateFile(file)
     if (validation.valid) {
-      validFiles.push(file)
+      if (props.multiple)
+        validFiles.push(file)
+      else validFiles = [file]
     } else {
       errors.push(` ${validation.error}`)
     }
@@ -120,7 +125,9 @@ function handleFileChange(event: Event) {
 
   // Add valid files
   if (validFiles.length > 0) {
-    files.value = [...(files.value || []), ...validFiles]
+    if (props.multiple)
+      files.value = [...(files.value || []), ...validFiles]
+    else files.value = validFiles
   }
 
   // Show errors if any
@@ -174,14 +181,14 @@ onUnmounted(() => {
       <input
         ref="fileInputRef"
         type="file"
-        accept="image/*,video/*"
-        multiple
+        :accept="accept"
+        :multiple="multiple"
         class="hidden"
         @change="handleFileChange"
       >
 
       <div
-        v-if="files && files.length > 0"
+        v-if="files && files.length > 0 && preview"
         class="flex flex-wrap gap-3 mb-4"
       >
         <div

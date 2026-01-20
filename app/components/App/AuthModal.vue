@@ -191,8 +191,9 @@ onUnmounted(() => {
             block
             size="xl"
             color="neutral"
-            class="h-12 bg-black! text-white! rounded-xl font-medium"
+            class="h-12 bg-black! text-white! rounded-xl font-medium disabled:cursor-not-allowed!"
             :loading="loading"
+            :disabled="phone.length !== 12"
             @click="handleSendOtp"
           >
             Tasdiqlash kodini olish
@@ -220,6 +221,7 @@ onUnmounted(() => {
               size="lg"
               :length="4"
               otp
+              autofocus
               :invalid="error"
               @complete="handleOtpInput"
             />

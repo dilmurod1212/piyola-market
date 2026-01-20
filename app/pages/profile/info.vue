@@ -2,7 +2,6 @@
 import * as z from 'zod'
 import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
 import { UserService } from '~/services/user.api'
-import { AuthService } from '~/services/auth.api'
 
 type Schema = z.output<typeof schema>
 definePageMeta({
@@ -169,6 +168,7 @@ onMounted(() => {
             v-model="state.phone"
             v-maska="'## ###-##-##'"
             placeholder="00 000-00-00"
+            type="tel"
             variant="none"
             class="w-full"
             :ui="{ leading: 'pointer-events-none', base: 'rounded-2xl p-4 pl-32 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
@@ -194,21 +194,22 @@ onMounted(() => {
           </UInput>
         </UFormField>
       </div>
-      <div class="mb-4 mt-6 flex justify-between items-center">
-        <h2 class="text-black text-xl">
-          Saqlangan manzillar
-        </h2>
-        <UButton
-          class="rounded-xl px-6"
-          size="xl"
-          variant="soft"
-          label="Yangi manzil qo’shish"
-        />
-      </div>
+      <!--      <div class="mb-4 mt-6 flex justify-between items-center"> -->
+      <!--        <h2 class="text-black text-xl"> -->
+      <!--          Saqlangan manzillar -->
+      <!--        </h2> -->
+      <!--                <UButton -->
+      <!--                  class="rounded-xl px-6" -->
+      <!--                  size="xl" -->
+      <!--                  variant="soft" -->
+      <!--                  label="Yangi manzil qo’shish" -->
+      <!--                /> -->
+      <!--      </div> -->
       <UFormField
         label="Manzil nomi"
         name="address"
         :ui="{ label: 'text-base' }"
+        class="mt-4"
       >
         <UInput
           v-model="state.address"
@@ -217,29 +218,29 @@ onMounted(() => {
           placeholder="Manzil nomi"
           :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
         >
-          <template #trailing>
-            <UButton
-              variant="ghost"
-              class="rounded-xl"
-              size="sm"
-            >
-              <IconEdit class="text-xl text-[#767F8C]" />
-            </UButton>
-            <UButton
-              variant="ghost"
-              class="rounded-xl"
-              size="sm"
-            >
-              <IconTrash class="text-xl text-[#767F8C]" />
-            </UButton>
-          </template>
+          <!--          <template #trailing> -->
+          <!--            <UButton -->
+          <!--              variant="ghost" -->
+          <!--              class="rounded-xl" -->
+          <!--              size="sm" -->
+          <!--            > -->
+          <!--              <IconEdit class="text-xl text-[#767F8C]" /> -->
+          <!--            </UButton> -->
+          <!--            <UButton -->
+          <!--              variant="ghost" -->
+          <!--              class="rounded-xl" -->
+          <!--              size="sm" -->
+          <!--            > -->
+          <!--              <IconTrash class="text-xl text-[#767F8C]" /> -->
+          <!--            </UButton> -->
+          <!--          </template> -->
         </UInput>
       </UFormField>
       <div class="flex justify-end">
         <UButton
           type="submit"
           :loading="isLoading"
-          label="Jo'natish"
+          label="Saqlash"
           class="h-12 mt-6 flex justify-center rounded-2xl min-w-40"
         />
       </div>
