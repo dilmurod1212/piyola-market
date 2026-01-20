@@ -6,13 +6,6 @@ export default defineNuxtConfig({
     enabled: true
   },
 
-  colorMode: {
-    preference: 'light',
-    fallback: 'light'
-  },
-
-  css: ['~/assets/css/main.css'],
-
   app: {
     head: {
       title: 'Tima Kids - Bolalar uchun zamonaviy kiyimlar',
@@ -27,6 +20,13 @@ export default defineNuxtConfig({
     }
   },
 
+  css: ['~/assets/css/main.css'],
+
+  colorMode: {
+    preference: 'light',
+    fallback: 'light'
+  },
+
   runtimeConfig: {
     public: {
       apiBase: import.meta.env.VITE_APP_BASE_URL
@@ -34,7 +34,7 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { prerender: true },
+    // '/': { prerender: true },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.svg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.png': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
