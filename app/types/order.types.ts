@@ -6,6 +6,38 @@ export interface OrderProduct {
   quantity: number
 }
 
+interface OrderProductResponse {
+  id: number
+  category_id: number
+  brand_id: number
+  name: {
+    uz: string
+    ru: string
+    en: string
+  }
+  description: {
+    uz: string
+    ru: string
+    en: string
+  }
+  short_description: {
+    uz: string
+    ru: string
+    en: string
+  }
+  main_image: string
+  type: 'simple'
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  product_images: string[]
+  is_bonus: boolean
+  characteristics: []
+  slug: string
+  rating: string
+  reviews_count: null
+}
+
 export interface OrderPayload {
   sale_type: 'online' | string
   payment_type: 'installment' | 'cash' | 'card' | string
@@ -86,6 +118,8 @@ export interface IOrderItem {
 
   created_at: string
   updated_at: string
+
+  product?: OrderProductResponse
 }
 
 export interface IOrderDetail {

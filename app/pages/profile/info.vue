@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
+import { UserService } from '~/services/user.api'
+import { AuthService } from '~/services/auth.api'
 
 type Schema = z.output<typeof schema>
 definePageMeta({
@@ -11,13 +13,13 @@ const schema = z.object({
     .string({ message: 'Ism va familiya majburiy' })
     .min(3, 'Ism va familiya kamida 3 ta belgidan iborat bo‘lishi kerak'),
 
-  birthDate: z
-    .string({ message: 'Tug‘ilgan sana majburiy' })
-    .min(1, 'Tug‘ilgan sana majburiy'),
-
-  gender: z.enum(['male', 'female'], {
-    message: 'Jins tanlanishi kerak'
-  }),
+  // birthDate: z
+  //   .string({ message: 'Tug‘ilgan sana majburiy' })
+  //   .min(1, 'Tug‘ilgan sana majburiy'),
+  //
+  // gender: z.enum(['male', 'female'], {
+  //   message: 'Jins tanlanishi kerak'
+  // }),
 
   email: z
     .email('Email formati noto‘g‘ri'),
@@ -26,22 +28,22 @@ const schema = z.object({
     .string({ message: 'Telefon raqam majburiy' })
     .min(12, { message: 'Telefon raqam 9 ta raqamdan iborat bo‘lishi kerak' }),
 
-  region: z.union([z.string(), z.number()], {
-    message: 'Viloyat tanlanishi shart'
-  }),
-
-  district: z.union([z.string(), z.number()], {
-    message: 'Tuman tanlanishi shart'
-  }),
+  // region: z.union([z.string(), z.number()], {
+  //   message: 'Viloyat tanlanishi shart'
+  // }),
+  //
+  // district: z.union([z.string(), z.number()], {
+  //   message: 'Tuman tanlanishi shart'
+  // }),
 
   address: z
     .string({ message: 'Manzil majburiy' })
-    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak'),
-
-  addressTitle: z
-    .string({ message: 'Manzil nomi majburiy' })
-    .min(2, 'Manzil nomi kamida 2 ta belgidan iborat bo‘lishi kerak')
+    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak')
 })
+
+const toast = useToast()
+const authStore = useAuthStore()
+const user = computed(() => authStore.user)
 
 const tabs = ref<TabsItem[]>([
   {
@@ -67,16 +69,54 @@ const state = reactive<Partial<Schema>>({
   phone: '',
   region: undefined,
   district: undefined,
-  address: '',
-  addressTitle: ''
+  address: ''
 })
+const isLoading = ref<boolean>(false)
 
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
-  console.log(event.data)
+  const { data } = event
+  const formattedPhone = () => {
+    const cleaned = data.phone.replace(/\D/g, '')
+
+    return `998${cleaned}`
+  }
+  const payload = {
+    name: data.fullName,
+    email: data.email,
+    phone: formattedPhone(),
+    address: data.address
+  }
+
+  try {
+    isLoading.value = true
+    const res = await UserService.updateUser(payload)
+    toast.add({
+      title: res.message || 'Muvaffaqiyatli',
+      color: 'success'
+    })
+    const { user } = await AuthService.getMe()
+    if (user) {
+      authStore.setUser(user)
+    } else {
+      authStore.logout()
+    }
+  } catch (e) {
+    console.error(e)
+  } finally {
+    isLoading.value = false
+  }
 }
 
 useSeoMeta({
   title: 'Ma’lumotlarim'
+})
+onMounted(() => {
+  if (user.value) {
+    state.phone = user.value.phone?.split('998')[1]
+    state.fullName = user.value.name
+    state.email = user.value.email
+    state.address = user.value.address
+  }
 })
 </script>
 
@@ -103,7 +143,9 @@ useSeoMeta({
         />
         <CheckoutFormInput
           v-model="state.birthDate"
+          v-maska="'##/##/####'"
           label="Tug‘ilgan sana"
+          placeholder="kk/oo/yyyy"
           name="birthDate"
         />
         <UFormField
@@ -170,11 +212,11 @@ useSeoMeta({
       </div>
       <UFormField
         label="Manzil nomi"
-        name="addressTitle"
+        name="address"
         :ui="{ label: 'text-base' }"
       >
         <UInput
-          v-model="state.addressTitle"
+          v-model="state.address"
           class="w-full"
           variant="none"
           placeholder="Manzil nomi"
@@ -198,6 +240,14 @@ useSeoMeta({
           </template>
         </UInput>
       </UFormField>
+      <div class="flex justify-end">
+        <UButton
+          type="submit"
+          :loading="isLoading"
+          label="Jo'natish"
+          class="h-12 mt-6 flex justify-center rounded-2xl min-w-40"
+        />
+      </div>
     </UForm>
   </div>
 </template>

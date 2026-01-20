@@ -1,38 +1,51 @@
 <script setup lang="ts">
 import type { TabsItem } from '@nuxt/ui'
+import type { IOrderCreateResponse } from '~/types/order.types'
+import { OrderService } from '~/services/order.api'
 
 definePageMeta({
   middleware: ['checker']
 })
+
+const activeTab = ref<string>('active')
 const tabs = ref<TabsItem[]>([
   {
-    label: 'Faol'
+    label: 'Faol',
+    value: 'active'
   },
   {
-    label: 'Tugallangan'
+    label: 'Tugallangan',
+    value: 'finished'
   }
 ])
 
 const isLoading = ref<boolean>(false)
-const content = ref<any[]>([])
+const orders = ref<IOrderCreateResponse[]>([])
 
 useSeoMeta({
   title: 'Buyurtmalarim'
 
 })
 
-const getOrders = async () => {
+const getOrders = async (params: any = {}) => {
   try {
     isLoading.value = true
-    const { data } = await useApi<any[]>('/v1/_c/orders')
-    content.value = data
+    const { data } = await OrderService.getOrders(params)
+    orders.value = data
   } catch (e) {
-    console.log(e)
+    console.error(e)
   } finally {
     isLoading.value = false
   }
 }
 getOrders()
+
+watch(() => activeTab.value, (value, oldValue) => {
+  if (value !== oldValue) {
+    if (value === 'finished') getOrders({ is_final: true })
+    else getOrders()
+  }
+})
 </script>
 
 <template>
@@ -42,6 +55,7 @@ getOrders()
         Buyurtmalaringiz
       </h1>
       <UTabs
+        v-model="activeTab"
         color="neutral"
         :content="false"
         :items="tabs"
@@ -59,12 +73,13 @@ getOrders()
         />
       </div>
       <div
-        v-else-if="content.length && !isLoading"
+        v-else-if="orders.length && !isLoading"
         class="space-y-4"
       >
         <OrdersCard
-          v-for="card in 4"
-          :key="`order-card-${card}`"
+          v-for="order in orders"
+          v-bind="{ order }"
+          :key="`order-card-${order.id}`"
         />
       </div>
       <div v-else>

@@ -173,7 +173,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     } else {
       toast.add({ title: 'Muvaffaqiyatli', description: 'Buyurtma qabul qilindi', color: 'success' })
       clearCheckoutPayload()
-      await navigateTo(localePath(`/profile/orders/${res.id}`))
+      await navigateTo(localePath(`/checkout/success`))
     }
   } catch (error) {
     console.error(error)

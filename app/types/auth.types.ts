@@ -15,15 +15,15 @@ export interface UserResponse {
 
 export interface User {
   id: number
-  name: string | null
-  email: string | null
-  avatar: string | null
+  name: string | undefined
+  email: string | undefined
+  avatar: string | undefined
   is_active: boolean
-  phone: string | null
+  phone: string | undefined
   email_verified_at: string | null
   created_at: string
   updated_at: string
-  address: string | null
+  address: string | undefined
   region_id: number | null
   district_id: number | null
   login_type: LoginType

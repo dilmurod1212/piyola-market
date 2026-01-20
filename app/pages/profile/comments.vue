@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import type { TabsItem } from '@nuxt/ui'
+import CommentModal from '~/components/Comment/CommentModal.vue'
+import { ReviewService } from '~/services/review.api'
+
+type Tabs = 'pending' | 'rated'
+
+const overlay = useOverlay()
+
+const modal = overlay.create(CommentModal)
 
 definePageMeta({
   middleware: ['checker']
@@ -17,24 +25,36 @@ const tabs = ref<TabsItem[]>([
 
 const isLoading = ref<boolean>(false)
 const content = ref<any[]>([])
-const activeTab = ref<'pending' | 'rated'>('pending')
+const activeTab = ref<Tabs>('pending')
 
 useSeoMeta({
   title: 'Sharhlarim'
 })
 
-const getComments = async () => {
+const getComments = async (params: any = {}) => {
   try {
     isLoading.value = true
-    const { data } = await useApi<any[]>('v1/_c/products/22/reviews')
-    content.value = data
+    if (activeTab.value === 'pending') {
+      const { data } = await ReviewService.getPendingReviews()
+      content.value = data
+    } else {
+      const { data } = await ReviewService.getMyReviews()
+      content.value = data
+    }
   } catch (e) {
-    console.log(e)
+    console.error(e)
   } finally {
     isLoading.value = false
   }
 }
 getComments()
+
+const openCommentModal = (card) => {
+  modal.open()
+}
+watch(() => activeTab.value, (value, oldValue) => {
+  if (value !== oldValue) getComments()
+})
 </script>
 
 <template>
@@ -67,7 +87,7 @@ getComments()
         </div>
         <div
           v-else
-          class="space=y-4"
+          class="space-y-4"
         >
           <OrdersCardSkeleton
             v-for="item in 4"
@@ -76,9 +96,9 @@ getComments()
           />
         </div>
       </div>
-      <!--       -->
+      <!--    content.data && !isLoading   -->
       <div
-        v-else-if="content.data && !isLoading"
+        v-else-if="true"
       >
         <div
           v-if="activeTab === 'pending'"
@@ -87,6 +107,7 @@ getComments()
           <CommentCard
             v-for="card in 4"
             :key="`comment-card-${card}`"
+            @click="openCommentModal(card)"
           />
         </div>
         <div

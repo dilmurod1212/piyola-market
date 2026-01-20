@@ -11,8 +11,8 @@ const items = ref([
 </script>
 
 <template>
-  <div class="bg-[#F6F6F9] py-6 h-max">
-    <UContainer>
+  <div class="py-6 bg-muted min-h-screen">
+    <UContainer class=" ">
       <div class="pb-5">
         <Breadcrumbs
           v-bind="{ items }"

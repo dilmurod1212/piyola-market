@@ -54,39 +54,36 @@ const handleLogout = () => {
         link: 'text-base px-4 py-3 gap-4 rounded-xl overflow-hidden'
       }"
     />
-    <UModal v-model:open="isLogoutModalOpen">
+    <UModal
+      v-model:open="isLogoutModalOpen"
+      :close="false"
+      class="rounded-3xl max-w-[410px]"
+    >
       <template #body>
-        <div class="h-full flex flex-col justify-between">
-          <div>
-            <h3 class="text-xl font-bold mb-2">
-              Hisobdan chiqish
-            </h3>
-            <p class="text-gray-500 font-medium text-base">
-              Haqiqatan ham hisobdan chiqmoqchimisiz?
-            </p>
+        <div class="">
+          <h3 class="text-2xl font-semibold mb-5">
+            Rostdan ham tizimdan chiqishni xohlaysizmi?
+          </h3>
+          <div class="flex justify-end gap-3 w-full">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              size="xl"
+              class="rounded-2xl h-14 flex justify-center flex-1 bg-secondary-300 font-bold"
+              @click="isLogoutModalOpen = false"
+            >
+              Yo’q, qoldirilsin
+            </UButton>
+            <UButton
+              color="neutral"
+              variant="solid"
+              size="xl"
+              class="rounded-2xl h-14 flex-1 font-bold flex justify-center"
+              @click="handleLogout"
+            >
+              Ha, chiqish
+            </UButton>
           </div>
-        </div>
-      </template>
-      <template #footer>
-        <div class="flex justify-end gap-3 w-full">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            size="lg"
-            class="rounded-xl flex justify-center flex-1 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 font-bold"
-            @click="isLogoutModalOpen = false"
-          >
-            Bekor qilish
-          </UButton>
-          <UButton
-            color="error"
-            variant="solid"
-            size="lg"
-            class="rounded-xl flex-1 font-bold flex justify-center"
-            @click="handleLogout"
-          >
-            Ha, chiqish
-          </UButton>
         </div>
       </template>
     </UModal>
