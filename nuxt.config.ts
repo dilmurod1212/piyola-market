@@ -34,7 +34,7 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { prerender: true },
+    // '/': { prerender: true },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.svg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.png': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
