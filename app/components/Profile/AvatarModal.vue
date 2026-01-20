@@ -24,12 +24,13 @@ const setColor = (color: string) => {
   selectedColor.value = color
 }
 const setAvatar = (avatar: string) => {
+  clearAvatar()
   selectedAvatar.value = avatar
-  removeFiles()
 }
 
-const removeFiles = () => {
+const clearAvatar = () => {
   files.value = []
+  selectedAvatar.value = ''
 }
 </script>
 
@@ -47,24 +48,27 @@ const removeFiles = () => {
     <template #body>
       <div class="max-w-md">
         <div
-          class="w-30 h-30 rounded-full flex justify-center items-center mx-auto mb-6 overflow-hidden"
+          class="w-30 h-30 relative group rounded-full flex justify-center items-center mx-auto mb-6 overflow-hidden"
           :style="{ background: selectedColor }"
         >
           <div
+            v-if="selectedAvatar || files.length"
+            class="absolute inset-0 z-20 bg-black/60  opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer flex justify-center items-center"
+          >
+            <UIcon
+              name="i-lucide-trash-2"
+              class="text-2xl text-white hover:text-red-500 transition-colors"
+              @click="clearAvatar"
+            />
+          </div>
+          <div
             v-if="files.length"
-            class="size-full relative group overflow-hidden"
+            class="size-full"
           >
             <NuxtImg
               :src="createObjectUrl(files[0] as File)"
               class="size-full object-cover"
             />
-            <div class="absolute inset-0 z-20 bg-black/60  opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer flex justify-center items-center">
-              <UIcon
-                name="i-lucide-trash-2"
-                class="text-2xl text-white hover:text-red-500 transition-colors"
-                @click="removeFiles"
-              />
-            </div>
           </div>
           <div v-else-if="selectedAvatar">
             <NuxtImg
