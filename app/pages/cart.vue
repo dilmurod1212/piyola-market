@@ -202,7 +202,7 @@ watch(availableDurations, (durations) => {
               <USkeleton class="h-4 w-12 rounded" />
             </div>
           </div>
-          <USkeleton class="h-10 w-full rounded-xl pt-4 border-t" />
+          <USkeleton class="h-10 w-full rounded-xl pt-4" />
           <USkeleton class="h-12 w-full rounded-xl mt-6" />
         </div>
       </div>

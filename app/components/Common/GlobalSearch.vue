@@ -73,10 +73,20 @@ watch(searchQuery, (val) => {
   }, 300)
 })
 
+const onEsc = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') close()
+}
+
 watch(isOpen, async (val) => {
   if (val) {
     await nextTick()
     searchInput.value?.focus()
+    document.body.style.overflow = 'hidden'
+
+    window.addEventListener('keydown', onEsc)
+  } else {
+    document.body.style.overflow = ''
+    window.removeEventListener('keydown', onEsc)
   }
 })
 
@@ -89,13 +99,6 @@ const goToItem = (item: IGlobalSearchItem) => {
   }
   close()
 }
-defineShortcuts({
-
-  escape: {
-    usingInput: true,
-    handler: () => close()
-  }
-})
 </script>
 
 <template>
