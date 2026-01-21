@@ -4,7 +4,7 @@ import { NuxtLink } from '#components'
 import { useAuthStore } from '~/stores/auth'
 import GlobalSearch from '~/components/Common/GlobalSearch.vue'
 
-const { locale, locales } = useI18n()
+const { locale, locales, setLocale } = useI18n()
 const localePath = useLocalePath()
 const authStore = useAuthStore()
 
@@ -26,8 +26,8 @@ const currentLocaleName = computed(() => {
   return locales.value.find(l => l.code === locale.value)?.code.toUpperCase() || 'EN'
 })
 
-const switchLocale = (code: 'uz' | 'ru' | 'en') => {
-  locale.value = code
+const switchLocale = async (code: 'uz' | 'ru' | 'en') => {
+  await setLocale(code)
 }
 
 const handleProfileClick = () => {
@@ -86,7 +86,7 @@ const handleProfileClick = () => {
         <!-- Language Switcher Dropdown -->
         <UDropdownMenu
           class="md:flex hidden"
-          :items="[locales.map(l => ({ label: l.code.toUpperCase(), click: () => switchLocale(l.code) }))]"
+          :items="[locales.map(l => ({ label: l.code.toUpperCase(), onSelect: () => switchLocale(l.code), type: 'checkbox' as const, checked: l.code === locale }))]"
           :popper="{ placement: 'bottom-end' }"
         >
           <button class="flex flex-col items-center gap-1 min-w-[60px] group">

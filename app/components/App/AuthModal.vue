@@ -100,8 +100,8 @@ const handleOtpInput = async (value: number[]) => {
     step.value = 'phone'
     phone.value = ''
     otp.value = []
-  } catch (err) {
-    console.log(err)
+  } catch ({ data }) {
+    error.value = data?.message || 'Kod noto’g’ri, tekshirib qaytadan kiriting'
   } finally {
     loading.value = false
   }
@@ -120,8 +120,13 @@ onUnmounted(() => {
 
 <template>
   <UModal
+
     v-model:open="authStore.isAuthModalOpen"
-    :ui="{ content: 'sm:max-w-[480px] rounded-[24px] divide-none', header: 'sm:py-6 pb-0!', body: 'sm:pt-5 sm:pb-9 sm:px-6' }"
+    :ui="{
+      content: 'sm:max-w-[480px] rounded-[24px] divide-none',
+      header: 'sm:py-6 pb-0!',
+      body: 'sm:pt-5 sm:pb-9 sm:px-6'
+    }"
   >
     <template #header>
       <div class="flex items-center justify-between w-full">
@@ -217,6 +222,8 @@ onUnmounted(() => {
           <div class="space-y-4">
             <UPinInput
               v-model="otp"
+              :ui="{ base: `${error && 'text-red-500!'} w-10 h-12 md:w-14 md:h-16 rounded-xl md:rounded-2xl text-xl font-bold bg-gray-50 focus:bg-white border border-transparent focus:border-black transition-all duration-300`, root: 'gap-3' }"
+              variant="ghost"
               type="number"
               size="lg"
               :length="4"
@@ -233,7 +240,7 @@ onUnmounted(() => {
               {{ error }}
             </p>
 
-            <div class="pt-4">
+            <div class="">
               <p
                 v-if="timer > 0"
                 class="text-sm text-neutral-500"

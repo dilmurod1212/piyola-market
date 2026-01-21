@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
   sku: ProductSku | undefined
   layout?: 'grid' | 'flex'
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-  installment?: { active: boolean; duration: number | null }
+  installment?: { active: boolean, duration: number | null }
 }>(), {
   layout: 'grid',
   size: 'xl',
@@ -102,13 +102,13 @@ const decrement = () => {
 </script>
 
 <template>
-  <div 
+  <div
     :class="[
       layout === 'grid' ? 'grid grid-cols-2 gap-3 mt-2' : 'flex items-center gap-3'
     ]"
   >
     <!-- Left Action: Buy Now OR Counter -->
-    <div 
+    <div
       v-if="!isInCart"
       :class="layout === 'flex' ? 'flex-1' : ''"
     >

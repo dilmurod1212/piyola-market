@@ -65,7 +65,7 @@ export default defineNuxtConfig({
       { code: 'ru', iso: 'ru-RU', file: 'ru.json' },
       { code: 'en', iso: 'en-US', file: 'en.json' }
     ],
-    defaultLocale: 'uz',
+    defaultLocale: 'ru',
     strategy: 'prefix_except_default',
     langDir: './locales'
   },
