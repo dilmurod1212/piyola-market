@@ -4,29 +4,31 @@ import { useFileUploader } from '~/composables/useFileUploader'
 import { UserService } from '~/services/user.api'
 import { useAuthStore } from '~/stores/auth'
 
-const { uploadFile, createFileFromUrl } = useFileUploader()
+const { uploadFile } = useFileUploader()
 const authStore = useAuthStore()
 const overlay = useOverlay()
 
+const user = computed(() => authStore.user)
 const loading = ref(false)
 const colors = ref<string[]>(['#EEEFF2', '#FAF1CA', '#E6F9E8', '#E5F6F4', '#E6F3F9', '#EFEDF6', '#F7EAF5'])
-const avatars = ref([
-  '/avatars/Dove.webp',
-  '/avatars/Panda.webp',
-  '/avatars/Eagle.webp',
-  '/avatars/FullMoonFace.webp',
-  '/avatars/NewMoonFace.webp',
-  '/avatars/Bear.webp',
-  '/avatars/Hamster.webp',
-  '/avatars/Alien.webp',
-  '/avatars/BabyChick.webp',
-  '/avatars/Collision.webp',
-  '/avatars/Fire.webp'
-])
+const avatars = ref({
+  dove: '/avatars/Dove.webp',
+  panda: '/avatars/Panda.webp',
+  eagle: '/avatars/Eagle.webp',
+  fullMoonFace: '/avatars/FullMoonFace.webp',
+  newMoonFace: '/avatars/NewMoonFace.webp',
+  bear: '/avatars/Bear.webp',
+  hamster: '/avatars/Hamster.webp',
+  alien: '/avatars/Alien.webp',
+  babyChick: '/avatars/BabyChick.webp',
+  collision: '/avatars/Collision.webp',
+  fire: '/avatars/Fire.webp'
+})
 
 const files = ref<File[]>([])
 const selectedColor = ref<string>('#FAF1CA')
 const selectedAvatar = ref<string>('')
+const selectedImage = ref<string>('')
 
 const setColor = (color: string) => {
   selectedColor.value = color
@@ -39,30 +41,52 @@ const setAvatar = (avatar: string) => {
 const clearAvatar = () => {
   files.value = []
   selectedAvatar.value = ''
+  selectedImage.value = ''
 }
 
 const updateAvatar = async () => {
-  if (files.value.length || selectedAvatar.value) {
-    try {
-      loading.value = true
-      const file = files.value.length ? files.value[0] : await createFileFromUrl(selectedAvatar.value)
+  try {
+    loading.value = true
+    let payload = {}
+    if (files.value.length) {
+      const file = files.value[0]
       const { data } = await uploadFile({ file })
-      const payload = {
+      payload = {
         avatar_bg_color: selectedColor.value,
-        avatar_icon: data.url
+        avatar: data.url,
+        avatar_icon: ''
       }
-      const { user } = await UserService.updateUser(payload)
-      authStore.setUser(user)
-      overlay.closeAll()
-    } catch (e) {
-      console.log(e)
-    } finally {
-      loading.value = false
+    } else if (selectedAvatar.value) {
+      payload = {
+        avatar_bg_color: selectedColor.value,
+        avatar_icon: selectedAvatar.value,
+        avatar: ''
+      }
+    } else {
+      payload = {
+        avatar_bg_color: selectedColor.value,
+        avatar_icon: '',
+        avatar: ''
+      }
     }
+
+    const { user } = await UserService.updateUser(payload)
+    authStore.setUser(user)
+    overlay.closeAll()
+  } catch (e) {
+    console.log(e)
+  } finally {
+    loading.value = false
   }
 }
 
-onMounted(() => {})
+onMounted(() => {
+  if (user.value?.avatar_bg_color) {
+    selectedColor.value = user.value.avatar_bg_color
+  }
+  if (user.value?.avatar_icon)selectedAvatar.value = user.value.avatar_icon
+  if (user.value?.avatar)selectedImage.value = user.value.avatar
+})
 </script>
 
 <template>
@@ -83,7 +107,7 @@ onMounted(() => {})
           :style="{ background: selectedColor }"
         >
           <div
-            v-if="selectedAvatar || files.length"
+            v-if="selectedAvatar || files.length || selectedImage"
             class="absolute inset-0 z-20 bg-black/60  opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer flex justify-center items-center"
           >
             <UIcon
@@ -93,17 +117,17 @@ onMounted(() => {})
             />
           </div>
           <div
-            v-if="files.length"
+            v-if="files.length || selectedImage"
             class="size-full"
           >
             <NuxtImg
-              :src="createObjectUrl(files[0] as File)"
+              :src="files.length ? createObjectUrl(files[0] as File) : selectedImage"
               class="size-full object-cover"
             />
           </div>
           <div v-else-if="selectedAvatar">
             <NuxtImg
-              :src="selectedAvatar"
+              :src="avatars[selectedAvatar]"
               class="w-15"
             />
           </div>
@@ -140,12 +164,12 @@ onMounted(() => {})
             </CommentFIleUploder>
           </div>
           <div
-            v-for="avatar in avatars"
+            v-for="avatar in Object.keys(avatars)"
             :key="avatar"
             class=" flex justify-center items-center"
           >
             <NuxtImg
-              :src="avatar"
+              :src="avatars[avatar]"
               class="w-14 hover:opacity-75 cursor-pointer transition-opacity"
               @click="setAvatar(avatar)"
             />

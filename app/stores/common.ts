@@ -9,6 +9,19 @@ export const useCommonStore = defineStore('common', () => {
   const categories = ref<Category[]>([])
   const brands = ref<Brand[]>([])
   const favorites = ref<Product[]>([])
+  const avatars = ref({
+    dove: '/avatars/Dove.webp',
+    panda: '/avatars/Panda.webp',
+    eagle: '/avatars/Eagle.webp',
+    fullMoonFace: '/avatars/FullMoonFace.webp',
+    newMoonFace: '/avatars/NewMoonFace.webp',
+    bear: '/avatars/Bear.webp',
+    hamster: '/avatars/Hamster.webp',
+    alien: '/avatars/Alien.webp',
+    babyChick: '/avatars/BabyChick.webp',
+    collision: '/avatars/Collision.webp',
+    fire: '/avatars/Fire.webp'
+  })
 
   const bannersLoading = ref(true)
   const categoriesLoading = ref(true)
@@ -97,20 +110,20 @@ export const useCommonStore = defineStore('common', () => {
   }
 
   const toggleFavorite = async (product: Product) => {
-      const isFav = favoriteIds.value.has(product.id)
-      if (isFav) {
-          favorites.value = favorites.value.filter(p => p.id !== product.id)
-      } else {
-          favorites.value.push(product)
-      }
-      
-      try {
-          await CommonService.addFavorite(product.id)
-      } catch (e) {
-          console.error(e)
-          if (isFav) favorites.value.push(product)
-          else favorites.value = favorites.value.filter(p => p.id !== product.id)
-      }
+    const isFav = favoriteIds.value.has(product.id)
+    if (isFav) {
+      favorites.value = favorites.value.filter(p => p.id !== product.id)
+    } else {
+      favorites.value.push(product)
+    }
+
+    try {
+      await CommonService.addFavorite(product.id)
+    } catch (e) {
+      console.error(e)
+      if (isFav) favorites.value.push(product)
+      else favorites.value = favorites.value.filter(p => p.id !== product.id)
+    }
   }
 
   return {
@@ -136,6 +149,7 @@ export const useCommonStore = defineStore('common', () => {
     fetchProducts,
     brands,
     fetchBrands,
+    avatars,
     favorites,
     favoritesLoading,
     favoriteIds,

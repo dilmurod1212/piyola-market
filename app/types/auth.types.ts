@@ -29,6 +29,8 @@ export interface User {
   login_type: LoginType
   region: IRegion | null
   district: IDistrict | null
+  avatar_icon: string | null
+  avatar_bg_color: string | null
 }
 
 /* ===== Supporting types ===== */

@@ -11,9 +11,12 @@ import { useAuthStore } from '~/stores/auth'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
+const commonStore = useCommonStore()
 const overlay = useOverlay()
+const { avatars } = storeToRefs(commonStore)
 
 const isLogoutModalOpen = ref(false)
+const user = computed(() => authStore.user)
 
 const navigations = ref([
   {
@@ -61,6 +64,8 @@ const openAvatarModal = () => {
         <UAvatar
           icon="i-lucide-user"
           size="xl"
+          :ui="{ root: 'bg-transparent' }"
+          :style="{ background: user?.avatar_bg_color }"
           class="group relative"
         >
           <div
@@ -70,12 +75,18 @@ const openAvatarModal = () => {
             <IconCameraStroke class="text-white" />
           </div>
           <NuxtImg
-            v-if="authStore.user.avatar_icon"
-            :src="authStore.user.avatar_icon"
+            v-if="user?.avatar_icon && Object.hasOwn(avatars, user.avatar_icon)"
+            :src="avatars[user.avatar_icon]"
+            class="rounded-full"
           />
-          <UIcon
+          <NuxtImg
+            v-else-if="user?.avatar"
+            :src="user.avatar"
+            class="rounded-full size-full object-cover"
+          />
+          <i
             v-else
-            name="i-lucide-user"
+            class="icon-profile text-gray"
           />
         </UAvatar>
       </template>
