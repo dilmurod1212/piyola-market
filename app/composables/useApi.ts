@@ -9,12 +9,14 @@ export const useApi = <T = any>(
     sessionId.value = Date.now().toString(36) + Math.random().toString(36).substring(2)
   }
   const toast = import.meta.client ? useToast() : null
+  const locale = useNuxtApp().$i18n?.locale.value || 'ru'
 
   const defaults = {
     baseURL: config.public.apiBase,
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'Accept-Language': locale,
       'x-session-id': sessionId.value,
       ...(token.value ? { Authorization: `Bearer ${token.value}` } : {})
     },

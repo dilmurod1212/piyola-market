@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { createObjectUrl } from '~/utils'
+import { useFileUploader } from '~/composables/useFileUploader'
+
+const { uploadFile, createFileFromUrl } = useFileUploader()
 
 const colors = ref<string[]>(['#EEEFF2', '#FAF1CA', '#E6F9E8', '#E5F6F4', '#E6F3F9', '#EFEDF6', '#F7EAF5'])
 const avatars = ref([
@@ -31,6 +34,19 @@ const setAvatar = (avatar: string) => {
 const clearAvatar = () => {
   files.value = []
   selectedAvatar.value = ''
+}
+
+const updateAvatar = async () => {
+  if (files.value.length || selectedAvatar.value) {
+    try {
+      const file = files.value.length ? files.value[0] : await createFileFromUrl(selectedAvatar.value)
+      console.log(file)
+      const res = await uploadFile({ file })
+      console.log(res)
+    } catch (e) {
+      console.log(e)
+    }
+  }
 }
 </script>
 
@@ -128,6 +144,7 @@ const clearAvatar = () => {
         color="neutral"
         class="h-14 font-base rounded-2xl disabled:cursor-not-allowed!"
         block
+        @click="updateAvatar"
       />
     </template>
   </UModal>
