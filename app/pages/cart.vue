@@ -7,10 +7,12 @@ import type { CartItem, CartResponse, CheckoutPayload } from '~/types/cart.types
 import { ProductService } from '~/services/product.api'
 import type { ProductCalculation } from '~/types/product.types'
 
-const breadcrumbs = [
-  { label: 'Asosiy', to: '/' },
-  { label: 'Savat' }
-]
+const { t } = useI18n()
+
+const breadcrumbs = computed(() => [
+  { label: t('header.home'), to: '/' },
+  { label: t('cart.title') }
+])
 
 const items = ref<CartItem[]>([])
 const selectedIds = ref<number[]>([])
@@ -32,7 +34,7 @@ const isAllSelected = computed({
 })
 
 const isInstallmentActive = ref(false)
-const installmentDuration = ref(12) // Default to 12 months as it's common
+const installmentDuration = ref(12)
 const calculationResult = ref<ProductCalculation | null>(null)
 const isCalculating = ref(false)
 
@@ -146,19 +148,14 @@ const handleCheckout = () => {
 onMounted(() => {
   fetchCart()
 })
+
 const availableDurations = computed(() => {
   if (!calculationResult.value) return []
-  // Extract periods and sort them (e.g. ascending or descending as per design, usually 3, 6, 12, 24)
-  // The design in Installment.vue seemed to have 24, 12, 6, 3 (descending) or arbitrary.
-  // Let's sort ascending for standard feel, or respect API order.
-  // API usually returns sorted, but let's be safe.
   return calculationResult.value.calculations.map(c => c.period).sort((a, b) => a - b)
 })
 
 watch(availableDurations, (durations) => {
-  // If current duration is not in new list, pick the first one (or a default preference like 12)
   if (durations.length > 0 && !durations.includes(installmentDuration.value)) {
-    // Prefer 12 if available, else first
     if (durations.includes(12)) {
       installmentDuration.value = 12
     } else {
@@ -215,9 +212,9 @@ watch(availableDurations, (durations) => {
         <!-- Left Side: Items List -->
         <div class="p-6 rounded-3xl bg-secondary-50 flex-1">
           <h2 class="text-xl font-bold flex items-center gap-2">
-            Savat
+            {{ $t('cart.title') }}
             <span class="text-gray text-sm font-medium leading-5">
-              {{ totalItems }} ta mahsulot
+              {{ $t('cart.items_count', { count: totalItems }) }}
             </span>
           </h2>
 
@@ -225,10 +222,10 @@ watch(availableDurations, (durations) => {
             <UCheckbox
               v-model="isAllSelected"
               size="xl"
-              label="Barcha mahsulotlarni tanlash"
+              :label="$t('cart.select_all')"
             />
             <span class="text-gray text-sm font-medium leading-5">
-              {{ selectedCount }} ta mahsulot tanlandi
+              {{ $t('cart.selected_count', { count: selectedCount }) }}
             </span>
           </div>
 
@@ -269,7 +266,7 @@ watch(availableDurations, (durations) => {
             class="w-full justify-center bg-black! text-white rounded-2xl h-14 text-base font-bold"
             @click="handleCheckout"
           >
-            Rasmiylashtirishga o'tish
+            {{ $t('cart.checkout_proceed') }}
             <template #trailing>
               <UIcon
                 name="i-heroicons-arrow-right"
@@ -290,10 +287,10 @@ watch(availableDurations, (durations) => {
           class="w-16 h-16 text-gray-400 mb-4"
         />
         <h2 class="text-2xl font-bold mb-2">
-          Savatingiz bo'sh
+          {{ $t('cart.empty_title') }}
         </h2>
         <p class="text-gray-500 mb-6">
-          Siz birorta ham mahsulot qo'shmadingiz
+          {{ $t('cart.empty_desc') }}
         </p>
         <UButton
           to="/"
@@ -301,7 +298,7 @@ watch(availableDurations, (durations) => {
           variant="solid"
           class="bg-black! text-white px-8 h-12 rounded-xl"
         >
-          Xarid qilishni boshlash
+          {{ $t('cart.start_shopping') }}
         </UButton>
       </div>
     </UContainer>

@@ -10,58 +10,84 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   discount: 0,
   promoDiscount: 0,
-  deliveryPrice: 'Bepul'
+  deliveryPrice: 'free'
 })
 
-const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
+const { t, locale } = useI18n()
+
+const formatPrice = (val: number) => val.toLocaleString(locale)
 
 const finalTotal = computed(() => {
   return props.totalPrice - props.discount - props.promoDiscount
+})
+
+const deliveryLabel = computed(() => {
+  if (typeof props.deliveryPrice === 'number') {
+    return `${formatPrice(props.deliveryPrice)} ${t('common.sum')}`
+  }
+  return t('common.free')
 })
 </script>
 
 <template>
   <div class="p-6 rounded-[20px] bg-white space-y-4">
+    <!-- Promo code (disabled) -->
     <div class="relative">
       <input
         type="text"
         disabled
-        placeholder="Promokod"
+        :placeholder="t('checkout.promo_placeholder')"
         class="w-full h-12 px-4 bg-[#F8F8F8] rounded-2xl border-none focus:ring-1 focus:ring-black outline-none text-sm placeholder:text-gray"
       >
     </div>
 
+    <!-- Summary -->
     <div class="space-y-4 pt-2">
       <div class="flex justify-between text-gray">
-        <span>Mahsulotlar, {{ totalItems }} dona</span>
-        <span class="font-medium">{{ formatPrice(totalPrice) }} so’m</span>
+        <span>
+          {{ t('cart.items_count', { count: totalItems }) }}
+        </span>
+        <span class="font-medium">
+          {{ formatPrice(totalPrice) }} {{ t('common.sum') }}
+        </span>
       </div>
 
       <div
         v-if="discount > 0"
         class="flex justify-between text-gray"
       >
-        <span>Chegirma</span>
-        <span class="font-medium">-{{ formatPrice(discount) }} so’m</span>
+        <span>{{ t('checkout.discount') }}</span>
+        <span class="font-medium">
+          -{{ formatPrice(discount) }} {{ t('common.sum') }}
+        </span>
       </div>
 
       <div
         v-if="promoDiscount > 0"
         class="flex justify-between text-gray"
       >
-        <span>Promokod (SAVE10)</span>
-        <span class="font-medium">-{{ formatPrice(promoDiscount) }} so’m</span>
+        <span>{{ t('checkout.promo_discount') }}</span>
+        <span class="font-medium">
+          -{{ formatPrice(promoDiscount) }} {{ t('common.sum') }}
+        </span>
       </div>
 
       <div class="flex justify-between text-gray">
-        <span>Yetkazib berish narxi</span>
-        <span class="font-medium">{{ typeof deliveryPrice === 'number' ? formatPrice(deliveryPrice) + ' so’m' : deliveryPrice }}</span>
+        <span>{{ t('checkout.delivery_price') }}</span>
+        <span class="font-medium">
+          {{ deliveryLabel }}
+        </span>
       </div>
     </div>
 
+    <!-- Total -->
     <div class="flex justify-between items-center bg-white">
-      <span class="text-xl font-bold">Jami</span>
-      <span class="text-xl font-bold">{{ formatPrice(finalTotal) }} so’m</span>
+      <span class="text-xl font-bold">
+        {{ t('checkout.total') }}
+      </span>
+      <span class="text-xl font-bold">
+        {{ formatPrice(finalTotal) }} {{ t('common.sum') }}
+      </span>
     </div>
   </div>
 </template>

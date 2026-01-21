@@ -16,11 +16,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:installment', value: { active: boolean, duration: number }): void
 }>()
-const { locale } = useI18n()
 
-const paymentType = defineModel('type')
+const { locale, t } = useI18n()
+
+const paymentType = defineModel<'click' | 'payme' | 'uzum' | 'debt'>('type')
 const isModalOpen = ref(false)
 const plans = ref<CalculationPeriod[]>([])
+
 const selectedPlan = computed(() => {
   return plans.value.find(p => p.period === props.installment.duration)
 })
@@ -37,12 +39,9 @@ const fetchPlans = async () => {
 
 watch(() => props.amount, fetchPlans, { immediate: true })
 
-// Watch payment type selection
 watch(paymentType, (newVal) => {
-  if (newVal === 'uzum') {
-    if (!props.installment.active) {
-      isModalOpen.value = true
-    }
+  if (newVal === 'uzum' && !props.installment.active) {
+    isModalOpen.value = true
   }
 })
 
@@ -59,19 +58,23 @@ const openModal = () => {
 </script>
 
 <template>
-  <div
-    class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full"
-  >
+  <div class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full">
+    <!-- Payment type -->
     <h2 class="text-xl font-bold">
-      To’lov turi
+      {{ t('checkout.payment_type') }}
     </h2>
+
     <UFormField name="paymentType">
       <URadioGroup
         v-model="paymentType"
         variant="card"
         class="mt-4"
         orientation="horizontal"
-        :ui="{ fieldset: 'grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5', item: 'w-full pr-6 rounded-2xl bg-gray-50 border-2 transition-all border-transparent', container: 'hidden' }"
+        :ui="{
+          fieldset: 'grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5',
+          item: 'w-full pr-6 rounded-2xl bg-gray-50 border-2 transition-all border-transparent',
+          container: 'hidden'
+        }"
         :items="providers"
         value-key="code"
       >
@@ -91,47 +94,63 @@ const openModal = () => {
       </URadioGroup>
     </UFormField>
 
+    <!-- Installment info -->
     <div
       v-if="paymentType === 'uzum' && installment.active && selectedPlan"
       class="mt-6"
     >
       <div class="flex justify-between items-center">
         <h2 class="text-xl font-bold">
-          Muddatli to’lov ma’lumotlari
+          {{ t('checkout.installment_title') }}
         </h2>
+
         <UButton
           class="rounded-xl px-6"
           size="lg"
           variant="soft"
-          label="To’lov muddatini o’zgartirish"
+          :label="t('checkout.change_installment')"
           @click="openModal"
         />
       </div>
+
       <div
         class="mt-3 rounded-2xl px-4 py-3 border border-gray-50 grid grid-cols-2 md:grid-cols-4 gap-4"
       >
         <div class="space-y-1">
-          <span class="font-normal text-sm text-gray leading-5">Muddatli to’lov</span>
+          <span class="font-normal text-sm text-gray leading-5">
+            {{ t('checkout.installment_provider') }}
+          </span>
           <p class="leading-6 font-semibold">
-            Uzum Nasiya
+            {{ t('checkout.uzum_installment') }}
           </p>
         </div>
+
         <div class="space-y-1">
-          <span class="font-normal text-sm text-gray leading-5">To’lov muddati</span>
+          <span class="font-normal text-sm text-gray leading-5">
+            {{ t('checkout.installment_period') }}
+          </span>
           <p class="leading-6 font-semibold">
-            {{ selectedPlan.period }} oy
+            {{ selectedPlan.period }} {{ t('common.month') }}
           </p>
         </div>
+
         <div class="space-y-1">
-          <span class="font-normal text-sm text-gray leading-5">Oylik to’lov</span>
+          <span class="font-normal text-sm text-gray leading-5">
+            {{ t('checkout.monthly_payment') }}
+          </span>
           <p class="leading-6 font-semibold">
-            {{ selectedPlan.monthly_payment.toLocaleString('uz-UZ') }} so’m
+            {{ selectedPlan.monthly_payment.toLocaleString(locale) }}
+            {{ t('common.sum') }}
           </p>
         </div>
+
         <div class="space-y-1">
-          <span class="font-normal text-sm text-gray leading-5">Jami to’lov</span>
+          <span class="font-normal text-sm text-gray leading-5">
+            {{ t('checkout.total') }}
+          </span>
           <p class="leading-6 font-semibold">
-            {{ selectedPlan.total_amount.toLocaleString('uz-UZ') }} so’m
+            {{ selectedPlan.total_amount.toLocaleString(locale) }}
+            {{ t('common.sum') }}
           </p>
         </div>
       </div>

@@ -150,7 +150,7 @@ onMounted(() => {
       <template #header>
         <div class="flex items-center justify-between w-full">
           <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
-            Xususiyatlar va tavsif
+            {{ $t('product.specifications') }}
           </h2>
           <UButton
             color="neutral"
@@ -170,7 +170,7 @@ onMounted(() => {
           <!-- Asosiy Ma'lumotlar (Main Specs) -->
           <div v-if="product.characteristics?.length">
             <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
-              Asosiy Ma'lumotlar
+              {{ $t('product.characteristics') }}
             </h3>
             <div class="flex flex-col gap-4">
               <div
@@ -191,7 +191,7 @@ onMounted(() => {
           <!-- Tavsif (Description) -->
           <div v-if="getLoc(product.description)">
             <h3 class="text-base font-bold mb-3 text-neutral-900 dark:text-white">
-              Tavsif
+              {{ $t('product.description') }}
             </h3>
             <div
               class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none wrap-break-word"

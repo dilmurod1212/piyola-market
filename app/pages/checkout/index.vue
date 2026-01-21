@@ -11,6 +11,8 @@ import type { CheckoutPayload } from '~/types/cart.types'
 import { CommonService } from '~/services/common.api'
 import type { Region, District, PaymentProvider } from '~/types/common.types'
 
+const { t } = useI18n()
+
 type Schema = z.output<typeof schema>
 
 const paymentProviders: Ref<PaymentProvider[]> = ref([])
@@ -23,29 +25,29 @@ const paymentTypeValues = [
 
 const schema = z.object({
   fullName: z
-    .string({ message: 'Ism va familiya majburiy' })
-    .min(3, 'Ism va familiya kamida 3 ta belgidan iborat bo‘lishi kerak'),
+    .string({ message: t('checkout.errors.name_required') })
+    .min(3, t('checkout.errors.name_min')),
 
   region: z
-    .union([z.string(), z.number()], { message: 'Viloyat kiritilishi shart' }),
+    .union([z.string(), z.number()], { message: t('checkout.errors.region_required') }),
 
   district: z
-    .union([z.string(), z.number()], { message: 'Tuman kiritilishi shart' }),
+    .union([z.string(), z.number()], { message: t('checkout.errors.district_required') }),
 
   address: z
-    .string({ message: 'Manzil majburiy' })
-    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak'),
+    .string({ message: t('checkout.errors.address_required') })
+    .min(5, t('checkout.errors.address_min')),
 
   paymentType: z.enum(paymentTypeValues as unknown as [string, ...string[]], {
-    errorMap: () => ({ message: 'To‘lov turi tanlanishi shart' })
+    message: () => ({ message: t('checkout.errors.payment_required') })
   })
 })
 
 const checkoutForm = ref<Form<Schema> | null>(null)
 
-const items = ref([
-  { label: 'Home', to: '/' },
-  { label: 'Checkout' }
+const items = computed(() => [
+  { label: t('header.home'), to: '/' },
+  { label: t('checkout.title') }
 ])
 
 const state = reactive<Partial<Schema>>({
@@ -115,7 +117,6 @@ onMounted(async () => {
   const user = authStore.user
   if (user) {
     state.fullName = user.name || ''
-    // state.phone = user.phone || ''
 
     if (user.region_id) {
       state.region = user.region_id
@@ -171,13 +172,13 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       clearCheckoutPayload()
       window.location.href = res.uzum_contract_confirm_client_url
     } else {
-      toast.add({ title: 'Muvaffaqiyatli', description: 'Buyurtma qabul qilindi', color: 'success' })
+      toast.add({ title: t('common.success'), description: t('checkout.order_success'), color: 'success' })
       clearCheckoutPayload()
       await navigateTo(localePath(`/checkout/success`))
     }
   } catch (error) {
     console.error(error)
-    toast.add({ title: 'Xatolik', description: 'Buyurtma yaratishda xatolik yuz berdi', color: 'error' })
+    toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })
   } finally {
     loading.value = false
   }
@@ -207,12 +208,12 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full"
           >
             <h2 class="text-xl font-bold">
-              Buyurtmani oluvchi
+              {{ $t('checkout.receiver') }}
             </h2>
             <div class="mt-4">
               <CheckoutFormInput
                 v-model="state.fullName"
-                label="To'liq ism"
+                :label="$t('checkout.full_name')"
                 name="fullName"
               />
             </div>
@@ -221,13 +222,13 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full my-4"
           >
             <h2 class="text-xl font-bold">
-              Yetkazib berish manzili
+              {{ $t('checkout.delivery_address') }}
             </h2>
             <div class="grid grid-cols-2 gap-5 mt-4">
               <!-- Region Select -->
               <UFormField
                 name="region"
-                label="Viloyat"
+                :label="$t('checkout.region')"
                 :ui="{ label: 'text-base' }"
               >
                 <USelectMenu
@@ -235,7 +236,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
                   :items="regions"
                   value-key="id"
                   label-key="name.uz"
-                  placeholder="Viloyatni tanlang"
+                  :placeholder="$t('checkout.region_placeholder')"
                   class="w-full"
                   variant="none"
                   :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
@@ -245,7 +246,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
               <!-- District Select -->
               <UFormField
                 name="district"
-                label="Shahar/Tuman"
+                :label="$t('checkout.district')"
                 :ui="{ label: 'text-base' }"
               >
                 <USelectMenu
@@ -253,7 +254,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
                   :items="districts"
                   value-key="id"
                   label-key="name.uz"
-                  placeholder="Tumanni tanlang"
+                  :placeholder="$t('checkout.district_placeholder')"
                   class="w-full"
                   :disabled="!state.region"
                   variant="none"
@@ -263,7 +264,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 
               <CheckoutFormInput
                 v-model="state.address"
-                label="Manzil"
+                :label="$t('checkout.address')"
                 name="address"
                 class="col-span-2"
               />

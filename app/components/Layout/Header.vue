@@ -4,23 +4,23 @@ import { NuxtLink } from '#components'
 import { useAuthStore } from '~/stores/auth'
 import GlobalSearch from '~/components/Common/GlobalSearch.vue'
 
-const { locale, locales, setLocale } = useI18n()
+const { locale, locales, setLocale, t } = useI18n()
 const localePath = useLocalePath()
 const authStore = useAuthStore()
 
 const isSearchOpen = ref(false)
 
-const leftMenu = [
-  { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
-  { label: 'Contact', to: '/contact' }
-]
+const leftMenu = computed(() => [
+  { label: t('header.home'), to: '/' },
+  { label: t('header.about'), to: '/about' },
+  { label: t('header.contact'), to: '/contact' }
+])
 
-const rightActions = [
-  { label: 'Search', icon: 'icon-search', click: () => { isSearchOpen.value = true } },
-  { label: 'Orders', icon: 'icon-order', to: '/cart' },
-  { label: 'Favourites', icon: 'icon-heart', to: '/favorites' }
-]
+const rightActions = computed(() => [
+  { label: t('header.search'), icon: 'icon-search', click: () => { isSearchOpen.value = true } },
+  { label: t('header.orders'), icon: 'icon-order', to: '/cart' },
+  { label: t('header.favorites'), icon: 'icon-heart', to: '/favorites' }
+])
 
 const currentLocaleName = computed(() => {
   return locales.value.find(l => l.code === locale.value)?.code.toUpperCase() || 'EN'
@@ -109,7 +109,7 @@ const handleProfileClick = () => {
             class="icon-profile text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
           />
           <span class="font-['Onest'] font-normal text-[12px] leading-[16px] text-neutral-600 dark:text-neutral-400 group-hover:text-green-500 text-center">
-            Profile
+            {{ $t('header.profile') }}
           </span>
         </NuxtLinkLocale>
 
@@ -122,7 +122,7 @@ const handleProfileClick = () => {
             class="icon-profile text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
           />
           <span class="font-['Onest'] font-normal text-[12px] leading-[16px] text-neutral-600 dark:text-neutral-400 group-hover:text-green-500 text-center">
-            Login
+            {{ $t('header.login') }}
           </span>
         </button>
       </div>

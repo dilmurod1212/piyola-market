@@ -6,6 +6,7 @@ import { ReviewService } from '~/services/review.api'
 type Tabs = 'pending' | 'rated'
 
 const overlay = useOverlay()
+const { t } = useI18n()
 
 const modal = overlay.create(CommentModal)
 
@@ -14,11 +15,11 @@ definePageMeta({
 })
 const tabs = ref<TabsItem[]>([
   {
-    label: 'Baholash kutilmoqda',
+    label: t('profile.pending_reviews'),
     value: 'pending'
   },
   {
-    label: 'Baholangan',
+    label: t('profile.rated'),
     value: 'rated'
   }
 ])
@@ -61,7 +62,7 @@ watch(() => activeTab.value, (value, oldValue) => {
   <div>
     <div class="flex justify-between items-center mb-4">
       <h1 class="text-black text-xl font-semibold ">
-        Sharhlarim
+        {{ $t('profile.comments') }}
       </h1>
       <UTabs
         v-model="activeTab"
@@ -124,7 +125,7 @@ watch(() => activeTab.value, (value, oldValue) => {
         <UEmpty
           variant="naked"
           icon="i-lucide-file"
-          title="Sharhlar mavjud emas"
+          :title="$t('profile.no_reviews')"
           description="It looks like you haven't added any projects. Create one to get started."
         />
       </div>

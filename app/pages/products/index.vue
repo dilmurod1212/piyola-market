@@ -50,7 +50,7 @@ const updateCategories = (ids: number[]) => {
   let uniqueIds = [...ids]
 
   if (categories?.length) {
-    uniqueIds = ids.filter(id => {
+    uniqueIds = ids.filter((id) => {
       const parent = categories.find(c => c.id === id)
       if (parent && parent.children?.length) {
         const hasSelectedChild = parent.children.some(child => ids.includes(child.id))
@@ -137,10 +137,10 @@ onMounted(async () => {
   } finally {
     filterLoading.value = false
   }
-  
+
   parseQuery()
   fetchProducts()
-  
+
   if (!commonStore.categories.length) {
     commonStore.fetchCategories()
   }
@@ -183,10 +183,10 @@ useIntersectionObserver(
       <main class="flex-1">
         <div class="flex items-center justify-between mb-8">
           <h1 class="text-2xl md:text-3xl font-bold dark:text-white">
-            {{ filterForm.category_id.length ? 'Products' : 'All Products' }}
+            {{ filterForm.category_id.length ? $t('product.all_products') : $t('product.all_products') }}
           </h1>
           <p class="text-neutral-500 dark:text-neutral-400 text-sm">
-            Showing {{ products.length }} of {{ total }} products
+            {{ $t('product.showing', { current: products.length, total }) }}
           </p>
         </div>
 
@@ -217,10 +217,10 @@ useIntersectionObserver(
             class="w-16 h-16 text-neutral-300 mb-4"
           />
           <h2 class="text-xl font-bold dark:text-white mb-2">
-            No products found
+            {{ $t('product.no_products') }}
           </h2>
           <p class="text-neutral-500">
-            Try adjusting your filters or category selection.
+            {{ $t('product.adjust_filters') }}
           </p>
         </div>
 

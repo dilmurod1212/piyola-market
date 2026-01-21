@@ -9,6 +9,7 @@ import {
 
 import { useAuthStore } from '~/stores/auth'
 
+const { t } = useI18n()
 const authStore = useAuthStore()
 const overlay = useOverlay()
 
@@ -16,22 +17,22 @@ const isLogoutModalOpen = ref(false)
 
 const navigations = ref([
   {
-    label: 'Buyurtmalarim',
+    label: t('profile.my_orders'),
     icon: ProfileIconOrder,
     to: '/profile/orders'
   },
   {
-    label: 'Sharhlarim',
+    label: t('profile.comments'),
     icon: ProfileIconComment,
     to: '/profile/comments'
   },
   {
-    label: 'Ma’lumotlarim',
+    label: t('profile.my_info'),
     icon: ProfileIconProfileCard,
     to: '/profile/info'
   },
   {
-    label: 'Hisobdan chiqish',
+    label: t('profile.logout'),
     icon: ProfileIconLogout,
     onSelect: () => { isLogoutModalOpen.value = true }
   }
@@ -52,7 +53,7 @@ const openAvatarModal = () => {
   <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-100 lg:shrink-0 sticky top-20">
     <UUser
       class="mb-4"
-      :name="authStore.user?.name || 'Foydalanuvchi'"
+      :name="authStore.user?.name || t('profile.user')"
       size="xl"
       :ui="{ name: 'text-xl font-bold' }"
     >
@@ -87,7 +88,7 @@ const openAvatarModal = () => {
       <template #body>
         <div class="">
           <h3 class="text-2xl font-semibold mb-5">
-            Rostdan ham tizimdan chiqishni xohlaysizmi?
+            {{ t('profile.logout_confirm') }}
           </h3>
           <div class="flex justify-end gap-3 w-full">
             <UButton
@@ -97,7 +98,7 @@ const openAvatarModal = () => {
               class="rounded-2xl h-14 flex justify-center flex-1 bg-secondary-300 font-bold"
               @click="isLogoutModalOpen = false"
             >
-              Yo’q, qoldirilsin
+              {{ $t('profile.logout_no') }}
             </UButton>
             <UButton
               color="neutral"
@@ -106,7 +107,7 @@ const openAvatarModal = () => {
               class="rounded-2xl h-14 flex-1 font-bold flex justify-center"
               @click="handleLogout"
             >
-              Ha, chiqish
+              {{ $t('profile.logout_yes') }}
             </UButton>
           </div>
         </div>

@@ -3,6 +3,7 @@ import type { TabsItem } from '@nuxt/ui'
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { OrderService } from '~/services/order.api'
 
+const { t } = useI18n()
 definePageMeta({
   middleware: ['checker']
 })
@@ -10,11 +11,11 @@ definePageMeta({
 const activeTab = ref<string>('active')
 const tabs = ref<TabsItem[]>([
   {
-    label: 'Faol',
+    label: t('profile.active'),
     value: 'active'
   },
   {
-    label: 'Tugallangan',
+    label: t('profile.finished'),
     value: 'finished'
   }
 ])
@@ -23,7 +24,7 @@ const isLoading = ref<boolean>(false)
 const orders = ref<IOrderCreateResponse[]>([])
 
 useSeoMeta({
-  title: 'Buyurtmalarim'
+  title: t('profile.my_orders')
 
 })
 
@@ -51,9 +52,9 @@ watch(() => activeTab.value, (value, oldValue) => {
 <template>
   <div>
     <div class="flex justify-between items-center mb-4">
-      <h1 class="text-black text-xl font-semibold ">
-        Buyurtmalaringiz
-      </h1>
+      <h2 class="text-black text-xl font-semibold ">
+        {{ t('profile.orders') }}
+      </h2>
       <UTabs
         v-model="activeTab"
         color="neutral"
@@ -86,7 +87,7 @@ watch(() => activeTab.value, (value, oldValue) => {
         <UEmpty
           variant="naked"
           icon="i-lucide-file"
-          title="Buyurtmalar mavjud emas"
+          :title="t('profile.no_orders')"
           description="It looks like you haven't added any projects. Create one to get started."
         />
       </div>

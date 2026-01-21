@@ -2,6 +2,8 @@
 import { ProductService } from '~/services/product.api'
 import type { Product } from '~/types/product.types'
 
+const { t } = useI18n()
+
 const props = defineProps({
   title: {
     type: String,
@@ -88,7 +90,7 @@ onMounted(() => {
         <UButton
           :to="`${link}/${slug}`"
           variant="ghost"
-          label="See More Products"
+          :label="t('common.see_more_products')"
           class="rounded-full font-semibold px-8 py-3 ring-1 ring-neutral-900 text-neutral-900 dark:ring-white dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
           size="xl"
           trailing-icon="i-heroicons-arrow-up-right-20-solid"

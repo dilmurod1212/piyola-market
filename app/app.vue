@@ -12,14 +12,11 @@ useHead({
   ]
 })
 
-const title = 'Tima Kids - Bolalar uchun zamonaviy kiyimlar'
-const description = 'Tima Kids - bolalar va o\'smirlar uchun yuqori sifatli, zamonaviy va qulay kiyimlar do\'koni. O\'zbekiston bo\'ylab yetkazib berish xizmati mavjud.'
-
 useSeoMeta({
-  title,
-  description,
-  ogTitle: title,
-  ogDescription: description
+  title: t('main.title'),
+  description: t('main.description'),
+  ogTitle: t('main.title'),
+  ogDescription: t('main.description')
 })
 const commonStore = useCommonStore()
 onMounted(() => {

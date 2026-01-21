@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import Breadcrumbs from '~/components/App/Breadcrumbs.vue'
 
+const { t } = useI18n()
 definePageMeta({
   middleware: ['checker']
 })
-const items = ref([
-  { label: 'Home', to: '/' },
-  { label: 'Orders' }
+const breadcrumbs = computed(() => [
+  { label: t('header.home'), to: '/' },
+  { label: t('profile.title') }
 ])
 </script>
 
@@ -15,7 +16,7 @@ const items = ref([
     <UContainer class=" ">
       <div class="pb-5">
         <Breadcrumbs
-          v-bind="{ items }"
+          :items="breadcrumbs"
         />
       </div>
       <div class="flex gap-5">

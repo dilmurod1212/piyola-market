@@ -11,6 +11,8 @@ const emit = defineEmits<{
   (e: 'select', plan: CalculationPeriod): void
 }>()
 
+const { t, locale } = useI18n()
+
 const loading = ref(false)
 const plans = ref<CalculationPeriod[]>([])
 
@@ -47,12 +49,17 @@ const selectPlan = (plan: CalculationPeriod) => {
 <template>
   <UModal
     v-model:open="isOpen"
-    :ui="{ content: 'sm:max-w-[480px] rounded-[24px] divide-none', header: 'sm:py-6 pb-0!', body: 'sm:pt-5 sm:pb-9 sm:px-6' }"
+    :ui="{
+      content: 'sm:max-w-[480px] rounded-[24px] divide-none',
+      header: 'sm:py-6 pb-0!',
+      body: 'sm:pt-5 sm:pb-9 sm:px-6'
+    }"
   >
+    <!-- Header -->
     <template #header>
       <div class="flex items-center justify-between w-full">
         <h3 class="text-xl font-bold">
-          Muddatli to'lov rejalari
+          {{ t('checkout.installment_plans') }}
         </h3>
         <UButton
           color="neutral"
@@ -64,6 +71,7 @@ const selectPlan = (plan: CalculationPeriod) => {
       </div>
     </template>
 
+    <!-- Body -->
     <template #body>
       <div
         v-if="loading"
@@ -87,18 +95,22 @@ const selectPlan = (plan: CalculationPeriod) => {
         >
           <div>
             <p class="font-bold text-lg">
-              {{ plan.period }} oy
+              {{ plan.period }} {{ t('common.month') }}
             </p>
             <p class="text-sm text-gray-500">
-              Jami: {{ plan.total_amount.toLocaleString('uz-UZ') }} so'm
+              {{ t('checkout.total') }}:
+              {{ plan.total_amount.toLocaleString(locale) }}
+              {{ t('common.sum') }}
             </p>
           </div>
+
           <div class="text-right">
             <p class="font-bold text-primary-600">
-              {{ plan.monthly_payment.toLocaleString('uz-UZ') }} so'm
+              {{ plan.monthly_payment.toLocaleString(locale) }}
+              {{ t('common.sum') }}
             </p>
             <p class="text-xs text-gray-400">
-              oyiga
+              {{ t('checkout.per_month') }}
             </p>
           </div>
         </div>

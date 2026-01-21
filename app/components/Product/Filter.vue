@@ -97,7 +97,7 @@ watch([priceMin, priceMax], () => {
     <!-- CATEGORIES -->
     <div>
       <h3 class="font-bold text-base mb-4 dark:text-white">
-        Categories
+        {{ $t('filters.categories') }}
       </h3>
 
       <div class="space-y-3">
@@ -161,7 +161,7 @@ watch([priceMin, priceMax], () => {
     <!-- BRANDS -->
     <div class="">
       <h3 class="font-bold text-base mb-4 dark:text-white">
-        Brands
+        {{ $t('filters.brands') }}
       </h3>
       <UCheckboxGroup
         v-model="selectedBrands"
@@ -178,13 +178,13 @@ watch([priceMin, priceMax], () => {
     <!-- PRICE -->
     <div>
       <h3 class="font-bold text-base mb-4 dark:text-white">
-        Price
+        {{ $t('filters.price') }}
       </h3>
       <div class="flex items-center gap-2">
         <UInput
           v-model="priceMin"
           type="number"
-          placeholder="Min"
+          :placeholder="$t('filters.price_min')"
           size="sm"
           :ui="{ icon: { trailing: { pointer: '' } } }"
         />
@@ -192,7 +192,7 @@ watch([priceMin, priceMax], () => {
         <UInput
           v-model="priceMax"
           type="number"
-          placeholder="Max"
+          :placeholder="$t('filters.price_max')"
           size="sm"
         />
       </div>

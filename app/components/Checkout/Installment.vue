@@ -9,13 +9,18 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   availableDurations: () => [3, 6, 12, 24]
 })
+
 const emit = defineEmits(['update:modelValue', 'update:duration'])
 
+const { t, locale } = useI18n()
+
 const durations = computed(() => {
-  return props.availableDurations.length > 0 ? props.availableDurations : [3, 6, 12, 24]
+  return props.availableDurations.length > 0
+    ? props.availableDurations
+    : [3, 6, 12, 24]
 })
 
-const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
+const formatPrice = (val: number) => val.toLocaleString(locale)
 
 const isActive = computed({
   get: () => props.modelValue,
@@ -28,10 +33,10 @@ const selectDuration = (val: number) => {
 </script>
 
 <template>
-  <div class="p-6 rounded-[20px] bg-white  space-y-4">
+  <div class="p-6 rounded-[20px] bg-white space-y-4">
     <div class="flex justify-between items-start">
       <h3 class="text-xl font-semibold leading-6 max-w-[200px]">
-        Muddatli to’lovga rasmiylashtirish
+        {{ t('checkout.installment_submit') }}
       </h3>
       <USwitch v-model="isActive" />
     </div>
@@ -40,10 +45,15 @@ const selectDuration = (val: number) => {
       v-if="isActive"
       class="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300"
     >
-      <div class="flex justify-between items-center ">
-        <span class="text-gray">Oylik to’lov</span>
+      <div class="flex justify-between items-center">
+        <span class="text-gray">
+          {{ t('checkout.monthly_payment') }}
+        </span>
         <span class="text-black font-medium">
-          {{ formatPrice(monthlyPayment) }} so’mdan <span class="text-gray">x {{ duration }} oy</span>
+          {{ formatPrice(monthlyPayment) }} {{ t('common.sum') }}
+          <span class="text-gray">
+            × {{ duration }} {{ t('common.month') }}
+          </span>
         </span>
       </div>
 
@@ -60,7 +70,7 @@ const selectDuration = (val: number) => {
           ]"
           @click="selectDuration(d)"
         >
-          {{ d }} oy
+          {{ d }} {{ t('common.month') }}
         </button>
       </div>
     </div>
@@ -69,7 +79,7 @@ const selectDuration = (val: number) => {
       v-else
       class="text-gray text-sm"
     >
-      Muddatli to'lovni yoqish orqali xaridingizni qismlarga bo'ling
+      {{ t('checkout.installment_desc') }}
     </div>
   </div>
 </template>

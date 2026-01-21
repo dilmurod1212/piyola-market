@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { useCommonStore } from '~/stores/common'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const commonStore = useCommonStore()
 
 await useAsyncData('favorites-list', () => commonStore.fetchFavorites())
 
 useHead({
-  title: 'Favorites' // TODO: Localize
+  title: t('favorites.title') // TODO: Localize
 })
 </script>
 
 <template>
   <UContainer class="py-10">
     <h1 class="text-3xl font-bold dark:text-white mb-8">
-      Favorites
+      {{ $t('favorites.title') }}
     </h1>
 
     <div
@@ -37,14 +37,14 @@ useHead({
         class="w-16 h-16 text-neutral-300 mb-4"
       />
       <h2 class="text-xl font-bold dark:text-white mb-2">
-        No favorites yet
+        {{ $t('favorites.no_favorites') }}
       </h2>
       <p class="text-neutral-500 mb-6">
-        Save items you love to find them easily later.
+        {{ $t('favorites.no_favorites_desc') }}
       </p>
       <UButton
         to="/"
-        label="Start Shopping"
+        :label="t('favorites.start_shopping')"
         size="lg"
         color="neutral"
         variant="solid"

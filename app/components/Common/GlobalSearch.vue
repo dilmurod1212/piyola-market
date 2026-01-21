@@ -128,7 +128,7 @@ const goToItem = (item: IGlobalSearchItem) => {
             ref="searchInput"
             v-model="searchQuery"
             type="text"
-            placeholder="Mahsulotni izlash..."
+            :placeholder="$t('search.placeholder')"
             class="flex-1 bg-transparent border-none outline-none text-lg text-neutral-900 dark:text-white placeholder-neutral-400"
           >
           <UButton
@@ -161,7 +161,7 @@ const goToItem = (item: IGlobalSearchItem) => {
             v-else-if="!hasResults && results"
             class="text-center py-8 text-neutral-500"
           >
-            Hech narsa topilmadi
+            {{ $t('search.no_results') }}
           </div>
 
           <!-- Grouped Results -->
@@ -172,7 +172,7 @@ const goToItem = (item: IGlobalSearchItem) => {
             <!-- Categories -->
             <div v-if="results.categories?.length">
               <h3 class="text-sm font-bold text-neutral-900 dark:text-white mb-3 capitalize">
-                {{ locale === 'en' ? 'Categories' : (locale === 'ru' ? 'Категории' : 'Kategoriyalar') }}
+                {{ $t('search.categories') }}
               </h3>
               <div class="space-y-2">
                 <div
@@ -206,7 +206,7 @@ const goToItem = (item: IGlobalSearchItem) => {
             <!-- Brands -->
             <div v-if="results.brands?.length">
               <h3 class="text-sm font-bold text-neutral-900 dark:text-white mb-3 capitalize">
-                {{ locale === 'en' ? 'Brands' : (locale === 'ru' ? 'Бренды' : 'Brendlar') }}
+                {{ $t('search.brands') }}
               </h3>
               <div class="space-y-2">
                 <div
@@ -240,7 +240,7 @@ const goToItem = (item: IGlobalSearchItem) => {
             <!-- Products -->
             <div v-if="results.products?.length">
               <h3 class="text-sm font-bold text-neutral-900 dark:text-white mb-3 capitalize">
-                {{ locale === 'en' ? 'Products' : (locale === 'ru' ? 'Товары' : 'Mahsulotlar') }}
+                {{ $t('search.products') }}
               </h3>
               <div class="space-y-2">
                 <div

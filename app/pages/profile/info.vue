@@ -3,64 +3,54 @@ import * as z from 'zod'
 import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
 import { UserService } from '~/services/user.api'
 
+const { t } = useI18n()
+
 type Schema = z.output<typeof schema>
+
 definePageMeta({
   middleware: ['checker']
 })
+
 const schema = z.object({
   fullName: z
-    .string({ message: 'Ism va familiya majburiy' })
-    .min(3, 'Ism va familiya kamida 3 ta belgidan iborat bo‘lishi kerak'),
-
-  // birthDate: z
-  //   .string({ message: 'Tug‘ilgan sana majburiy' })
-  //   .min(1, 'Tug‘ilgan sana majburiy'),
-  //
-  // gender: z.enum(['male', 'female'], {
-  //   message: 'Jins tanlanishi kerak'
-  // }),
+    .string({ message: t('profile.errors.name_required') })
+    .min(3, t('profile.errors.name_min')),
 
   email: z
-    .email('Email formati noto‘g‘ri'),
+    .email(t('profile.errors.email_invalid')),
 
   phone: z
-    .string({ message: 'Telefon raqam majburiy' })
-    .min(12, { message: 'Telefon raqam 9 ta raqamdan iborat bo‘lishi kerak' }),
-
-  // region: z.union([z.string(), z.number()], {
-  //   message: 'Viloyat tanlanishi shart'
-  // }),
-  //
-  // district: z.union([z.string(), z.number()], {
-  //   message: 'Tuman tanlanishi shart'
-  // }),
+    .string({ message: t('profile.errors.phone_required') })
+    .min(12, { message: t('profile.errors.phone_min') }),
 
   address: z
-    .string({ message: 'Manzil majburiy' })
-    .min(5, 'Manzil kamida 5 ta belgidan iborat bo‘lishi kerak')
+    .string({ message: t('profile.errors.address_required') })
+    .min(5, t('profile.errors.address_min'))
 })
 
 const toast = useToast()
 const authStore = useAuthStore()
 const user = computed(() => authStore.user)
 
-const tabs = ref<TabsItem[]>([
+const tabs = computed(() => [
   {
-    label: 'Erkak',
+    label: t('profile.male'),
     value: 'male'
   },
   {
-    label: 'Ayol',
+    label: t('profile.female'),
     value: 'female'
   }
 ])
 
-const activeTab = computed({
-  get: () => state.gender,
-  set: v => (state.gender = v)
-})
+interface ExtendedState extends Partial<Schema> {
+  birthDate?: string
+  gender?: string
+  region?: string | number
+  district?: string | number
+}
 
-const state = reactive<Partial<Schema>>({
+const state = reactive<ExtendedState>({
   fullName: '',
   birthDate: '',
   gender: 'male',
@@ -70,13 +60,20 @@ const state = reactive<Partial<Schema>>({
   district: undefined,
   address: ''
 })
+
+const activeTab = computed({
+  get: () => state.gender || 'male',
+  set: (v) => {
+    state.gender = v
+  }
+})
+
 const isLoading = ref<boolean>(false)
 
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
   const { data } = event
   const formattedPhone = () => {
     const cleaned = data.phone.replace(/\D/g, '')
-
     return `998${cleaned}`
   }
   const payload = {
@@ -90,7 +87,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     isLoading.value = true
     const res = await UserService.updateUser(payload)
     toast.add({
-      title: res.message || 'Muvaffaqiyatli',
+      title: res.message || t('common.success'),
       color: 'success'
     })
     authStore.setUser(res.user)
@@ -102,8 +99,9 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 }
 
 useSeoMeta({
-  title: 'Ma’lumotlarim'
+  title: t('profile.info_title')
 })
+
 onMounted(() => {
   if (user.value) {
     state.phone = user.value.phone?.split('998')[1]
@@ -118,7 +116,7 @@ onMounted(() => {
   <div>
     <div class="mb-4">
       <h2 class="text-black text-xl font-bold">
-        Ma’lumotlarim
+        {{ $t('profile.info_title') }}
       </h2>
     </div>
     <UForm
@@ -131,19 +129,19 @@ onMounted(() => {
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-4">
         <CheckoutFormInput
           v-model="state.fullName"
-          label="To'liq ism"
+          :label="$t('profile.full_name')"
           name="fullName"
           class="lg:col-span-2"
         />
         <CheckoutFormInput
           v-model="state.birthDate"
           v-maska="'##/##/####'"
-          label="Tug‘ilgan sana"
-          placeholder="kk/oo/yyyy"
+          :label="$t('profile.birth_date')"
+          :placeholder="`__/__/____`"
           name="birthDate"
         />
         <UFormField
-          label="Jins"
+          :label="$t('profile.gender')"
           :ui="{ label: 'text-base' }"
         >
           <UTabs
@@ -156,18 +154,18 @@ onMounted(() => {
         </UFormField>
         <CheckoutFormInput
           v-model="state.email"
-          label="Elektron pochta"
+          :label="$t('profile.email')"
           name="email"
         />
         <UFormField
-          label="Telefon raqamingiz"
+          :label="$t('profile.phone')"
           name="phone"
           :ui="{ label: 'text-base' }"
         >
           <UInput
             v-model="state.phone"
             v-maska="'## ###-##-##'"
-            placeholder="00 000-00-00"
+            :placeholder="`00 000-00-00`"
             type="tel"
             variant="none"
             class="w-full"
@@ -194,19 +192,9 @@ onMounted(() => {
           </UInput>
         </UFormField>
       </div>
-      <!--      <div class="mb-4 mt-6 flex justify-between items-center"> -->
-      <!--        <h2 class="text-black text-xl"> -->
-      <!--          Saqlangan manzillar -->
-      <!--        </h2> -->
-      <!--                <UButton -->
-      <!--                  class="rounded-xl px-6" -->
-      <!--                  size="xl" -->
-      <!--                  variant="soft" -->
-      <!--                  label="Yangi manzil qo’shish" -->
-      <!--                /> -->
-      <!--      </div> -->
+
       <UFormField
-        label="Manzil nomi"
+        :label="$t('profile.address_name')"
         name="address"
         :ui="{ label: 'text-base' }"
         class="mt-4"
@@ -215,32 +203,16 @@ onMounted(() => {
           v-model="state.address"
           class="w-full"
           variant="none"
-          placeholder="Manzil nomi"
+          :placeholder="$t('profile.address_name')"
           :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
-        >
-          <!--          <template #trailing> -->
-          <!--            <UButton -->
-          <!--              variant="ghost" -->
-          <!--              class="rounded-xl" -->
-          <!--              size="sm" -->
-          <!--            > -->
-          <!--              <IconEdit class="text-xl text-[#767F8C]" /> -->
-          <!--            </UButton> -->
-          <!--            <UButton -->
-          <!--              variant="ghost" -->
-          <!--              class="rounded-xl" -->
-          <!--              size="sm" -->
-          <!--            > -->
-          <!--              <IconTrash class="text-xl text-[#767F8C]" /> -->
-          <!--            </UButton> -->
-          <!--          </template> -->
-        </UInput>
+        />
       </UFormField>
+
       <div class="flex justify-end">
         <UButton
           type="submit"
           :loading="isLoading"
-          label="Saqlash"
+          :label="$t('profile.save')"
           class="h-12 mt-6 flex justify-center rounded-2xl min-w-40"
         />
       </div>

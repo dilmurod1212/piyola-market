@@ -23,7 +23,7 @@ onMounted(() => {
     class="relative"
   >
     <h2 class="text-[20px] font-bold mb-4 dark:text-white">
-      Tovar Haqida
+      {{ $t('product.about_product') }}
     </h2>
 
     <div class="relative w-full rounded-[24px] overflow-hidden group">
@@ -35,14 +35,14 @@ onMounted(() => {
 
       <!-- Gradient overlay -->
       <div class="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-white to-transparent pointer-events-none" />
-      
+
       <!-- Overlay button -->
       <div class="absolute inset-0 flex items-end justify-center pb-8">
         <button
           class="bg-white text-neutral-900 px-8 py-3 rounded-full font-medium text-sm shadow-lg hover:bg-neutral-100 transition-colors cursor-pointer"
           @click="emit('open-specs')"
         >
-          To'liq ko'rib chiqish
+          {{ $t('product.see_more') }}
         </button>
       </div>
     </div>
