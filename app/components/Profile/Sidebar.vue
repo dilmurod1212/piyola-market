@@ -69,7 +69,14 @@ const openAvatarModal = () => {
           >
             <IconCameraStroke class="text-white" />
           </div>
-          <UIcon name="i-lucide-user" />
+          <NuxtImg
+            v-if="authStore.user.avatar_icon"
+            :src="authStore.user.avatar_icon"
+          />
+          <UIcon
+            v-else
+            name="i-lucide-user"
+          />
         </UAvatar>
       </template>
     </UUser>

@@ -78,8 +78,7 @@ export const useFileUploader = () => {
         method: 'POST',
         body: formData,
         headers: {
-          'Content-Type': 'multipart/form-data',
-          'Authorization': `Bearer ${token.value}`
+          Authorization: `Bearer ${token.value}`
         },
         onUploadProgress: (progressEvent) => {
           if (progressEvent.total) {

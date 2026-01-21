@@ -1,22 +1,27 @@
 <script setup lang="ts">
 import { createObjectUrl } from '~/utils'
 import { useFileUploader } from '~/composables/useFileUploader'
+import { UserService } from '~/services/user.api'
+import { useAuthStore } from '~/stores/auth'
 
 const { uploadFile, createFileFromUrl } = useFileUploader()
+const authStore = useAuthStore()
+const overlay = useOverlay()
 
+const loading = ref(false)
 const colors = ref<string[]>(['#EEEFF2', '#FAF1CA', '#E6F9E8', '#E5F6F4', '#E6F3F9', '#EFEDF6', '#F7EAF5'])
 const avatars = ref([
-  '/avatars/Dove.png',
-  '/avatars/Panda.png',
-  '/avatars/Eagle.png',
-  '/avatars/FullMoonFace.png',
-  '/avatars/NewMoonFace.png',
-  '/avatars/Bear.png',
-  '/avatars/Hamster.png',
-  '/avatars/Alien.png',
-  '/avatars/BabyChick.png',
-  '/avatars/Collision.png',
-  '/avatars/Fire.png'
+  '/avatars/Dove.webp',
+  '/avatars/Panda.webp',
+  '/avatars/Eagle.webp',
+  '/avatars/FullMoonFace.webp',
+  '/avatars/NewMoonFace.webp',
+  '/avatars/Bear.webp',
+  '/avatars/Hamster.webp',
+  '/avatars/Alien.webp',
+  '/avatars/BabyChick.webp',
+  '/avatars/Collision.webp',
+  '/avatars/Fire.webp'
 ])
 
 const files = ref<File[]>([])
@@ -39,15 +44,25 @@ const clearAvatar = () => {
 const updateAvatar = async () => {
   if (files.value.length || selectedAvatar.value) {
     try {
+      loading.value = true
       const file = files.value.length ? files.value[0] : await createFileFromUrl(selectedAvatar.value)
-      console.log(file)
-      const res = await uploadFile({ file })
-      console.log(res)
+      const { data } = await uploadFile({ file })
+      const payload = {
+        avatar_bg_color: selectedColor.value,
+        avatar_icon: data.url
+      }
+      const { user } = await UserService.updateUser(payload)
+      authStore.setUser(user)
+      overlay.closeAll()
     } catch (e) {
       console.log(e)
+    } finally {
+      loading.value = false
     }
   }
 }
+
+onMounted(() => {})
 </script>
 
 <template>
@@ -141,6 +156,7 @@ const updateAvatar = async () => {
     <template #footer>
       <UButton
         label="Tanlash"
+        :loading="loading"
         color="neutral"
         class="h-14 font-base rounded-2xl disabled:cursor-not-allowed!"
         block
