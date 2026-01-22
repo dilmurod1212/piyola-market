@@ -23,8 +23,10 @@ const filterForm = ref({
   category_id: [] as number[],
   brand_id: [] as number[],
   badge_id: [] as number[],
+  attributes: [] as number[],
   min_price: 0,
-  max_price: 0
+  max_price: 0,
+  sort: 'popular'
 })
 
 const loadMoreTarget = ref<HTMLElement | null>(null)
@@ -42,45 +44,84 @@ const handleCategoryChange = (id: number | null) => {
   }
   const newSlug = findSlugById(commonStore.categories, id)
   if (newSlug && newSlug !== slug.value) {
-    router.push(`/catalog/${newSlug}`)
+    router.push(localePath(`/category/${newSlug}`))
   }
 }
 
 // Parsing Query
 const parseQuery = () => {
   const q = route.query
+
+  // Brands
   if (q.brand_ids) {
-    // Handle array or comma-separated string
     const val = Array.isArray(q.brand_ids) ? q.brand_ids[0] : q.brand_ids
     filterForm.value.brand_id = (val as string).split(',').map(Number).filter(Boolean)
   } else {
     filterForm.value.brand_id = []
   }
 
+  // Attributes
+  if (q.attribute_value_ids) {
+    const val = Array.isArray(q.attribute_value_ids) ? q.attribute_value_ids[0] : q.attribute_value_ids
+    filterForm.value.attributes = (val as string).split(',').map(Number).filter(Boolean)
+  } else {
+    filterForm.value.attributes = []
+  }
+
+  // Price
   filterForm.value.min_price = q.price_min ? Number(q.price_min) : 0
   filterForm.value.max_price = q.price_max ? Number(q.price_max) : 0
+
+  // Sort
+  filterForm.value.sort = q.sort ? (q.sort as string) : 'popular'
 }
 
-const applyBrandFilter = (ids: number[]) => {
-  const query: any = { ...route.query }
-  if (ids.length) {
-    query.brand_ids = ids.join(',')
-  } else {
-    delete query.brand_ids
+const applyFilters = (updates: Partial<typeof filterForm.value>) => {
+  const currentQuery = { ...route.query }
+
+  // Brands
+  if ('brand_id' in updates) {
+    if (updates.brand_id?.length) {
+      currentQuery.brand_ids = updates.brand_id.join(',')
+    } else {
+      delete currentQuery.brand_ids
+    }
   }
-  router.replace({ query })
+
+  // Attributes
+  if ('attributes' in updates) {
+    if (updates.attributes?.length) {
+      currentQuery.attribute_value_ids = updates.attributes.join(',')
+    } else {
+      delete currentQuery.attribute_value_ids
+    }
+  }
+
+  if ('min_price' in updates || 'max_price' in updates) {
+    if (updates.min_price) {
+      currentQuery.price_min = String(updates.min_price)
+    } else {
+      delete currentQuery.price_min
+    }
+
+    if (updates.max_price) {
+      currentQuery.price_max = String(updates.max_price)
+    } else {
+      delete currentQuery.price_max
+    }
+  }
+
+  if ('sort' in updates) {
+    if (updates.sort && updates.sort !== 'popular') {
+      currentQuery.sort = updates.sort
+    } else {
+      delete currentQuery.sort
+    }
+  }
+
+  router.replace({ query: currentQuery })
 }
 
-const applyPriceFilter = (range: { min: number | null, max: number | null }) => {
-  const query: any = { ...route.query }
-  if (range.min) query.price_min = range.min
-  else delete query.price_min
-  if (range.max) query.price_max = range.max
-  else delete query.price_max
-  router.replace({ query })
-}
-
-// Ensure filterForm is populated from query on init and changes
 watch(() => route.query, () => {
   parseQuery()
   if (categoryId.value) {
@@ -90,10 +131,8 @@ watch(() => route.query, () => {
   }
 }, { deep: true })
 
-// Initialize
 parseQuery()
 
-// Add badges logic if needed
 const fetchProducts = async (isLoadMore = false) => {
   loading.value = true
   try {
@@ -103,15 +142,23 @@ const fetchProducts = async (isLoadMore = false) => {
     }
 
     if (filterForm.value.category_id.length) {
-      // Assuming backend takes single ID for main category context
       params.category_id = filterForm.value.category_id.join(',')
     }
     if (filterForm.value.brand_id.length) {
       params.brand_ids = filterForm.value.brand_id.join(',')
     }
-    if (filterForm.value.min_price) params.price_min = filterForm.value.min_price
-    if (filterForm.value.max_price) params.price_max = filterForm.value.max_price
-    // Add badge_id if needed
+    if (filterForm.value.attributes.length) {
+      params.attribute_value_ids = filterForm.value.attributes.join(',')
+    }
+    if (filterForm.value.min_price) {
+      params.price_min = filterForm.value.min_price
+    }
+    if (filterForm.value.max_price) {
+      params.price_max = filterForm.value.max_price
+    }
+    if (filterForm.value.sort !== 'popular') {
+      params.sort = filterForm.value.sort
+    }
     if (filterForm.value.badge_id.length) {
       params.badge_ids = filterForm.value.badge_id.join(',')
     }
@@ -156,7 +203,7 @@ const breadcrumbs = computed(() => {
         const isLast = index === path.length - 1
         items.push({
           label: p.name[locale.value],
-          to: isLast ? undefined : `/category/${p.id}`
+          to: isLast ? undefined : localePath(`/category/${p.slug}`)
         })
       })
     } else {
@@ -166,13 +213,12 @@ const breadcrumbs = computed(() => {
   return items
 })
 
-// Add title meta
 useHead({
   title: computed(() => category.value?.name[locale.value] || 'Catalog')
 })
+
 const categoryId = computed(() => category.value?.id || null)
 
-// Fetch Category & Initial Data
 const { data: fetchedCategory } = await useAsyncData(`category-${slug.value}`, () => CommonService.getCategory(slug.value, true))
 
 if (fetchedCategory.value) {
@@ -182,10 +228,9 @@ if (fetchedCategory.value) {
   }
 }
 
-// Fetch Filter Options
 const fetchFilterOptions = async () => {
   try {
-    filterOptions.value = await ProductService.getFilterOptions()
+    filterOptions.value = await ProductService.getFilterOptions(category.value?.id)
   } catch (e) {
     console.error('Failed to fetch filter options', e)
   }
@@ -194,6 +239,9 @@ const fetchFilterOptions = async () => {
 onMounted(() => {
   fetchProducts()
   fetchFilterOptions()
+  if (!commonStore.categories?.length) {
+    commonStore.fetchCategories()
+  }
 })
 
 useIntersectionObserver(
@@ -217,32 +265,33 @@ useIntersectionObserver(
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
         {{ category?.name[locale] || 'Products' }}
-        <span class="text-[#8F8FA1]  font-normal text-sm">
+        <span class="text-[#8F8FA1] font-normal text-sm">
           Showing {{ products.length }} of {{ total }} products
         </span>
       </h1>
     </div>
-    <div class="sticky bg-white top-[70px] z-40  -mx-4 px-4 md:mx-0 md:px-0 mb-6">
+    <div class="sticky bg-white dark:bg-neutral-900 top-[70px] z-40 -mx-4 px-4 md:mx-0 md:px-0 mb-6">
       <ProductFilterBar
         :category-id="categoryId"
         :options="filterOptions"
         :initial-brands="filterForm.brand_id"
+        :initial-attributes="filterForm.attributes"
         :initial-price="{ min: filterForm.min_price || null, max: filterForm.max_price || null }"
+        :initial-sort="filterForm.sort"
         @update:category-id="handleCategoryChange"
-        @filter:brands="applyBrandFilter"
-        @filter:price="applyPriceFilter"
+        @filter:brands="(ids) => applyFilters({ brand_id: ids })"
+        @filter:attributes="(attrs) => applyFilters({ attributes: attrs })"
+        @filter:price="(range) => applyFilters({ min_price: range.min || 0, max_price: range.max || 0 })"
+        @filter:sort="(s) => applyFilters({ sort: s })"
       />
     </div>
-    <!-- Grid -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
-      <!-- Reuse existing product card -->
       <ProductCard
         v-for="product in products"
         :key="product.id"
         :product="product"
       />
 
-      <!-- Skeletons for loading more -->
       <template v-if="loading">
         <ProductCardSkeleton
           v-for="i in 8"
@@ -251,7 +300,6 @@ useIntersectionObserver(
       </template>
     </div>
 
-    <!-- Empty State -->
     <div
       v-if="!loading && !products.length"
       class="flex flex-col items-center justify-center py-20 text-center"
@@ -268,7 +316,6 @@ useIntersectionObserver(
       </p>
     </div>
 
-    <!-- Infinite Scroll Trigger -->
     <div
       ref="loadMoreTarget"
       class="h-10 mt-8"
