@@ -159,11 +159,11 @@ onUnmounted(() => {
         >
           <div class="text-center">
             <h2 class="text-2xl font-semibold text-neutral-900 dark:text-white mb-2">
-              Kirish yoki profil yaratish
+              {{ $t('auth.title') }}
             </h2>
           </div>
           <div>
-            <label class="text-base font-medium text-[#474C54] mb-2 block">Telefon raqamingiz</label>
+            <label class="text-base font-medium text-[#474C54] mb-2 block">{{ $t('auth.phone_label') }}</label>
             <div class="flex items-center gap-3 rounded-2xl p-4 bg-gray-50 border border-transparent focus:border-gray transition-all focus-within:border-gray focus-within:ring-2 focus-within:ring-black dark:focus-within:ring-white">
               <div class="flex items-center gap-2 shrink-0 cursor-pointer group">
                 <img
@@ -201,7 +201,7 @@ onUnmounted(() => {
             :disabled="phone.length !== 12"
             @click="handleSendOtp"
           >
-            Tasdiqlash kodini olish
+            {{ $t('auth.get_code') }}
           </UButton>
         </div>
 
@@ -212,10 +212,10 @@ onUnmounted(() => {
         >
           <div>
             <h2 class="text-2xl font-semibold text-neutral-900 dark:text-white mb-2">
-              SMS xabardagi kodni kiriting
+              {{ $t('auth.otp_title') }}
             </h2>
             <p class="text-sm text-neutral-500">
-              Kodni {{ formattedPhone }} raqamiga jo'natdik
+              {{ $t('auth.otp_sent', { phone: formattedPhone }) }}
             </p>
           </div>
 
@@ -245,7 +245,7 @@ onUnmounted(() => {
                 v-if="timer > 0"
                 class="text-sm text-neutral-500"
               >
-                00:{{ timer.toString().padStart(2, '0') }} dan keyin yangi kodni olish mumkin
+                {{ $t('auth.resend_timer', { timer: timer.toString().padStart(2, '0') }) }}
               </p>
               <UButton
                 v-else
@@ -254,7 +254,7 @@ onUnmounted(() => {
                 class="bg-neutral-100! text-neutral-900! rounded-xl w-full h-12"
                 @click="resendOtp"
               >
-                Yana bir bor kodni olish
+                {{ $t('auth.resend_code') }}
               </UButton>
             </div>
           </div>
