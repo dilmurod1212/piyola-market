@@ -23,7 +23,7 @@ const breadcrumbs = computed(() => [
       </div>
       <div class="flex gap-5">
         <ProfileSidebar />
-        <div class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full">
+        <div class="w-full">
           <NuxtPage />
         </div>
       </div>

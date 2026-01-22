@@ -1,4 +1,5 @@
 import type { IOrderCreateResponse, IOrderDetail, OrderPayload } from '~/types/order.types'
+import type { IApiResponse } from '~/types/common.types'
 
 export const OrderService = {
   createOrder(payload: OrderPayload) {
@@ -14,7 +15,7 @@ export const OrderService = {
     })
   },
   getOrders(params: any = {}) {
-    return useApi<IOrderDetail[]>(`/v1/_c/orders`, {
+    return useApi<IApiResponse<IOrderCreateResponse>>(`/v1/_c/orders`, {
       query: params
     })
   },

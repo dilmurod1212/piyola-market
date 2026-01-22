@@ -28,3 +28,12 @@ export interface PaymentProvider {
   type: 'online_payment' | 'installment'
   commissions: []
 }
+
+export interface IApiResponse<T> {
+  total: number
+  from: number
+  per_page: number
+  data: T[]
+  last_page: number
+
+}

@@ -131,7 +131,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
+  <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
     <div class="mb-4">
       <h2 class="text-black text-xl font-bold">
         {{ $t('profile.info_title') }}

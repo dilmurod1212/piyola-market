@@ -59,7 +59,7 @@ watch(() => activeTab.value, (value, oldValue) => {
 </script>
 
 <template>
-  <div>
+  <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
     <div class="flex justify-between items-center mb-4">
       <h1 class="text-black text-xl font-semibold ">
         {{ $t('profile.comments') }}
