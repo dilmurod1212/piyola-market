@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
-
 import { useAuthStore } from '~/stores/auth'
 import GlobalSearch from '~/components/Common/GlobalSearch.vue'
+import 'dayjs/locale/ru'
+import 'dayjs/locale/en'
+import '~/utils/dayjs/uz'
 
+const dayjs = useDayjs()
 const { locale, locales, setLocale, t } = useI18n()
 const localePath = useLocalePath()
 const authStore = useAuthStore()
@@ -28,6 +31,7 @@ const currentLocaleName = computed(() => {
 
 const switchLocale = async (code: 'uz' | 'ru' | 'en') => {
   await setLocale(code)
+  dayjs.locale(code)
 }
 
 const handleProfileClick = () => {

@@ -61,6 +61,8 @@ getOrders()
 
 watch(() => activeTab.value, (value, oldValue) => {
   if (value !== oldValue) {
+    page.value = 1
+    orders.value = []
     if (value === 'finished') getOrders({ params: { is_final: true } })
     else getOrders()
   }

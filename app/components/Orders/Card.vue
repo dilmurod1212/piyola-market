@@ -14,7 +14,7 @@ defineProps<Props>()
       <div class="space-y-0.5 ">
         <h4 class="leading-6 text-black">
           Buyurtma №123456
-          <span class="text-sm font-normal text-black/40">{{ $dayjs(order.created_at).format('DD MMM YYYY г. HH:mm') }}</span>
+          <span class="text-sm font-normal text-black/40">{{ $dayjs(order.created_at).format('DD MMM YYYY. HH:mm') }}</span>
         </h4>
         <UBadge
           variant="outline"

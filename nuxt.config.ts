@@ -44,7 +44,7 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2025-01-15',
   dayjs: {
-    locales: ['uz', 'ru', 'en'],
+    locales: ['ru', 'en'],
     plugins: ['relativeTime', 'utc', 'timezone'],
     defaultLocale: 'ru',
     defaultTimezone: 'Asia/Tashkent'
