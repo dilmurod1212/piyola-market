@@ -31,6 +31,8 @@ export interface User {
   district: IDistrict | null
   avatar_icon: string | null
   avatar_bg_color: string | null
+  gender: 'male' | 'female' | undefined
+  birth: string | undefined
 }
 
 /* ===== Supporting types ===== */

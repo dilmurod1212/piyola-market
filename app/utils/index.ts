@@ -60,3 +60,42 @@ export const parseAmount = (formattedNum: string) => {
   const numStr = formattedNum?.replace(/\s/g, '')
   return parseFloat(numStr)
 }
+
+export const formatDateInput = (val: string | undefined, maxYear: number = 100) => {
+  if (!val) return val
+
+  let [d, m, y] = val.split('/')
+
+  const day = Number(d)
+  const month = Number(m)
+  const year = Number(y)
+
+  const currentYear = new Date().getFullYear()
+  const customYear = currentYear - maxYear
+
+  // 🔹 OY (01–12)
+  if (m && month > 12) {
+    m = '12'
+  }
+
+  // 🔹 YIL (1900 – hozirgi yil)
+  if (y && year > currentYear) {
+    y = String(currentYear)
+  }
+
+  if (y && year < customYear && year.toString().length === 4) {
+    y = customYear.toString()
+  }
+
+  // 🔹 KUN (oy va yilga qarab)
+  if (d && m && y) {
+    const maxDays = new Date(Number(y), Number(m), 0).getDate()
+    if (day > maxDays) {
+      d = String(maxDays).padStart(2, '0')
+    }
+  } else if (d && day > 31) {
+    d = '31'
+  }
+
+  return [d, m, y].filter(Boolean).join('/')
+}

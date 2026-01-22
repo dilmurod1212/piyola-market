@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import * as z from 'zod'
-import type { FormSubmitEvent, TabsItem } from '@nuxt/ui'
+import type { FormSubmitEvent } from '@nuxt/ui'
 import { UserService } from '~/services/user.api'
+import { formatDateInput } from '~/utils'
 
 const { t } = useI18n()
+const dayjs = useDayjs()
+const toast = useToast()
+const authStore = useAuthStore()
 
 type Schema = z.output<typeof schema>
 
@@ -18,18 +22,25 @@ const schema = z.object({
 
   email: z
     .email(t('profile.errors.email_invalid')),
-
   phone: z
     .string({ message: t('profile.errors.phone_required') })
     .min(12, { message: t('profile.errors.phone_min') }),
+  birthDate: z
+    .string()
+    .optional()
+    .refine(
+      val => !val || val.length === 10,
+      { message: t('Tug‘ilgan sana to‘liq kiritilmagan') }
+    ),
+
+  gender: z
+    .enum(['male', 'female'], { message: t('profile.errors.phone_required') }),
 
   address: z
     .string({ message: t('profile.errors.address_required') })
     .min(5, t('profile.errors.address_min'))
 })
 
-const toast = useToast()
-const authStore = useAuthStore()
 const user = computed(() => authStore.user)
 
 const tabs = computed(() => [
@@ -43,14 +54,7 @@ const tabs = computed(() => [
   }
 ])
 
-interface ExtendedState extends Partial<Schema> {
-  birthDate?: string
-  gender?: string
-  region?: string | number
-  district?: string | number
-}
-
-const state = reactive<ExtendedState>({
+const state = reactive<Partial<Schema>>({
   fullName: '',
   birthDate: '',
   gender: 'male',
@@ -71,6 +75,11 @@ const activeTab = computed({
 const isLoading = ref<boolean>(false)
 
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
+  const parseDate = (value: string) => {
+    const [day, month, year] = value.split('/')
+
+    return `${year}-${month}-${day}`
+  }
   const { data } = event
   const formattedPhone = () => {
     const cleaned = data.phone.replace(/\D/g, '')
@@ -80,7 +89,9 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     name: data.fullName,
     email: data.email,
     phone: formattedPhone(),
-    address: data.address
+    address: data.address,
+    birth: data.birthDate ? parseDate(data.birthDate) : null,
+    gender: data.gender
   }
 
   try {
@@ -93,6 +104,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     authStore.setUser(res.user)
   } catch (e) {
     console.error(e)
+    toast.add({ title: e?.message || t('common.error'), color: 'error' })
   } finally {
     isLoading.value = false
   }
@@ -102,12 +114,18 @@ useSeoMeta({
   title: t('profile.info_title')
 })
 
+watch(() => state.birthDate, (value) => {
+  state.birthDate = formatDateInput(value)
+}, { flush: 'sync' })
+
 onMounted(() => {
   if (user.value) {
     state.phone = user.value.phone?.split('998')[1]
     state.fullName = user.value.name
     state.email = user.value.email
     state.address = user.value.address
+    state.gender = user.value.gender
+    state.birthDate = dayjs(user.value.birth).format('DD/MM/YYYY')
   }
 })
 </script>
