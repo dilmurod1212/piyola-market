@@ -232,6 +232,9 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
               >
                 <USelectMenu
                   v-model="state.region"
+                  :search-input="{
+                    placeholder: $t('common.search')
+                  }"
                   :items="regions"
                   value-key="id"
                   label-key="name.uz"
@@ -251,6 +254,9 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
                 <USelectMenu
                   v-model="state.district"
                   :items="districts"
+                  :search-input="{
+                    placeholder: $t('common.search')
+                  }"
                   value-key="id"
                   label-key="name.uz"
                   :placeholder="$t('checkout.district_placeholder')"

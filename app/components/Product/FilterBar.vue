@@ -116,7 +116,7 @@ const selectCategory = (categorySlug: string) => {
           name="i-heroicons-arrows-up-down"
           class="w-5 h-5"
         />
-        {{ selectedSort === 'popular' ? 'Sort by Price' : selectedSort }}
+        {{ selectedSort === 'popular' ? $t('filters.sort_by_price') : selectedSort }}
       </UButton>
       <template #content>
         <div class="p-4 w-60">
@@ -124,10 +124,10 @@ const selectCategory = (categorySlug: string) => {
           <URadioGroup
             v-model="selectedSort"
             :items="[
-              { value: 'popular', label: 'Popular' },
-              { value: 'price_asc', label: 'Price: Low to High' },
-              { value: 'price_desc', label: 'Price: High to Low' },
-              { value: 'newest', label: 'Newest' }
+              { value: 'popular', label: $t('filters.popular') },
+              { value: 'price_asc', label: $t('filters.price_low_to_high') },
+              { value: 'price_desc', label: $t('filters.price_high_to_low') },
+              { value: 'newest', label: $t('filters.newest') }
             ]"
             :ui="{ fieldset: 'gap-y-3' }"
           />
@@ -138,7 +138,7 @@ const selectCategory = (categorySlug: string) => {
     <!-- Filter Button -->
     <UButton
       icon="i-heroicons-adjustments-horizontal"
-      label="Filter"
+      :label="$t('filters.filter')"
       class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 border-none shadow-none"
       @click="isDrawerOpen = true"
     />
@@ -150,7 +150,7 @@ const selectCategory = (categorySlug: string) => {
       :ui="{ content: 'rounded-[16px]' }"
     >
       <UButton
-        label="Clothes type"
+        :label="$t('filters.clothes_type')"
         trailing-icon="i-heroicons-chevron-down-20-solid"
         class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
         :class="categoryId ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
@@ -177,7 +177,7 @@ const selectCategory = (categorySlug: string) => {
     <UPopover :ui="{ content: 'rounded-[16px]' }">
       <UButton
         color="neutral"
-        label="Price"
+        :label="$t('filters.price')"
         trailing-icon="i-heroicons-chevron-down-20-solid"
         class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
         :class="appliedPrice ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
@@ -188,7 +188,7 @@ const selectCategory = (categorySlug: string) => {
             <UInput
               v-model="priceMin"
               type="number"
-              placeholder="Min"
+              :placeholder="$t('filters.min')"
               class="w-full"
               size="md"
               :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
@@ -197,7 +197,7 @@ const selectCategory = (categorySlug: string) => {
             <UInput
               v-model="priceMax"
               type="number"
-              placeholder="Max"
+              :placeholder="$t('filters.max')"
               class="w-full"
               size="md"
               :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
@@ -205,7 +205,7 @@ const selectCategory = (categorySlug: string) => {
           </div>
           <UButton
             block
-            label="Apply"
+            :label="$t('filters.apply')"
             class="rounded-xl bg-black text-white hover:bg-neutral-900"
             @click="() => { /* emit is handled by watcher on priceMin/Max change */ close() }"
           />
@@ -281,7 +281,7 @@ const selectCategory = (categorySlug: string) => {
       :ui="{ content: 'rounded-[16px]' }"
     >
       <UButton
-        label="Brand"
+        :label="$t('filters.brands')"
         trailing-icon="i-heroicons-chevron-down-20-solid"
         class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
         :class="selectedBrands.length > 0 ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
@@ -314,7 +314,7 @@ const selectCategory = (categorySlug: string) => {
     <UButton
       v-if="selectedBrands.length || appliedPrice"
       color="neutral"
-      label="Clear filter"
+      :label="$t('filters.clear_filter')"
       class="rounded-lg ml-auto bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 border-none shadow-none"
       @click="clearFilters"
     />
@@ -335,7 +335,7 @@ const selectCategory = (categorySlug: string) => {
       <template #header>
         <div class="flex items-center justify-between w-full">
           <h2 class="text-lg font-bold text-neutral-900 dark:text-white">
-            Filtr
+            {{ $t('filters.filter') }}
           </h2>
           <UButton
             color="neutral"
@@ -352,11 +352,11 @@ const selectCategory = (categorySlug: string) => {
           <!-- Price -->
           <div class="rounded-[24px] bg-white px-6 py-4">
             <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
-              Narx oralig'i
+              {{ $t('filters.price_range') }}
             </h3>
             <div class="grid grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label class="text-xs text-neutral-500">Quyidagidan</label>
+                <label class="text-xs text-neutral-500">{{ $t('filters.from') }}</label>
                 <UInput
                   v-model="drawerPriceMin"
                   type="number"
@@ -366,12 +366,12 @@ const selectCategory = (categorySlug: string) => {
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
                   <template #trailing>
-                    <span class="text-gray-500 text-xs">so'm</span>
+                    <span class="text-gray-500 text-xs">{{ $t('common.sum') }}</span>
                   </template>
                 </UInput>
               </div>
               <div class="space-y-1">
-                <label class="text-xs text-neutral-500">Shungacha</label>
+                <label class="text-xs text-neutral-500">{{ $t('filters.to') }}</label>
                 <UInput
                   v-model="drawerPriceMax"
                   type="number"
@@ -381,7 +381,7 @@ const selectCategory = (categorySlug: string) => {
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
                   <template #trailing>
-                    <span class="text-gray-500 text-xs">so'm</span>
+                    <span class="text-gray-500 text-xs">{{ $t('common.sum') }}</span>
                   </template>
                 </UInput>
               </div>
@@ -394,7 +394,7 @@ const selectCategory = (categorySlug: string) => {
             class="rounded-[24px] bg-white px-6 py-4"
           >
             <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
-              Kategoriya
+              {{ $t('filters.categories') }}
             </h3>
             <div class="space-y-1">
               <template
@@ -487,7 +487,7 @@ const selectCategory = (categorySlug: string) => {
             class="rounded-[24px] bg-white px-6 py-4"
           >
             <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
-              Brand
+              {{ $t('filters.brands') }}
             </h3>
             <div class="space-y-2">
               <!-- Image shows simple list with checkboxes -->
@@ -519,7 +519,7 @@ const selectCategory = (categorySlug: string) => {
             block
             color="neutral"
             size="xl"
-            label="Ko'rsatish"
+            :label="$t('filters.show')"
             class="rounded-xl font-bold bg-black text-white hover:bg-neutral-900 border-none"
             @click="applyDrawerFilters"
           />
@@ -528,7 +528,7 @@ const selectCategory = (categorySlug: string) => {
             color="neutral"
             variant="solid"
             size="xl"
-            label="Filtrni tozalash"
+            :label="$t('filters.clear_filter')"
             class="rounded-xl font-bold bg-gray-100 text-neutral-900 hover:bg-gray-200 dark:bg-neutral-800 dark:text-white border-none shadow-none"
             @click="clearFilters"
           />

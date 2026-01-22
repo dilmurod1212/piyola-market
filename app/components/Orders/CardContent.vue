@@ -22,7 +22,7 @@ defineProps<Props>()
     <div class=" bg-[#F6F6F9] p-4">
       <div>
         <h3 class=" font-semibold ">
-          Buyurtma tarkibi
+          {{ $t('order.orderContent') }}
         </h3>
         <div
           class="my-4 flex gap-3"
@@ -35,9 +35,9 @@ defineProps<Props>()
           />
         </div>
         <div class="flex items-center gap-2 ">
-          <span class="text-sm font-normal leading-5 ">{{ order.items.length }} ta mahsulot</span>
+          <span class="text-sm font-normal leading-5 ">{{ $t('order.productCount', { count: order.items.length }) }} </span>
           <span class="w-1 h-1 rounded-full bg-[#8F8FA1] inline-block" />
-          <span class="text-sm font-normal leading-5 ">{{ formatAmount(order.total_amount) }} so’m</span>
+          <span class="text-sm font-normal leading-5 ">{{ formatAmount(order.total_amount) }} {{ $t('common.sum') }}</span>
         </div>
       </div>
       <USeparator
@@ -46,13 +46,13 @@ defineProps<Props>()
       />
       <div class="">
         <h3 class=" font-semibold  mb-4">
-          Yetkazib berish
+          {{ $t('order.delivery') }}
         </h3>
 
         <div class="space-y-4 text-sm">
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
-              Yetkazib berish manzili:
+              {{ $t('checkout.delivery_address') }}:
             </span>
             <span>
               {{ order.address }}
@@ -61,14 +61,14 @@ defineProps<Props>()
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
-              Buyurtmani qabul qiluvchi:
+              {{ $t('checkout.receiver') }}:
             </span>
             <span>{{ order.full_name }}</span>
           </div>
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
-              Telefon raqami:
+              {{ $t('order.phoneNumber') }}:
             </span>
             <span>{{ formatPhone(user.phone) }}</span>
           </div>
@@ -81,13 +81,13 @@ defineProps<Props>()
       />
       <div class="">
         <h3 class=" font-semibold  mb-4">
-          To'lovlar
+          {{ $t('order.payments') }}
         </h3>
 
         <div class="space-y-4 text-sm">
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
-              To'lov usuli:
+              {{ $t('order.paymentMethod') }}:
             </span>
             <span> {{ order.payment_type }}</span>
           </div>
@@ -97,16 +97,16 @@ defineProps<Props>()
             class="flex"
           >
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
-              Oylik to'lov:
+              {{ $t('order.monthlyPayment') }}:
             </span>
-            <span>6 980 so'mdan × {{ order.installment_months }} oy</span>
+            <span> {{ $t('common.from_amount', { amount: '6 980' }) }} × {{ order.installment_months }} oy</span>
           </div>
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               {{ $t('checkout.delivery_price') }}:
             </span>
-            <span class="font-normal">{{ order.delivery_price && order.delivery_price.split('')[0] === '0' ? 'Bepul' : order.delivery_price }}</span>
+            <span class="font-normal">{{ order.delivery_price && order.delivery_price.split('')[0] === '0' ? $t('common.free') : order.delivery_price }}</span>
           </div>
         </div>
       </div>

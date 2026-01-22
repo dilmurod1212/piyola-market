@@ -13,7 +13,7 @@ defineProps<Props>()
     <div class="p-4 bg-[#F6F6F9] flex justify-between items-center group">
       <div class="space-y-0.5 ">
         <h4 class="leading-6 text-black">
-          Buyurtma №123456
+          {{ $t('common.order') }} №123456
           <span class="text-sm font-normal text-black/40">{{ $dayjs(order.created_at).format('DD MMM YYYY. HH:mm') }}</span>
         </h4>
         <UBadge
@@ -25,7 +25,7 @@ defineProps<Props>()
       </div>
       <div class="space-y-0.5">
         <p class="leading-5 text-[#8F8FA1] text-sm font-normal m-0">
-          Buyurtma narxi
+          {{ $t('checkout.order_price') }}
         </p>
         <h4 class="leading-6 text-black">
           {{ formatAmount(order.total_amount) }} so’m

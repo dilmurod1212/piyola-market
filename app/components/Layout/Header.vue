@@ -12,6 +12,7 @@ const localePath = useLocalePath()
 const authStore = useAuthStore()
 
 const isSearchOpen = ref(false)
+const isOpenSearch = ref(false)
 
 const leftMenu = computed(() => [
   { label: t('header.home'), to: '/' },
@@ -43,7 +44,7 @@ const handleProfileClick = () => {
 
 <template>
   <header class="py-4 bg-white dark:bg-neutral-900 sticky top-0 z-50">
-    <UContainer class="relative flex items-center justify-between">
+    <UContainer class="relative flex items-center justify-between w-full">
       <!-- Left side: Navigation -->
       <nav class="hidden lg:flex items-center gap-[30px]">
         <NuxtLinkLocale
@@ -57,7 +58,7 @@ const handleProfileClick = () => {
       </nav>
 
       <!-- Center: Logo -->
-      <div class="md:absolute md:left-1/2 md:top-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
+      <div class="max-lg:hidden md:absolute md:left-1/2 md:top-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
         <NuxtLinkLocale to="/">
           <img
             src="/logo/logo.svg"
@@ -130,6 +131,34 @@ const handleProfileClick = () => {
           </span>
         </button>
       </div>
+
+      <!--      responsive header -->
+      <!--      <div -->
+      <!--        class="w-full max-lg:hidden" -->
+      <!--        :class="{ 'fixed inset-0 w-full h-screen p-4 bg-white transition-all duration-300': isOpenSearch }" -->
+      <!--      > -->
+      <!--        <div class="flex items-center gap-4"> -->
+      <!--          <UInput -->
+      <!--            size="xl" -->
+      <!--            placeholder="Tima’da izlash" -->
+      <!--            variant="none" -->
+      <!--            class="lg:hidden w-full flex-1 transition-all" -->
+      <!--            icon="i-lucide-search" -->
+      <!--            :ui="{ -->
+      <!--              base: 'rounded-[20px] h-[46px] bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' -->
+      <!--            }" -->
+      <!--            @focus="isOpenSearch = true" -->
+      <!--          /> -->
+      <!--          <UButton -->
+      <!--            v-if="isOpenSearch" -->
+      <!--            icon="i-lucide-x" -->
+      <!--            size="xl" -->
+      <!--            variant="ghost" -->
+      <!--            class="lg:hidden rounded-full" -->
+      <!--            @click="isOpenSearch = false" -->
+      <!--          /> -->
+      <!--        </div> -->
+      <!--      </div> -->
     </UContainer>
   </header>
 

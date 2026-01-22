@@ -20,7 +20,8 @@
     "items_with_count": "{count} dona",
     "from_amount": "{amount} so'mdan",
     "month": "oy",
-    "submit": "Yuborish"
+    "submit": "Yuborish",
+    "order": "Buyurtma"
   },
   "header": {
     "home": "Asosiy",
@@ -104,6 +105,7 @@
     "success_login": "Tizimga kirdingiz"
   },
   "product": {
+    "installment_payment": "Muddatli to'lov",
     "similar_products": "O'xshash mahsulotlar",
     "buy_now": "Hozir sotib olish",
     "add_to_cart": "Savatga qo'shish",
@@ -122,6 +124,16 @@
     "description": "Tavsif",
     "specifications": "Xususiyatlar va tavsif",
     "close": "Yopish"
+  },
+  "order": {
+    "delivery": "Yetkazib berish",
+    "orderContent": "Buyurtma tarkibi",
+    "productCount": "{count} ta mahsulot",
+    "phoneNumber": "Telefon raqami",
+    "orderReceiver": "Buyurtmani qabul qiluvchi",
+    "payments": "To'lovlar",
+    "paymentMethod": "To'lov usuli",
+    "monthlyPayment": "Oylik to'lov"
   },
   "profile": {
     "title": "Profil",
@@ -181,11 +193,26 @@
     "start_shopping": "Xaridni boshlash"
   },
   "filters": {
+    "clothes_type": "Kiyim turi",
     "categories": "Kategoriyalar",
     "brands": "Brendlar",
     "price": "Narx",
     "price_min": "Eng kam",
-    "price_max": "Eng ko'p"
+    "price_max": "Eng ko'p",
+    "clear_filter": "Filtrni tozalash",
+    "popular": "Ommabop",
+    "sort_by_price": "Narx bo‘yicha saralash",
+    "price_low_to_high": "Narx: pastdan yuqoriga",
+    "price_high_to_low": "Narx: yuqoridan pastga",
+    "newest": "Yangi",
+    "min": "Min",
+    "max": "Max",
+    "apply": "Qo‘llash",
+    "filter": "Filtr",
+    "price_range": "Narx oralig‘i",
+    "from": "Quyidagidan",
+    "to": "Shungacha",
+    "show": "Ko‘rsatish"
   },
   "footer": {
     "generalTitle": "Umumiy",

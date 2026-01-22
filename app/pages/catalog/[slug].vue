@@ -266,7 +266,7 @@ useIntersectionObserver(
       <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
         {{ category?.name[locale] || 'Products' }}
         <span class="text-[#8F8FA1] font-normal text-sm">
-          Showing {{ products.length }} of {{ total }} products
+          {{ $t('product.showing', { current: products.length, total }) }}
         </span>
       </h1>
     </div>

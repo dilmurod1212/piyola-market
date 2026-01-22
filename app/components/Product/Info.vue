@@ -214,7 +214,7 @@ watch(() => price.value, () => {
       <!-- Installment -->
       <div v-if="calculations?.calculations?.length">
         <p class="text-xs text-neutral-500 mb-1">
-          Muddatli to'lov ({{ calculations?.provider?.name[locale] }})
+          {{ $t('product.installment_payment') }} ({{ calculations?.provider?.name[locale] }})
         </p>
         <div class="bg-[#EAEAEA] dark:bg-neutral-800 rounded-2xl p-1 border border-neutral-100 dark:border-neutral-700 inline-flex mb-2 overflow-x-auto scrollbar-hide">
           <template
@@ -230,12 +230,12 @@ watch(() => price.value, () => {
               :class="installmentPeriod === calc.period ? 'bg-neutral-900 text-white' : 'bg-[#EAEAEA] text-gray'"
               @click="installmentPeriod = calc.period"
             >
-              {{ calc.period }} oy
+              {{ calc.period }} {{ $t('common.month') }}
             </button>
           </template>
         </div>
         <div class="font-medium text-xl text-neutral-900 dark:text-white">
-          {{ formatPrice(displayMonthlyPayment) }} so'm / {{ installmentPeriod }} oy
+          {{ formatPrice(displayMonthlyPayment) }} {{ $t('common.sum') }} / {{ installmentPeriod }} {{ $t('common.month') }}
         </div>
       </div>
 

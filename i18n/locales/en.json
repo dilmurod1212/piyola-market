@@ -19,7 +19,8 @@
     "items_with_count": "{count} items",
     "from_amount": "from {amount} UZS",
     "month": "month",
-    "submit": "Submit"
+    "submit": "Submit",
+    "order": "Order"
   },
   "header": {
     "home": "Home",
@@ -103,6 +104,7 @@
     "success_login": "Successfully logged in"
   },
   "product": {
+    "installment_payment": "Installment payment",
     "similar_products": "Similar products",
     "buy_now": "Buy now",
     "add_to_cart": "Add to cart",
@@ -121,6 +123,16 @@
     "description": "Description",
     "specifications": "Specifications & description",
     "close": "Close"
+  },
+  "order": {
+    "delivery": "Delivery",
+    "orderContent": "Order Content",
+    "productCount": "{count} products",
+    "phoneNumber": "Phone number",
+    "orderReceiver": "Order Receiver",
+    "payments": "Payments",
+    "paymentMethod": "Payment Method",
+    "monthlyPayment": "Monthly Payment"
   },
   "profile": {
     "title": "Profile",
@@ -179,11 +191,26 @@
     "start_shopping": "Start shopping"
   },
   "filters": {
+    "clothes_type": "Clothes type",
     "categories": "Categories",
     "brands": "Brands",
     "price": "Price",
     "price_min": "Min",
-    "price_max": "Max"
+    "price_max": "Max",
+    "clear_filter": "Clear filter",
+    "popular": "Popular",
+    "sort_by_price": "Sort by price",
+    "price_low_to_high": "Price: Low to High",
+    "price_high_to_low": "Price: High to Low",
+    "newest": "Newest",
+    "min": "Min",
+    "max": "Max",
+    "apply": "Apply",
+    "filter": "Filter",
+    "price_range": "Price range",
+    "from": "From",
+    "to": "To",
+    "show": "Show"
   },
   "footer": {
     "generalTitle": "General",

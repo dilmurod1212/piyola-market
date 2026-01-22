@@ -211,7 +211,7 @@ onMounted(() => {
               v-if="product && currentSku"
               :product="product"
               :sku="currentSku"
-              layout="flex"
+              layout="grid"
               size="md"
               class="w-fit"
             />

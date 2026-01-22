@@ -19,7 +19,8 @@
     "items_with_count": "{count} шт.",
     "from_amount": "от {amount} сум",
     "month": "мес.",
-    "submit": "Отправить"
+    "submit": "Отправить",
+    "order": "Заказ"
   },
   "header": {
     "home": "Главная",
@@ -103,6 +104,7 @@
     "success_login": "Вы успешно вошли"
   },
   "product": {
+    "installment_payment": "Рассрочка",
     "similar_products": "Похожие товары",
     "buy_now": "Купить сейчас",
     "add_to_cart": "Добавить в корзину",
@@ -121,6 +123,16 @@
     "description": "Описание",
     "specifications": "Характеристики и описание",
     "close": "Закрыть"
+  },
+  "order": {
+    "delivery": "Доставка",
+    "orderContent": "Содержимое заказа",
+    "productCount": "{count} товара",
+    "phoneNumber": "Номер телефона",
+    "orderReceiver": "Получатель заказа",
+    "payments": "Оплаты",
+    "paymentMethod": "Способ оплаты",
+    "monthlyPayment": "Ежемесячная оплата"
   },
   "profile": {
     "title": "Профиль",
@@ -180,11 +192,26 @@
     "start_shopping": "Начать покупки"
   },
   "filters": {
+    "clothes_type": "Тип одежды",
     "categories": "Категории",
     "brands": "Бренды",
     "price": "Цена",
     "price_min": "Минимум",
-    "price_max": "Максимум"
+    "price_max": "Максимум",
+    "clear_filter": "Очистить фильтр",
+    "popular": "Популярные",
+    "sort_by_price": "Сортировать по цене",
+    "price_low_to_high": "Цена: по возрастанию",
+    "price_high_to_low": "Цена: по убыванию",
+    "newest": "Новинки",
+    "min": "Мин",
+    "max": "Макс",
+    "apply": "Применить",
+    "filter": "Фильтр",
+    "price_range": "Диапазон цен",
+    "from": "От",
+    "to": "До",
+    "show": "Показать"
   },
   "footer": {
     "generalTitle": "Общее",
