@@ -2,6 +2,8 @@
 import { ProductService } from '~/services/product.api'
 import type { Product } from '~/types/product.types'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   productId: number
 }>()
@@ -36,7 +38,7 @@ watch(() => props.productId, () => {
     class="py-10"
   >
     <h2 class="text-2xl md:text-[36px] font-bold text-neutral-900 dark:text-white mb-5">
-      O'xshash mahsulotlar
+      {{ t('product.similar_products') }}
     </h2>
 
     <div

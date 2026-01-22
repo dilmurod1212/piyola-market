@@ -19,7 +19,8 @@
     "free": "Bepul",
     "items_with_count": "{count} dona",
     "from_amount": "{amount} so'mdan",
-    "month": "oy"
+    "month": "oy",
+    "submit": "Yuborish"
   },
   "header": {
     "home": "Asosiy",
@@ -49,6 +50,8 @@
     "checkout_proceed": "Rasmiylashtirishga o'tish"
   },
   "checkout": {
+    "price": "Narxi",
+    "order_price": "Buyurtma narxi",
     "installment_plans": "Muddatli to‘lov rejalari",
     "per_month": "oyiga",
     "promo_discount": "Promokod chegirmasi",
@@ -101,6 +104,7 @@
     "success_login": "Tizimga kirdingiz"
   },
   "product": {
+    "similar_products": "O'xshash mahsulotlar",
     "buy_now": "Hozir sotib olish",
     "add_to_cart": "Savatga qo'shish",
     "go_to_cart": "Savatga o'tish",
@@ -121,6 +125,19 @@
   },
   "profile": {
     "title": "Profil",
+    "new_avatar": "Yangi avatar",
+    "did_you_like_product": "Mahsulot sizga yoqdimi?",
+    "overall_product_opinion": "Umuman mahsulot haqida fikringiz?",
+    "leave_anonymous_review": "Anonim sharh qoldirish",
+    "very_bad_product": "Juda yomon mahsulot",
+    "bad_product": "Yomon mahsulot",
+    "average_product": "Oddiy mahsulot",
+    "good_product": "Yaxshi mahsulot",
+    "excellent_product": "Ajoyib mahsulot",
+    "rate_product": "Baho bering",
+    "advantages": "Afzalliklari",
+    "disadvantages": "Kamchiliklari",
+    "add_image_or_video": "Rasm yoki video qo‘shish",
 
     "orders": "Buyurtmalaringiz",
     "my_orders": "Buyurtmalarim",

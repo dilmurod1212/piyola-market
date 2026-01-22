@@ -18,7 +18,8 @@
     "free": "Бесплатно",
     "items_with_count": "{count} шт.",
     "from_amount": "от {amount} сум",
-    "month": "мес."
+    "month": "мес.",
+    "submit": "Отправить"
   },
   "header": {
     "home": "Главная",
@@ -48,6 +49,8 @@
     "checkout_proceed": "Перейти к оформлению"
   },
   "checkout": {
+    "price": "Цена",
+    "order_price": "Стоимость заказа",
     "installment_plans": "Планы рассрочки",
     "per_month": "в месяц",
     "promo_discount": "Скидка по промокоду",
@@ -100,6 +103,7 @@
     "success_login": "Вы успешно вошли"
   },
   "product": {
+    "similar_products": "Похожие товары",
     "buy_now": "Купить сейчас",
     "add_to_cart": "Добавить в корзину",
     "go_to_cart": "Перейти в корзину",
@@ -120,6 +124,20 @@
   },
   "profile": {
     "title": "Профиль",
+    "new_avatar": "Новый аватар",
+    "did_you_like_product": "Вам понравился товар?",
+    "overall_product_opinion": "Общее мнение о товаре",
+    "leave_anonymous_review": "Оставить анонимный отзыв",
+    "very_bad_product": "Очень плохой товар",
+    "bad_product": "Плохой товар",
+    "average_product": "Обычный товар",
+    "good_product": "Хороший товар",
+    "excellent_product": "Отличный товар",
+    "rate_product": "Оцените",
+    "advantages": "Преимущества",
+    "disadvantages": "Недостатки",
+    "add_image_or_video": "Добавить изображение или видео",
+
     "orders": "Ваши заказы",
     "my_orders": "Мои заказы",
     "comments": "Мои отзывы",

@@ -4,6 +4,7 @@ import { useFileUploader } from '~/composables/useFileUploader'
 import { UserService } from '~/services/user.api'
 import { useAuthStore } from '~/stores/auth'
 
+const { t } = useI18n()
 const { uploadFile } = useFileUploader()
 const authStore = useAuthStore()
 const overlay = useOverlay()
@@ -91,7 +92,7 @@ onMounted(() => {
 
 <template>
   <UModal
-    title="Yangi avatar"
+    :title="t('profile.new_avatar')"
     class="max-w-120 rounded-3xl"
     :close="{
       color: 'primary',
@@ -179,7 +180,7 @@ onMounted(() => {
     </template>
     <template #footer>
       <UButton
-        label="Tanlash"
+        :label="t('common.save')"
         :loading="loading"
         color="neutral"
         class="h-14 font-base rounded-2xl disabled:cursor-not-allowed!"

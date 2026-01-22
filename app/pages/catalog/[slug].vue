@@ -7,8 +7,9 @@ import type { Category } from '~/types/other.types'
 
 const route = useRoute()
 const router = useRouter()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const commonStore = useCommonStore()
+const localePath = useLocalePath()
 
 const slug = computed(() => route.params.slug as string)
 
@@ -47,25 +48,25 @@ const handleCategoryChange = (id: number | null) => {
 
 // Parsing Query
 const parseQuery = () => {
-    const q = route.query
-    if (q.brand_ids) {
-        // Handle array or comma-separated string
-        const val = Array.isArray(q.brand_ids) ? q.brand_ids[0] : q.brand_ids
-        filterForm.value.brand_id = (val as string).split(',').map(Number).filter(Boolean)
-    } else {
-        filterForm.value.brand_id = []
-    }
-    
-    filterForm.value.min_price = q.price_min ? Number(q.price_min) : 0
-    filterForm.value.max_price = q.price_max ? Number(q.price_max) : 0
+  const q = route.query
+  if (q.brand_ids) {
+    // Handle array or comma-separated string
+    const val = Array.isArray(q.brand_ids) ? q.brand_ids[0] : q.brand_ids
+    filterForm.value.brand_id = (val as string).split(',').map(Number).filter(Boolean)
+  } else {
+    filterForm.value.brand_id = []
+  }
+
+  filterForm.value.min_price = q.price_min ? Number(q.price_min) : 0
+  filterForm.value.max_price = q.price_max ? Number(q.price_max) : 0
 }
 
 const applyBrandFilter = (ids: number[]) => {
   const query: any = { ...route.query }
   if (ids.length) {
-      query.brand_ids = ids.join(',')
+    query.brand_ids = ids.join(',')
   } else {
-      delete query.brand_ids
+    delete query.brand_ids
   }
   router.replace({ query })
 }
@@ -81,12 +82,12 @@ const applyPriceFilter = (range: { min: number | null, max: number | null }) => 
 
 // Ensure filterForm is populated from query on init and changes
 watch(() => route.query, () => {
-    parseQuery()
-    if (categoryId.value) {
-        page.value = 1
-        products.value = []
-        fetchProducts()
-    }
+  parseQuery()
+  if (categoryId.value) {
+    page.value = 1
+    products.value = []
+    fetchProducts()
+  }
 }, { deep: true })
 
 // Initialize
@@ -135,8 +136,8 @@ const fetchProducts = async (isLoadMore = false) => {
 const filterOptions = ref<IFilterOptions | null>(null)
 
 const breadcrumbs = computed(() => {
-  const items: { label: string; to?: string }[] = [{ label: 'Home', to: '/' }]
-  
+  const items: { label: string, to?: string }[] = [{ label: t('header.home'), to: localePath('/') }]
+
   if (category.value && commonStore.categories.length) {
     const findPath = (cats: Category[], targetId: number, path: Category[] = []): Category[] | null => {
       for (const cat of cats) {
@@ -154,12 +155,12 @@ const breadcrumbs = computed(() => {
       path.forEach((p, index) => {
         const isLast = index === path.length - 1
         items.push({
-           label: p.name[locale.value],
-           to: isLast ? undefined : `/category/${p.id}`
+          label: p.name[locale.value],
+          to: isLast ? undefined : `/category/${p.id}`
         })
       })
     } else {
-        items.push({ label: category.value.name[locale.value], to: undefined })
+      items.push({ label: category.value.name[locale.value], to: undefined })
     }
   }
   return items
@@ -210,7 +211,9 @@ useIntersectionObserver(
 
 <template>
   <UContainer class="py-6">
-    <AppBreadcrumbs class="mb-4" :items="breadcrumbs" />
+    <div class="mb-4">
+      <AppBreadcrumbs :items="breadcrumbs" />
+    </div>
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
         {{ category?.name[locale] || 'Products' }}
@@ -231,7 +234,7 @@ useIntersectionObserver(
       />
     </div>
     <!-- Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-y-8 gap-x-5">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
       <!-- Reuse existing product card -->
       <ProductCard
         v-for="product in products"

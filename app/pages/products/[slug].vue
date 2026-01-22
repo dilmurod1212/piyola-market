@@ -6,7 +6,7 @@ import { useCartStore } from '~/stores/cart'
 
 const route = useRoute()
 const config = useRuntimeConfig()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const slug = route.params.slug as string
 
 const product = ref<Product | null>(null)
@@ -51,7 +51,7 @@ const price = computed(() => {
 
 const breadcrumbs = computed(() => {
   return [
-    { label: 'Home', to: '/', icon: '' },
+    { label: t('header.home'), to: '/', icon: '' },
     { label: (product.value?.name as any)?.[locale.value] || 'Product Details' }
   ]
 })

@@ -7,10 +7,11 @@ import type { CartItem, CartResponse, CheckoutPayload } from '~/types/cart.types
 import { ProductService } from '~/services/product.api'
 import type { ProductCalculation } from '~/types/product.types'
 
+const localePath = useLocalePath()
 const { t } = useI18n()
 
 const breadcrumbs = computed(() => [
-  { label: t('header.home'), to: '/' },
+  { label: t('header.home'), to: localePath('/') },
   { label: t('cart.title') }
 ])
 

@@ -82,7 +82,7 @@
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
-              Yetkazib berish narxi:
+              {{ $t('checkout.delivery_price') }}:
             </span>
             <span class="text-green-600 font-normal">Bepul</span>
           </div>

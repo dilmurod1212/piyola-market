@@ -10,6 +10,7 @@ import {
 import { useAuthStore } from '~/stores/auth'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const authStore = useAuthStore()
 const commonStore = useCommonStore()
 const overlay = useOverlay()
@@ -21,22 +22,22 @@ const user = computed(() => authStore.user)
 const navigations = ref([
   {
     label: t('profile.my_orders'),
-    icon: ProfileIconOrder,
-    to: '/profile/orders'
+    icon: shallowRef(ProfileIconOrder),
+    to: localePath('/profile/orders')
   },
   {
     label: t('profile.comments'),
-    icon: ProfileIconComment,
-    to: '/profile/comments'
+    icon: shallowRef(ProfileIconComment),
+    to: localePath('/profile/comments')
   },
   {
     label: t('profile.my_info'),
-    icon: ProfileIconProfileCard,
-    to: '/profile/info'
+    icon: shallowRef(ProfileIconProfileCard),
+    to: localePath('/profile/info')
   },
   {
     label: t('profile.logout'),
-    icon: ProfileIconLogout,
+    icon: shallowRef(ProfileIconLogout),
     onSelect: () => { isLogoutModalOpen.value = true }
   }
 ])
@@ -44,7 +45,7 @@ const navigations = ref([
 const handleLogout = () => {
   authStore.logout()
   isLogoutModalOpen.value = false
-  navigateTo('/')
+  navigateTo(localePath('/'))
 }
 
 const openAvatarModal = () => {

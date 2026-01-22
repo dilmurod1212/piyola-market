@@ -9,6 +9,7 @@ const route = useRoute()
 const router = useRouter()
 const { locale } = useI18n()
 const commonStore = useCommonStore()
+const localePath = useLocalePath()
 
 const slug = computed(() => route.params.category as string)
 
@@ -74,36 +75,36 @@ const applyFilters = (updates: Partial<typeof filterForm.value>) => {
   // We can just update query based on the new state merged with old state?
   // Actually, receiving specific updates. Let's merge locally then push to route.
   // Or better, let's just make helper functions call a central route update.
-  
+
   // Actually, better to take the direct values passed from event and update route.
-  
+
   const currentQuery = { ...route.query }
-  
+
   // Brands
   if ('brand_id' in updates) {
     if (updates.brand_id?.length) currentQuery.brand_ids = updates.brand_id.join(',')
     else delete currentQuery.brand_ids
   }
-  
+
   // Attributes
   if ('attributes' in updates) {
-     if (updates.attributes?.length) currentQuery.attribute_value_ids = updates.attributes.join(',')
-     else delete currentQuery.attribute_value_ids
+    if (updates.attributes?.length) currentQuery.attribute_value_ids = updates.attributes.join(',')
+    else delete currentQuery.attribute_value_ids
   }
-  
+
   // Price
   if ('min_price' in updates || 'max_price' in updates) {
     if (updates.min_price) currentQuery.price_min = String(updates.min_price)
     else delete currentQuery.price_min
-    
+
     if (updates.max_price) currentQuery.price_max = String(updates.max_price)
     else delete currentQuery.price_max
   }
 
   // Sort
   if ('sort' in updates) {
-     if (updates.sort && updates.sort !== 'popular') currentQuery.sort = updates.sort
-     else delete currentQuery.sort
+    if (updates.sort && updates.sort !== 'popular') currentQuery.sort = updates.sort
+    else delete currentQuery.sort
   }
 
   router.replace({ query: currentQuery })
@@ -187,7 +188,7 @@ if (fetchedCategory.value) {
 const breadcrumbs = computed(() => {
   const slug = route.params.slug as string
   const parent = commonStore.categories.find(s => s.slug === slug)
-  const items: { label: string, to?: string }[] = [{ label: 'Home', to: '/' }, {
+  const items: { label: string, to?: string }[] = [{ label: 'Home', to: localePath('/') }, {
     label: parent?.name?.[locale.value] || 'Products',
     to: `/category/${slug}`
   }, {
@@ -253,7 +254,7 @@ useIntersectionObserver(
       />
     </div>
     <!-- Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-y-8 gap-x-5">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
       <!-- Reuse existing product card -->
       <ProductCard
         v-for="product in products"

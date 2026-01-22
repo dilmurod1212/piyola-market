@@ -18,7 +18,8 @@
     "free": "Free",
     "items_with_count": "{count} items",
     "from_amount": "from {amount} UZS",
-    "month": "month"
+    "month": "month",
+    "submit": "Submit"
   },
   "header": {
     "home": "Home",
@@ -48,6 +49,8 @@
     "checkout_proceed": "Proceed to checkout"
   },
   "checkout": {
+    "price": "Price",
+    "order_price": "Order price",
     "installment_plans": "Installment plans",
     "per_month": "per month",
     "promo_discount": "Promo discount",
@@ -100,6 +103,7 @@
     "success_login": "Successfully logged in"
   },
   "product": {
+    "similar_products": "Similar products",
     "buy_now": "Buy now",
     "add_to_cart": "Add to cart",
     "go_to_cart": "Go to cart",
@@ -120,6 +124,19 @@
   },
   "profile": {
     "title": "Profile",
+    "new_avatar": "New avatar",
+    "did_you_like_product": "Did you like the product?",
+    "overall_product_opinion": "Your overall opinion about the product",
+    "leave_anonymous_review": "Leave an anonymous review",
+    "very_bad_product": "Very bad product",
+    "bad_product": "Bad product",
+    "average_product": "Average product",
+    "good_product": "Good product",
+    "excellent_product": "Excellent product",
+    "rate_product": "Rate the product",
+    "advantages": "Advantages",
+    "disadvantages": "Disadvantages",
+    "add_image_or_video": "Add image or video",
     "orders": "Your orders",
     "my_orders": "My orders",
     "comments": "My reviews",

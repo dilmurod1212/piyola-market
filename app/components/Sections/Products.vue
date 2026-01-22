@@ -3,6 +3,7 @@ import { ProductService } from '~/services/product.api'
 import type { Product } from '~/types/product.types'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 
 const props = defineProps({
   title: {
@@ -88,7 +89,7 @@ onMounted(() => {
         class="flex justify-center"
       >
         <UButton
-          :to="`${link}/${slug}`"
+          :to="localePath(`${link}/${slug}`)"
           variant="ghost"
           :label="t('common.see_more_products')"
           class="rounded-full font-semibold px-8 py-3 ring-1 ring-neutral-900 text-neutral-900 dark:ring-white dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"

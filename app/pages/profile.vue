@@ -2,11 +2,13 @@
 import Breadcrumbs from '~/components/App/Breadcrumbs.vue'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
+
 definePageMeta({
   middleware: ['checker']
 })
 const breadcrumbs = computed(() => [
-  { label: t('header.home'), to: '/' },
+  { label: t('header.home'), to: localePath('/') },
   { label: t('profile.title') }
 ])
 </script>

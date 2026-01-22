@@ -104,7 +104,7 @@ defineProps<Props>()
 
           <div class="flex">
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
-              Yetkazib berish narxi:
+              {{ $t('checkout.delivery_price') }}:
             </span>
             <span class="font-normal">{{ order.delivery_price && order.delivery_price.split('')[0] === '0' ? 'Bepul' : order.delivery_price }}</span>
           </div>

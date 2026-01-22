@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<{
   installment: () => ({ active: false, duration: null })
 })
 
+const { t } = useI18n()
 const cartStore = useCartStore()
 const authStore = useAuthStore()
 const localePath = useLocalePath()
@@ -120,7 +121,7 @@ const decrement = () => {
         :ui="{ base: heightClass }"
         @click="handleBuyNow"
       >
-        Hozir sotib olish
+        {{ t('product.buy_now') }}
       </UButton>
     </div>
     <div
@@ -156,7 +157,7 @@ const decrement = () => {
         :ui="{ base: heightClass }"
         @click="handleAddToCart"
       >
-        Savatga qo'shish
+        {{ t('product.add_to_cart') }}
       </UButton>
       <UButton
         v-else
@@ -167,7 +168,7 @@ const decrement = () => {
         :ui="{ base: heightClass }"
         @click="handleGoToCart"
       >
-        Savatga o'tish
+        {{ t('product.go_to_cart') }}
         <template #trailing>
           <UIcon
             name="i-heroicons-arrow-right"

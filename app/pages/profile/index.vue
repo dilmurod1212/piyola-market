@@ -1,6 +1,8 @@
 <script setup lang="ts">
+const localePath = useLocalePath()
+
 definePageMeta({
   middleware: ['checker']
 })
-navigateTo('/profile/orders')
+navigateTo(localePath('/profile/orders'))
 </script>

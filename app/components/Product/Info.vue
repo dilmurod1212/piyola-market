@@ -14,7 +14,7 @@ const emit = defineEmits<{
   (e: 'open-specs'): void
 }>()
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 const cartStore = useCartStore()
 
@@ -172,7 +172,7 @@ watch(() => price.value, () => {
             name="i-heroicons-information-circle"
             class="w-6 h-6 text-black"
           />
-          <span class="font-medium text-black">Xususiyatlar va tavsif</span>
+          <span class="font-medium text-black">{{ t('product.specifications') }}</span>
         </div>
         <UIcon
           name="i-heroicons-chevron-right"
@@ -187,7 +187,7 @@ watch(() => price.value, () => {
     <div class="p-6 rounded-3xl bg-[#F7F7F7] dark:bg-neutral-800/50 space-y-6">
       <div>
         <p class="text-sm text-neutral-500 mb-1">
-          Narxi
+          {{ t('checkout.price') }}
         </p>
         <div class="flex items-center gap-3">
           <div class="flex items-end gap-3">

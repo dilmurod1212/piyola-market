@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { IconCamera } from '#components'
 
+const { t } = useI18n()
+
 const hoveredRating = ref<number>(0)
 const selectedRating = ref<number>(0)
 
-const ratingText = ref<string[]>(['', 'Juda yomon mahsulot', 'Yomon mahsulot', 'Oddiy mahsulot', 'Yaxshi mahsulot', 'Ajoyib mahsulot'])
+const ratingText = ref<string[]>([
+  '',
+  t('profile.very_bad_product'),
+  t('profile.bad_product'),
+  t('profile.average_product'),
+  t('profile.good_product'),
+  t('profile.excellent_product')
+])
 
 const files = ref<File[]>([])
 
@@ -15,8 +24,8 @@ watch(() => files.value, (val) => {
 
 <template>
   <UModal
-    title="Mahsulot sizga yoqdimi?"
-    class="max-w-[480px] rounded-3xl"
+    :title="t('profile.did_you_like_product')"
+    class="max-w-120 rounded-3xl"
     :close="{
       color: 'primary',
       variant: 'ghost',
@@ -38,8 +47,8 @@ watch(() => files.value, (val) => {
               Silikon shippaklar, hammom, sauna, basseyn, SPA uchun, erkaklar va ayollar uchun, Xitoy
             </p>
             <div class="flex items-center gap-3 text-sm text-gray">
-              <span class="">Rangi: Jigarrang</span>
-              <span>O'lchami: 43</span>
+              <span class="">{{ t('product.color') }}: Jigarrang</span>
+              <span>{{ t('product.color') }}: 43</span>
             </div>
           </div>
         </div>
@@ -68,23 +77,23 @@ watch(() => files.value, (val) => {
             <span
               v-else
               class="text-sm text-gray-600"
-            > Baho bering</span>
+            >{{ t('profile.rate_product') }}</span>
           </div>
         </div>
 
         <div class="space-y-2">
           <h2 class="text-2xl font-semibold">
-            Umuman mahsulot haqida fikringiz?
+            {{ t('profile.overall_product_opinion') }}
           </h2>
           <UTextarea
-            placeholder="Afzalliklari"
+            :placeholder="t('profile.advantages')"
             :ui="{ base: 'bg-gray-50 px-4 py-2.5 rounded-2xl border border-transparent focus:border-gray transition-all' }"
             variant="none"
             class="w-full"
             autoresize
           />
           <UTextarea
-            placeholder="Kamchiliklari"
+            :placeholder="t('profile.disadvantages')"
             :ui="{ base: 'bg-gray-50 px-4 py-2.5 rounded-2xl border border-transparent focus:border-gray transition-all' }"
             variant="none"
             class="w-full"
@@ -97,20 +106,20 @@ watch(() => files.value, (val) => {
           >
             <UButton
               v-if="files.length < 6"
-              label="Rasm yoki video qo‘shish"
+              :label="t('profile.add_image_or_video')"
               variant="ghost"
               class="h-14 font-base rounded-2xl bg-[#F1F1F1]"
               :icon="IconCamera"
               block
             />
           </CommentFIleUploder>
-          <UCheckbox label="Anonim sharh qoldirish" />
+          <UCheckbox :label="t('profile.leave_anonymous_review')" />
         </div>
       </div>
     </template>
     <template #footer>
       <UButton
-        label="Yuborish"
+        :label="t('common.submit')"
         color="neutral"
         class="h-14 font-base rounded-2xl disabled:cursor-not-allowed!"
         :disabled="!selectedRating"

@@ -12,6 +12,11 @@ import { CommonService } from '~/services/common.api'
 import type { Region, District, PaymentProvider } from '~/types/common.types'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
+const toast = useToast()
+const router = useRouter()
+const authStore = useAuthStore()
+const { getCheckoutPayload, clearCheckoutPayload } = useCheckout()
 
 type Schema = z.output<typeof schema>
 
@@ -46,7 +51,7 @@ const schema = z.object({
 const checkoutForm = ref<Form<Schema> | null>(null)
 
 const items = computed(() => [
-  { label: t('header.home'), to: '/' },
+  { label: t('header.home'), to: localePath('/') },
   { label: t('checkout.title') }
 ])
 
@@ -60,12 +65,6 @@ const state = reactive<Partial<Schema>>({
 
 const regions = ref<Region[]>([])
 const districts = ref<District[]>([])
-
-const localePath = useLocalePath()
-const toast = useToast()
-const router = useRouter()
-const authStore = useAuthStore()
-const { getCheckoutPayload, clearCheckoutPayload } = useCheckout()
 const payload = ref<CheckoutPayload | null>(null)
 
 const totalItems = computed(() => payload.value?.items.reduce((acc, item) => acc + item.quantity, 0) || 0)

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const localePath = useLocalePath()
+
 const items = ref([
-  { label: t('order_success.breadcrumb_home'), to: '/' },
+  { label: t('order_success.breadcrumb_home'), to: localePath('/') },
   { label: t('order_success.breadcrumb_checkout') }
 ])
 </script>
