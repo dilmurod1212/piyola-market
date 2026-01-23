@@ -8,9 +8,15 @@ const { t } = useI18n()
 const { uploadFile } = useFileUploader()
 const authStore = useAuthStore()
 const overlay = useOverlay()
+const toast = useToast()
 
-const user = computed(() => authStore.user)
+const files = ref<File[]>([])
+const selectedColor = ref<string>('#FAF1CA')
+const selectedAvatar = ref<string>('')
+const selectedImage = ref<string>('')
 const loading = ref(false)
+const user = computed(() => authStore.user)
+
 const colors = ref<string[]>(['#EEEFF2', '#FAF1CA', '#E6F9E8', '#E5F6F4', '#E6F3F9', '#EFEDF6', '#F7EAF5'])
 const avatars = ref({
   dove: '/avatars/Dove.webp',
@@ -25,11 +31,6 @@ const avatars = ref({
   collision: '/avatars/Collision.webp',
   fire: '/avatars/Fire.webp'
 })
-
-const files = ref<File[]>([])
-const selectedColor = ref<string>('#FAF1CA')
-const selectedAvatar = ref<string>('')
-const selectedImage = ref<string>('')
 
 const setColor = (color: string) => {
   selectedColor.value = color
@@ -57,6 +58,12 @@ const updateAvatar = async () => {
         avatar: data.url,
         avatar_icon: ''
       }
+    } else if (selectedImage.value) {
+      payload = {
+        avatar_bg_color: selectedColor.value,
+        avatar: selectedImage.value,
+        avatar_icon: ''
+      }
     } else if (selectedAvatar.value) {
       payload = {
         avatar_bg_color: selectedColor.value,
@@ -75,7 +82,9 @@ const updateAvatar = async () => {
     authStore.setUser(user)
     overlay.closeAll()
   } catch (e) {
-    console.log(e)
+    toast.add({
+      title: e?.message || t('common.error')
+    })
   } finally {
     loading.value = false
   }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const router = useRouter()
+const localePath = useLocalePath()
 defineProps<{
   items: {
     label: string
@@ -13,7 +13,7 @@ defineProps<{
   <div class="flex items-center gap-2">
     <UButton
       variant="link"
-      @click="router.push('/')"
+      :to="localePath('/')"
     >
       <i class="icon-up-arrow text-xl -rotate-[135deg]" />
     </UButton>
