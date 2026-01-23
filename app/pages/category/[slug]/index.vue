@@ -3,7 +3,7 @@ import { CommonService } from '~/services/common.api'
 
 const route = useRoute()
 const localePath = useLocalePath()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const commonStore = useCommonStore()
 const slug = computed(() => route.params.slug as string)
 
@@ -16,7 +16,7 @@ if (!commonStore.categories.length) {
 }
 
 const subCategories = computed(() => category.value?.children || [])
-const breadcrumbs = computed(() => [{ label: 'Home', to: localePath('/') }, { label: category.value?.name[locale.value] || 'Category', to: '/' }])
+const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/') }, { label: category.value?.name[locale.value] || 'Category' }])
 </script>
 
 <template>

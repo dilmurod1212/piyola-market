@@ -33,14 +33,14 @@ const items = ref([
             :label="$t('order_success.go_orders')"
             class="rounded-2xl h-12 bg-secondary-500"
             variant="ghost"
-            to="/profile/orders"
+            :to="localePath('/profile/orders')"
             block
           />
           <UButton
             :label="$t('order_success.continue_shopping')"
             class="rounded-2xl h-12"
             color="neutral"
-            to="/"
+            :to="localePath('/')"
             block
           />
         </div>

@@ -4,6 +4,7 @@ interface Props {
   duration: number
   monthlyPayment: number
   availableDurations?: number[]
+  loading?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -16,8 +17,7 @@ const { t, locale } = useI18n()
 
 const durations = computed(() => {
   return props.availableDurations.length > 0
-    ? props.availableDurations
-    : [3, 6, 12, 24]
+    && props.availableDurations
 })
 
 const formatPrice = (val: number) => val.toLocaleString(locale)
@@ -38,7 +38,7 @@ const selectDuration = (val: number) => {
       <h3 class="text-xl font-semibold leading-6 max-w-[200px]">
         {{ t('checkout.installment_submit') }}
       </h3>
-      <USwitch v-model="isActive" />
+      <AppGlassToggle v-model="isActive" />
     </div>
 
     <div
@@ -56,8 +56,20 @@ const selectDuration = (val: number) => {
           </span>
         </span>
       </div>
-
-      <div class="flex gap-2 bg-white">
+      <div
+        v-if="loading"
+        class="flex gap-2 bg-white"
+      >
+        <USkeleton
+          v-for="item in 3"
+          :key="`duration-skeleton-${item}`"
+          class="h-8 w-20 rounded-[40px]"
+        />
+      </div>
+      <div
+        v-else
+        class="flex gap-2 bg-white"
+      >
         <button
           v-for="d in durations"
           :key="d"

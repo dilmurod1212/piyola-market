@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useCommonStore } from '~/stores/common'
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const commonStore = useCommonStore()
+const localePath = useLocalePath()
 
 await useAsyncData('favorites-list', () => commonStore.fetchFavorites())
 
@@ -43,12 +44,13 @@ useHead({
         {{ $t('favorites.no_favorites_desc') }}
       </p>
       <UButton
-        to="/"
-        :label="t('favorites.start_shopping')"
-        size="lg"
+        :to="localePath('/')"
         color="neutral"
         variant="solid"
-      />
+        class=" text-white px-8 h-12 rounded-xl"
+      >
+        {{ $t('favorites.start_shopping') }}
+      </UButton>
     </div>
   </UContainer>
 </template>

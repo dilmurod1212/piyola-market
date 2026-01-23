@@ -19,8 +19,8 @@ const props = withDefaults(defineProps<{
   bounce: true,
   bubble: true,
   disabled: false,
-  width: 140,
-  height: 60
+  width: 68,
+  height: 30
 })
 
 const emit = defineEmits<{
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
 }
 
 .liquid-toggle {
-  --unchecked: hsl(218, 8%, 81%);
+  --unchecked: #E9E9EA;
   --checked: hsl(
     var(--hue, 144),
     calc((8 + (var(--complete) / 100 * (92))) * 1%),

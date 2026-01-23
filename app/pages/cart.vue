@@ -260,6 +260,7 @@ watch(availableDurations, (durations) => {
             v-model:duration="installmentDuration"
             :monthly-payment="monthlyPayment"
             :available-durations="availableDurations"
+            :loading="isCalculating"
           />
 
           <UButton
@@ -294,10 +295,10 @@ watch(availableDurations, (durations) => {
           {{ $t('cart.empty_desc') }}
         </p>
         <UButton
-          to="/"
+          :to="localePath('/')"
           color="neutral"
           variant="solid"
-          class="bg-black! text-white px-8 h-12 rounded-xl"
+          class=" text-white px-8 h-12 rounded-xl"
         >
           {{ $t('cart.start_shopping') }}
         </UButton>
