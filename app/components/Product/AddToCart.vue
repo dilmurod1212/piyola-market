@@ -5,6 +5,7 @@ import type { Product, ProductSku } from '~/types/product.types'
 import { useAuthStore } from '~/stores/auth'
 import { CartService } from '~/services/cart.api'
 import type { CartResponse, CheckoutPayload } from '~/types/cart.types'
+import { useCommonStore } from '~/stores/common'
 
 const props = withDefaults(defineProps<{
   product: Product
@@ -20,9 +21,11 @@ const props = withDefaults(defineProps<{
 
 const { t } = useI18n()
 const cartStore = useCartStore()
+const commonStore = useCommonStore()
 const authStore = useAuthStore()
 const localePath = useLocalePath()
 const router = useRouter()
+const { addLoading } = storeToRefs(cartStore)
 
 const heightClass = computed(() => {
   return props.size === 'xl' ? 'h-12' : 'h-10'
@@ -91,13 +94,13 @@ const handleGoToCart = () => {
 
 const increment = () => {
   if (props.sku) {
-    cartStore.updateQuantity(props.sku.id, (cartItem.value?.quantity || 0) + 1)
+    cartStore.updateQuantity(props.sku.id, (cartItem.value?.quantity || 0) + 1, 'increment')
   }
 }
 
 const decrement = () => {
   if (props.sku) {
-    cartStore.updateQuantity(props.sku.id, (cartItem.value?.quantity || 1) - 1)
+    cartStore.updateQuantity(props.sku.id, (cartItem.value?.quantity || 1) - 1, 'decrement')
   }
 }
 </script>
@@ -134,6 +137,7 @@ const decrement = () => {
         variant="ghost"
         icon="i-heroicons-minus"
         class="rounded-lg text-neutral-900"
+        :loading="commonStore.loadingUrl.has('decrement')"
         @click="decrement"
       />
       <span class="font-medium text-neutral-900">{{ cartItem?.quantity }}</span>
@@ -142,6 +146,7 @@ const decrement = () => {
         variant="ghost"
         icon="i-heroicons-plus"
         class="rounded-lg text-neutral-900"
+        :loading="commonStore.loadingUrl.has('increment')"
         @click="increment"
       />
     </div>
@@ -155,6 +160,7 @@ const decrement = () => {
         :size="size"
         class="justify-center rounded-[14px] text-white bg-black! w-full shrink-0"
         :ui="{ base: heightClass }"
+        :loading="addLoading"
         @click="handleAddToCart"
       >
         {{ t('product.add_to_cart') }}

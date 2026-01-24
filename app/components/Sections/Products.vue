@@ -47,11 +47,11 @@ onMounted(() => {
 <template>
   <section
     v-if="loading || products.length"
-    class="py-6 md:py-10"
+    class="py-4 md:py-6 lg:py-10 max-lg:bg-white max-lg:rounded-2xl max-lg:mb-2"
   >
     <UContainer>
       <!-- Section Title -->
-      <h2 class="font-bold text-[24px] md:text-[36px] leading-[100%] text-center mb-6 md:mb-8 text-neutral-900 dark:text-white capitalize">
+      <h2 class="font-bold text-xl md:text-4xl leading-[100%] lg:text-center mb-3 md:mb-5 lg:mb-8 text-neutral-900 dark:text-white capitalize">
         {{ title }}
       </h2>
 
@@ -74,7 +74,7 @@ onMounted(() => {
       <!-- Products Grid -->
       <div
         v-else
-        class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 mb-10"
+        class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-3 lg:gap-5 mb-4 md:mb-10"
       >
         <ProductCard
           v-for="product in products"
@@ -92,7 +92,7 @@ onMounted(() => {
           :to="localePath(`${link}/${slug}`)"
           variant="ghost"
           :label="t('common.see_more_products')"
-          class="rounded-full font-semibold px-8 py-3 ring-1 ring-neutral-900 text-neutral-900 dark:ring-white dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          class="rounded-2xl max-md:w-full flex justify-center lg:rounded-full font-semibold px-8 py-2 md:py-3 ring-1 ring-neutral-900 text-neutral-900 dark:ring-white dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
           size="xl"
           trailing-icon="i-heroicons-arrow-up-right-20-solid"
         />

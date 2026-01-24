@@ -143,7 +143,7 @@ const handleCheckout = () => {
     return
   }
 
-  navigateTo('/checkout')
+  navigateTo(localePath('/checkout'))
 }
 
 onMounted(() => {

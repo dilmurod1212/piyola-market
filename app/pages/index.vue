@@ -15,9 +15,16 @@ useAsyncData('banners', () => Promise.all([
 </script>
 
 <template>
-  <div>
-    <SectionsHero />
-    <SectionsCategories />
+  <div class="max-lg:bg-gray-50">
+    <div>
+      <MobileHero class="lg:hidden" />
+      <SectionsHero class="max-lg:hidden" />
+    </div>
+
+    <div>
+      <SectionsCategories class="max-lg:hidden" />
+      <MobileCategories class="lg:hidden" />
+    </div>
 
     <template
       v-for="(category, index) in commonStore.categories"

@@ -9,6 +9,7 @@ export const useCommonStore = defineStore('common', () => {
   const categories = ref<Category[]>([])
   const brands = ref<Brand[]>([])
   const favorites = ref<Product[]>([])
+  const loadingUrl = ref<Set<string>>(new Set())
   const avatars = ref({
     dove: '/avatars/Dove.webp',
     panda: '/avatars/Panda.webp',
@@ -148,6 +149,7 @@ export const useCommonStore = defineStore('common', () => {
     }),
     fetchProducts,
     brands,
+    loadingUrl,
     fetchBrands,
     avatars,
     favorites,

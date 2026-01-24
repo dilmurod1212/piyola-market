@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
-import type { CartItem, CartState, CartResponse } from '~/types/cart.types'
+import type { CartState, CartResponse } from '~/types/cart.types'
 import type { Product, ProductSku } from '~/types/product.types'
 import { CartService } from '~/services/cart.api'
 
 export const useCartStore = defineStore('cart', {
-  state: (): CartState & { isLoading: boolean } => ({
+  state: (): CartState & { isLoading: boolean, addLoading: boolean } => ({
     items: [],
-    isLoading: false
+    isLoading: false,
+    addLoading: false
   }),
 
   getters: {
@@ -22,10 +23,13 @@ export const useCartStore = defineStore('cart', {
       const newQuantity = existing ? existing.quantity + 1 : 1
 
       try {
+        this.addLoading = true
         const res = await CartService.updateCart(sku.id, newQuantity)
         this.items = res?.items || []
       } catch (err) {
         console.error('Failed to add item to cart:', err)
+      } finally {
+        this.addLoading = false
       }
     },
 
@@ -41,17 +45,23 @@ export const useCartStore = defineStore('cart', {
       }
     },
 
-    async updateQuantity(skuId: number, quantity: number) {
+    async updateQuantity(skuId: number, quantity: number, loadingUrl?: string) {
       if (quantity <= 0) {
         await this.removeItem(skuId)
         return
       }
 
+      const common = useCommonStore()
       try {
+        if (loadingUrl)
+          common.loadingUrl.add(loadingUrl)
         const res = await CartService.updateCart(skuId, quantity)
         this.items = res?.items || []
       } catch (err) {
         console.error('Failed to update quantity:', err)
+      } finally {
+        if (loadingUrl)
+          common.loadingUrl.delete(loadingUrl)
       }
     },
 
