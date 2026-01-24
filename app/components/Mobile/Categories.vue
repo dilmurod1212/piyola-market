@@ -10,7 +10,7 @@ onMounted(() => {
 <template>
   <section class="py-4 md:py-6 bg-white rounded-2xl my-2">
     <UContainer>
-      <h2 class=" font-bold text-xl md:text-4xl leading-[100%]  capitalize mb-3 md:mb-5 text-neutral-900 dark:text-white">
+      <h2 class="md:text-center font-bold text-xl md:text-4xl leading-[100%]  capitalize mb-3 md:mb-5 text-neutral-900 dark:text-white">
         {{ t('main.best_for_categories') }}
       </h2>
     </UContainer>

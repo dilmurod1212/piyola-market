@@ -45,8 +45,8 @@ const handleProfileClick = () => {
   <header class="py-4 bg-white dark:bg-neutral-900 sticky top-0 z-50">
     <UContainer class="relative  w-full">
       <!-- Left side: Navigation -->
-      <div class="hidden lg:flex items-center justify-between">
-        <nav class="hidden lg:flex items-center gap-[30px]">
+      <div class="hidden md:flex items-center justify-between">
+        <nav class="hidden md:flex items-center gap-5 md:gap-7">
           <NuxtLinkLocale
             v-for="item in leftMenu"
             :key="item.label"
@@ -58,7 +58,7 @@ const handleProfileClick = () => {
         </nav>
 
         <!-- Center: Logo -->
-        <div class="max-lg:hidden md:absolute md:left-1/2 md:top-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
+        <div class="max-md:hidden md:absolute md:left-1/2 md:top-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
           <NuxtLinkLocale to="/">
             <img
               src="/logo/logo.svg"
@@ -69,7 +69,7 @@ const handleProfileClick = () => {
         </div>
 
         <!-- Right side: Actions -->
-        <div class="flex items-center gap-[16px]">
+        <div class="flex items-center gap-2 lg:gap-4">
           <!-- Search, Orders, Favourites -->
           <component
             :is="item.to ? NuxtLink : 'button'"
@@ -94,7 +94,7 @@ const handleProfileClick = () => {
             :items="[locales.map(l => ({ label: l.code.toUpperCase(), onSelect: () => switchLocale(l.code), type: 'checkbox' as const, checked: l.code === locale }))]"
             :popper="{ placement: 'bottom-end' }"
           >
-            <button class="flex flex-col items-center gap-1 min-w-[60px] group">
+            <button class="flex flex-col items-center gap-1 min-w-8 lg:min-w-[60px] group">
               <i
                 class="icon-globe text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
               />
@@ -108,7 +108,7 @@ const handleProfileClick = () => {
           <NuxtLinkLocale
             v-if="authStore.user"
             :to="localePath('/profile')"
-            class="flex flex-col items-center gap-1 min-w-[60px] group transition-colors cursor-pointer"
+            class="flex flex-col items-center gap-1 min-w-8 lg:min-w-[60px] group transition-colors cursor-pointer"
           >
             <i
               class="icon-profile text-lg text-neutral-600 dark:text-neutral-400 group-hover:text-green-500"
@@ -134,7 +134,9 @@ const handleProfileClick = () => {
       </div>
 
       <!--      responsive header -->
-      <MobileSearch />
+      <div class="md:hidden">
+        <MobileSearch />
+      </div>
     </UContainer>
   </header>
 

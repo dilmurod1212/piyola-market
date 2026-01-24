@@ -51,7 +51,7 @@ onMounted(() => {
   >
     <UContainer>
       <!-- Section Title -->
-      <h2 class="font-bold text-xl md:text-4xl leading-[100%] lg:text-center mb-3 md:mb-5 lg:mb-8 text-neutral-900 dark:text-white capitalize">
+      <h2 class="font-bold text-xl md:text-4xl leading-[100%] md:text-center mb-3 md:mb-5 lg:mb-8 text-neutral-900 dark:text-white capitalize">
         {{ title }}
       </h2>
 
