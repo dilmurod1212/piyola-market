@@ -172,7 +172,7 @@ const hasResults = computed(() => {
     </div>
     <div
       v-else
-      class="size-full flex justify-center items-center"
+      class="size-full flex justify-center items-center py-6"
     >
       Biror nima yozing
     </div>

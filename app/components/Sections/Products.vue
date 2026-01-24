@@ -63,7 +63,7 @@ onMounted(() => {
         <div
           v-for="i in 5"
           :key="i"
-          class="flex flex-col gap-3"
+          class="flex flex-col gap-2 md:gap-3 lg:gap-5"
         >
           <USkeleton class="w-full h-[309px] rounded-[13px]" />
           <USkeleton class="w-1/2 h-6" />

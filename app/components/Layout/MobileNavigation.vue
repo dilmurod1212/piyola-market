@@ -23,8 +23,8 @@ const navItems = ref([
     key: 'basket',
     label: t('header.orders'),
     icon: shallowRef(IconBasket),
-    to: '/cart',
-    badge: 3 // optional: cart items count
+    to: '/cart'
+    // badge: 3 // optional: cart items count
   },
   {
     key: 'profile',

@@ -5,7 +5,9 @@ import GlobalSearch from '~/components/Common/GlobalSearch.vue'
 import 'dayjs/locale/ru'
 import 'dayjs/locale/en'
 import '~/utils/dayjs/uz'
+import { useWindowScroll } from '@vueuse/core'
 
+const { y } = useWindowScroll()
 const dayjs = useDayjs()
 const { locale, locales, setLocale, t } = useI18n()
 const localePath = useLocalePath()
@@ -42,8 +44,11 @@ const handleProfileClick = () => {
 </script>
 
 <template>
-  <header class="py-4 bg-white dark:bg-neutral-900 sticky top-0 z-50">
-    <UContainer class="relative  w-full">
+  <header
+    class="py-4 bg-white max-md:rounded-b-2xl sticky top-0 z-50 transition-all duration-300"
+    :class="{ 'shadow-lg': y>50 }"
+  >
+    <UContainer class="relative w-full bg-transparent">
       <!-- Left side: Navigation -->
       <div class="hidden md:flex items-center justify-between">
         <nav class="hidden md:flex items-center gap-5 md:gap-7">
