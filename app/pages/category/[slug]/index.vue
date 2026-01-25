@@ -7,6 +7,10 @@ const { locale, t } = useI18n()
 const commonStore = useCommonStore()
 const slug = computed(() => route.params.slug as string)
 
+definePageMeta({
+  layout: 'mobile'
+})
+
 const { data: category } = await useAsyncData(`category-${slug.value}`, () =>
   CommonService.getCategory(slug.value as string, true)
 )
@@ -20,73 +24,90 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
 </script>
 
 <template>
-  <UContainer class="pt-6 pb-10">
-    <AppBreadcrumbs
-      :items="breadcrumbs"
-    />
-    <h1 class="text-4xl text-black font-bold dark:text-white my-5">
-      {{ category?.name[locale] }}
-    </h1>
-    <div class="flex flex-col lg:flex-row gap-8">
-      <!-- Sidebar -->
-      <aside class="w-full lg:w-64 shrink-0 hidden lg:block">
-        <div>
-          <NuxtLink
-            v-for="item in subCategories"
-            :key="item.id"
-            :to="`/category/${slug}/${item.slug}`"
-            class="block text-neutral-600 leading-6 py-3 dark:text-neutral-400 hover:text-primary-500 font-medium"
-            :class="{ 'text-primary-500 font-bold': String(item.id) === String(slug) }"
-          >
-            {{ item.name[locale] }}
-          </NuxtLink>
-        </div>
-      </aside>
+  <div class="">
+    <MobilePageHeader :title="category?.name[locale]" />
+    <UContainer class="pt-6 pb-10 bg-white rounded-t-2xl">
+      <div class="max-md:hidden">
+        <AppBreadcrumbs
+          :items="breadcrumbs"
+        />
+      </div>
+      <h1 class="max-md:hidden text-4xl text-black font-bold dark:text-white my-5">
+        {{ category?.name[locale] }}
+      </h1>
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-64 shrink-0 hidden lg:block">
+          <div>
+            <NuxtLink
+              v-for="item in subCategories"
+              :key="item.id"
+              :to="`/category/${slug}/${item.slug}`"
+              class="block text-neutral-600 leading-6 py-3 dark:text-neutral-400 hover:text-primary-500 font-medium"
+              :class="{ 'text-primary-500 font-bold': String(item.id) === String(slug) }"
+            >
+              {{ item.name[locale] }}
+            </NuxtLink>
+          </div>
+        </aside>
 
-      <!-- Main Content -->
-      <main class="flex-1">
-        <!-- Header -->
+        <!-- Main Content -->
+        <main class="flex-1 ">
+          <!-- Header -->
 
-        <!-- Grid -->
-        <div
-          v-if="subCategories.length"
-          class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"
-        >
-          <NuxtLink
-            v-for="sub in subCategories"
-            :key="sub.id"
-            :to="`/category/${slug}/${sub.slug}`"
-            class="group block bg-neutral-50 dark:bg-neutral-800 rounded-xl overflow-hidden"
+          <!-- Grid -->
+          <div
+            v-if="subCategories.length"
+            class=""
           >
-            <div class="aspect-4/5 w-full overflow-hidden relative">
-              <NuxtImg
-                v-if="sub.image"
-                :src="sub.image"
-                class="w-full h-full rounded-xl object-cover group-hover:scale-105 transition-transform duration-300"
+            <div class="md:hidden flex flex-col gap-4">
+              <MobileSubCategoryCard
+                v-for="sub in subCategories"
+                :key="`sub-card-${sub.id}`"
+                :image="sub.image"
+                :name="sub.name[locale]"
+                :slug="slug"
+                :sub-slug="sub.slug"
               />
-              <div
-                v-else
-                class="w-full h-full bg-neutral-200 dark:bg-neutral-700 flex items-center justify-center"
+            </div>
+            <div class="max-md:hidden grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+              <NuxtLink
+                v-for="sub in subCategories"
+                :key="sub.id"
+                :to="`/category/${slug}/${sub.slug}`"
+                class="group block bg-neutral-50 dark:bg-neutral-800 rounded-xl overflow-hidden"
               >
-                <UIcon
-                  name="i-heroicons-photo"
-                  class="text-neutral-400 w-12 h-12"
-                />
-              </div>
+                <div class="aspect-4/5 w-full overflow-hidden relative">
+                  <NuxtImg
+                    v-if="sub.image"
+                    :src="sub.image"
+                    class="w-full h-full rounded-xl object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div
+                    v-else
+                    class="w-full h-full bg-neutral-200 dark:bg-neutral-700 flex items-center justify-center"
+                  >
+                    <UIcon
+                      name="i-heroicons-photo"
+                      class="text-neutral-400 w-12 h-12"
+                    />
+                  </div>
+                </div>
+                <div class="p-4 text-center">
+                  <h3 class="font-medium text-neutral-900 dark:text-white">{{ sub.name[locale] }}</h3>
+                </div>
+              </NuxtLink>
             </div>
-            <div class="p-4 text-center">
-              <h3 class="font-medium text-neutral-900 dark:text-white">{{ sub.name[locale] }}</h3>
-            </div>
-          </NuxtLink>
-        </div>
+          </div>
 
-        <div
-          v-else
-          class="py-12 text-center text-neutral-500"
-        >
-          No subcategories found.
-        </div>
-      </main>
-    </div>
-  </UContainer>
+          <div
+            v-else
+            class="py-12 text-center text-neutral-500"
+          >
+            No subcategories found.
+          </div>
+        </main>
+      </div>
+    </UContainer>
+  </div>
 </template>

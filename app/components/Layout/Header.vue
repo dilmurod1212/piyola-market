@@ -46,7 +46,7 @@ const handleProfileClick = () => {
 <template>
   <header
     class="py-4 bg-white max-md:rounded-b-2xl sticky top-0 z-50 transition-all duration-300"
-    :class="{ 'shadow-lg': y>50 }"
+    :class="{ 'max-md:shadow-lg': y>50 }"
   >
     <UContainer class="relative w-full bg-transparent">
       <!-- Left side: Navigation -->
