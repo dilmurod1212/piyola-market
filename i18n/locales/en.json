@@ -238,5 +238,86 @@
     "order_success_description": "Your order will be delivered within 3-5 days",
     "go_orders": "Go to orders",
     "continue_shopping": "Continue shopping"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "last_updated": "Last updated: January 25, 2026",
+    "sections": [
+      {
+        "title": "1. Data Collection",
+        "content": "We collect your personal information such as your name, phone number, and address in order to process orders and improve the quality of service."
+      },
+      {
+        "title": "2. Use of Information",
+        "content": "The collected information is used only for processing orders, making payments, and notifying you about our news."
+      },
+      {
+        "title": "3. Data Protection",
+        "content": "We use modern security measures to ensure the security of your personal information."
+      },
+      {
+        "title": "4. Cookies",
+        "content": "We use cookies to improve the quality of your experience on our site."
+      }
+    ]
+  },
+  "about": {
+    "title": "About Us",
+    "description": "Tima Kids is the best store for high-quality children's clothing. Our goal is to provide comfort and beauty for your children.",
+    "mission": {
+      "title": "Our Mission",
+      "content": "We provide the most stylish clothing so that every child feels confident and happy."
+    },
+    "story": {
+      "title": "Our Story",
+      "content": "We started as a small shop and today we have earned the trust of thousands of families."
+    }
+  },
+  "contacts": {
+    "title": "Contacts",
+    "address_label": "Address",
+    "address_value": "Tashkent city, Chilanzar district, 1st block",
+    "phone_label": "Phone",
+    "email_label": "Email",
+    "social_label": "Social Networks",
+    "form_title": "Leave us a message",
+    "name_label": "Name",
+    "message_label": "Message",
+    "send_button": "Send"
+  },
+  "help": {
+    "title": "Help",
+    "subtitle": "How can we help you?",
+    "sections": [
+      {
+        "title": "Orders",
+        "content": "Information on ordering procedures and tracking."
+      },
+      {
+        "title": "Payments",
+        "content": "Questions about payment methods and security."
+      },
+      {
+        "title": "Delivery",
+        "content": "Delivery times and rates."
+      }
+    ]
+  },
+  "faq": {
+    "title": "FAQ",
+    "questions": [
+      {
+        "q": "How do I place an order?",
+        "a": "Select a product, add it to your cart, and click the checkout button."
+      },
+      {
+        "q": "How long does delivery take?",
+        "a": "Usually orders are delivered within 3-5 days."
+      },
+      {
+        "q": "Can I return a product?",
+        "a": "Yes, if the product has a defect, you can return it within 24 hours."
+      }
+    ]
   }
 }
