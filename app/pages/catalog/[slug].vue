@@ -145,10 +145,10 @@ const fetchProducts = async (isLoadMore = false) => {
       params.category_id = filterForm.value.category_id.join(',')
     }
     if (filterForm.value.brand_id.length) {
-      params.brand_ids = filterForm.value.brand_id.join(',')
+      params.brand_id = filterForm.value.brand_id.join(',')
     }
     if (filterForm.value.attributes.length) {
-      params.attribute_value_ids = filterForm.value.attributes.join(',')
+      params.attributes = filterForm.value.attributes.join(',')
     }
     if (filterForm.value.min_price) {
       params.price_min = filterForm.value.min_price
@@ -160,7 +160,7 @@ const fetchProducts = async (isLoadMore = false) => {
       params.sort = filterForm.value.sort
     }
     if (filterForm.value.badge_id.length) {
-      params.badge_ids = filterForm.value.badge_id.join(',')
+      params.badge_id = filterForm.value.badge_id.join(',')
     }
 
     const res = await ProductService.getProducts(params)
