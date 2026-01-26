@@ -88,12 +88,10 @@ useIntersectionObserver(
         <h2 class="text-black text-xl font-semibold ">
           {{ t('profile.orders') }}
         </h2>
-        <UTabs
+        <AppTabs
           v-model="activeTab"
-          color="neutral"
           :content="false"
           :items="tabs"
-          :ui="{ trigger: 'min-w-30', label: '', indicator: 'rounded-lg', list: 'rounded-xl bg-muted' }"
         />
       </div>
       <div>

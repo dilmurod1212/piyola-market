@@ -75,7 +75,7 @@ const selectImage = (index: number) => {
 <template>
   <div class="flex flex-col-reverse md:flex-row gap-3 h-full">
     <!-- Thumbs -->
-    <div class="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto w-full md:w-auto md:h-[698px] scrollbar-hide py-1">
+    <div class="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto w-full md:w-auto scrollbar-hide py-1">
       <button
         v-for="(img, idx) in images"
         :key="idx"
@@ -92,7 +92,7 @@ const selectImage = (index: number) => {
     </div>
 
     <!-- Main Carousel -->
-    <div class="flex-1 relative rounded-2xl bg-white dark:bg-neutral-800 md:max-h-[698px] group">
+    <div class="flex-1 relative rounded-2xl bg-white dark:bg-neutral-800 group">
       <UCarousel
         ref="carousel"
         v-slot="{ item }"
@@ -112,7 +112,7 @@ const selectImage = (index: number) => {
         <NuxtImg
           :src="item"
           :alt="(props.product.name as any)[locale]"
-          class="object-cover min-h-[698px] rounded-2xl"
+          class="object-cover rounded-2xl"
           draggable="false"
         />
       </UCarousel>

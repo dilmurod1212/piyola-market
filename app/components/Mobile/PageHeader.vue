@@ -4,13 +4,16 @@ import { useWindowScroll } from '@vueuse/core'
 const router = useRouter()
 const { y } = useWindowScroll()
 
-defineProps<{ title?: string }>()
+defineProps<{
+  title?: string
+  fixed?: boolean
+}>()
 </script>
 
 <template>
   <div
     class="md:hidden  py-3 rounded-b-2xl mb-2 bg-white sticky top-0 z-20 transition-all duration-300"
-    :class="{ 'max-md:shadow-lg': y > 50 }"
+    :class="[{ 'max-md:shadow-lg bg-white! translate-y-0': y > 50 }, fixed && '-translate-y-full shadow-lg bg-white! fixed! w-full top-0 left-0 z-20']"
   >
     <UContainer class="grid grid-cols-5 items-center gap-2">
       <div class="col-span-1">
@@ -25,9 +28,11 @@ defineProps<{ title?: string }>()
         </slot>
       </div>
       <div class="col-span-3">
-        <h1 class="text-xl sm:text-2xl text-black font-semibold text-center">
-          {{ title }}
-        </h1>
+        <slot name="center">
+          <h1 class="text-xl sm:text-2xl text-black font-semibold text-center">
+            {{ title }}
+          </h1>
+        </slot>
       </div>
       <div class="col-span-1">
         <slot name="right" />

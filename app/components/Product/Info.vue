@@ -22,7 +22,7 @@ const cartStore = useCartStore()
 const selectedSku = ref<ProductSku | undefined>(props.product.skus?.[0])
 
 // Current quantity in cart for the selected SKU
-const calculations = ref<any>(null)
+const calculations = ref<ProductCalculation | null>(null)
 
 const currentQuantity = computed(() => {
   if (!selectedSku.value) return 1
@@ -89,7 +89,7 @@ const discountLabel = computed(() => currentPriceData.value.discountLabel)
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
 // Installment Calculator logic
-const installmentPeriod = ref(6)
+const installmentPeriod = ref<number>(6)
 
 // Set default period from prop if available
 watch(() => props.calculations, (newCalc) => {
@@ -107,7 +107,7 @@ const currentCalculation = computed(() => {
 
 const displayMonthlyPayment = computed(() => {
   if (currentCalculation.value) {
-    return currentCalculation.value.monthly_payment || 0
+    return currentCalculation.value?.monthly_payment || 0
   }
   // Fallback to old hardcoded logic if no calculations provided
   // In fallback case we still need qty because it's a frontend calc
@@ -129,6 +129,7 @@ watch(() => price.value, () => {
   fetchCalculations()
 }, {
   immediate: true
+
 })
 </script>
 
@@ -136,7 +137,7 @@ watch(() => price.value, () => {
   <div class="flex flex-col gap-6">
     <!-- Header -->
     <div>
-      <h1 class="text-2xl font-medium text-neutral-900 dark:text-white leading-tight mb-3">
+      <h1 class="text-2xl font-medium text-neutral-900 dark:text-white leading-tight my-3">
         {{ getLoc(props.product.name) }}
       </h1>
 
@@ -212,32 +213,10 @@ watch(() => price.value, () => {
       </div>
 
       <!-- Installment -->
-      <div v-if="calculations?.calculations?.length">
-        <p class="text-xs text-neutral-500 mb-1">
-          {{ $t('product.installment_payment') }} ({{ calculations?.provider?.name[locale] }})
-        </p>
-        <div class="bg-[#EAEAEA] dark:bg-neutral-800 rounded-2xl p-1 border border-neutral-100 dark:border-neutral-700 inline-flex mb-2 overflow-x-auto scrollbar-hide">
-          <template
-            v-for="(calc, index) in calculations.calculations"
-            :key="calc.period"
-          >
-            <div
-              v-if="index !== 0"
-              class="w-px h-4 bg-[#DEDCD8] self-center"
-            />
-            <button
-              class="px-4 py-3 rounded-xl leading-4 font-medium whitespace-nowrap transition-colors cursor-pointer"
-              :class="installmentPeriod === calc.period ? 'bg-neutral-900 text-white' : 'bg-[#EAEAEA] text-gray'"
-              @click="installmentPeriod = calc.period"
-            >
-              {{ calc.period }} {{ $t('common.month') }}
-            </button>
-          </template>
-        </div>
-        <div class="font-medium text-xl text-neutral-900 dark:text-white">
-          {{ formatPrice(displayMonthlyPayment) }} {{ $t('common.sum') }} / {{ installmentPeriod }} {{ $t('common.month') }}
-        </div>
-      </div>
+      <ProductInstallmentCalculation
+        v-model="installmentPeriod"
+        v-bind="{ selectedSku }"
+      />
 
       <!-- Actions -->
       <ProductAddToCart

@@ -43,7 +43,7 @@ watch(() => props.productId, () => {
 
     <div
       v-if="loading"
-      class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6"
+      class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-4 lg:gap-6"
     >
       <ProductCardSkeleton
         v-for="n in 5"
@@ -53,7 +53,7 @@ watch(() => props.productId, () => {
 
     <div
       v-else-if="products.length > 0"
-      class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6"
+      class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-4 lg:gap-6"
     >
       <ProductCard
         v-for="product in products"
