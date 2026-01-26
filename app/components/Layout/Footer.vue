@@ -1,24 +1,28 @@
 <script setup lang="ts">
-const menus = {
-  general: [
-    { label: 'footer.aboutUs', to: '/about' },
-    { label: 'footer.contacts', to: '/contacts' }
-  ],
-  catalogs: [
-    { label: 'footer.kidsFashion', to: '/products?category=kids' },
-    { label: 'footer.womenFashion', to: '/products?category=women' },
-    { label: 'footer.menFashion', to: '/products?category=men' },
-    { label: 'footer.parfumes', to: '/products?category=parfumes' },
-    { label: 'footer.shoes', to: '/products?category=shoes' },
-    { label: 'footer.bags', to: '/products?category=bags' }
-  ],
-  services: [
-    { label: 'footer.faq', to: '/faq' },
-    { label: 'footer.helpSupport', to: '/help' },
-    { label: 'footer.billingCycle', to: '/billing' },
-    { label: 'footer.privacyPolicy', to: '/privacy' }
-  ]
-}
+const store = useCommonStore()
+
+const { locale } = useI18n()
+
+const menus = computed(() => {
+  return {
+    general: [
+      { label: 'footer.aboutUs', to: '/about' },
+      { label: 'footer.contacts', to: '/contacts' }
+    ],
+    catalogs: store.categories?.map((category) => {
+      return {
+        label: category.name[locale.value],
+        to: `/category/${category.slug}`
+      }
+    }),
+    services: [
+      { label: 'footer.faq', to: '/faq' },
+      { label: 'footer.helpSupport', to: '/faq' },
+      { label: 'footer.billingCycle', to: '/' },
+      { label: 'footer.privacyPolicy', to: '/privacy' }
+    ]
+  }
+})
 
 const socialLinks = [
   { icon: 'i-simple-icons-telegram', to: 'https://t.me/timauzbekistan' },

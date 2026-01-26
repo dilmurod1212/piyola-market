@@ -241,5 +241,86 @@
     "order_success_description": "Buyurtmangiz 3-5 kun ichida manzilingizga yetkaziladi",
     "go_orders": "Buyurtmalarga o‘tish",
     "continue_shopping": "Xaridni davom ettirish"
+  },
+  "privacy": {
+    "title": "Maxfiylik siyosati",
+    "last_updated": "Oxirgi yangilanish: 2026-yil 25-yanvar",
+    "sections": [
+      {
+        "title": "1. Ma'lumotlarni yig'ish",
+        "content": "Biz sizning ismingiz, telefon raqamingiz va manzilingiz kabi shaxsiy ma'lumotlaringizni buyurtmalarni rasmiylashtirish va xizmat ko'rsatish sifatini yaxshilash maqsadida yig'amiz."
+      },
+      {
+        "title": "2. Ma'lumotlardan foydalanish",
+        "content": "To'plangan ma'lumotlar faqat buyurtmalarni yetkazib berish, to'lovlarni amalga oshirish va sizni yangiliklarimizdan xabardor qilish uchun ishlatiladi."
+      },
+      {
+        "title": "3. Ma'lumotlarni himoya qilish",
+        "content": "Biz sizning shaxsiy ma'lumotlaringiz xavfsizligini ta'minlash uchun zamonaviy xavfsizlik choralarini qo'llaymiz."
+      },
+      {
+        "title": "4. Cookie fayllari",
+        "content": "Saytimizdan foydalanish sifatini yaxshilash maqsadida biz cookie fayllaridan foydalanamiz."
+      }
+    ]
+  },
+  "about": {
+    "title": "Biz haqimizda",
+    "description": "Tima Kids - bu bolalar uchun eng yaxshi va sifatli kiyim-kechaklar do'koni. Bizning maqsadimiz - bolalaringizga qulaylik va go'zallik ulashish.",
+    "mission": {
+      "title": "Bizning vazifamiz",
+      "content": "Biz har bir bola o'zini ishonchli va quvnoq his qilishi uchun eng zamonaviy kiyimlarni taqdim etamiz."
+    },
+    "story": {
+      "title": "Bizning tariximiz",
+      "content": "Biz kichik do'kon sifatida boshlaganmiz va bugungi kunda minglab oilalarning ishonchini qozonganmiz."
+    }
+  },
+  "contacts": {
+    "title": "Aloqa",
+    "address_label": "Manzil",
+    "address_value": "Toshkent shahri, Chilonzor tumani, 1-mavze",
+    "phone_label": "Telefon",
+    "email_label": "Email",
+    "social_label": "Ijtimoiy tarmoqlar",
+    "form_title": "Bizga xabar qoldiring",
+    "name_label": "Ism",
+    "message_label": "Xabar",
+    "send_button": "Yuborish"
+  },
+  "help": {
+    "title": "Yordam",
+    "subtitle": "Sizga qanday yordam bera olamiz?",
+    "sections": [
+      {
+        "title": "Buyurtmalar",
+        "content": "Buyurtma berish tartibi va uni kuzatib borish bo'yicha ma'lumotlar."
+      },
+      {
+        "title": "To'lovlar",
+        "content": "To'lov usullari va xavfsizligi haqida savollar."
+      },
+      {
+        "title": "Yetkazib berish",
+        "content": "Yetkazib berish muddatlari va narxlari."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Savol-javoblar",
+    "questions": [
+      {
+        "q": "Qanday qilib buyurtma beraman?",
+        "a": "Mahsulotni tanlang, savatga qo'shing va rasmiylashtirish tugmasini bosing."
+      },
+      {
+        "q": "Yetkazib berish qancha vaqt oladi?",
+        "a": "Odatda buyurtmalar 3-5 kun ichida yetkaziladi."
+      },
+      {
+        "q": "Mahsulotni qaytarish mumkinmi?",
+        "a": "Ha, mahsulotda nuqson bo'lsa, 24 soat ichida qaytarishingiz mumkin."
+      }
+    ]
   }
 }
