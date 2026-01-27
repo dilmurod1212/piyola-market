@@ -38,7 +38,9 @@
     "products": "Товары",
     "categories": "Категории",
     "brands": "Бренды",
-    "no_results": "Ничего не найдено"
+    "no_results": "Ничего не найдено",
+    "search_in_tima": "Поиск в Tima",
+    "type_something": "Введите что-нибудь"
   },
   "cart": {
     "title": "Корзина",

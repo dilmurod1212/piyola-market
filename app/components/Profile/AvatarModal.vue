@@ -8,8 +8,10 @@ const { t } = useI18n()
 const { uploadFile } = useFileUploader()
 const authStore = useAuthStore()
 const overlay = useOverlay()
+const commonStore = useCommonStore()
 const toast = useToast()
 
+const { avatars } = storeToRefs(commonStore)
 const files = ref<File[]>([])
 const selectedColor = ref<string>('#FAF1CA')
 const selectedAvatar = ref<string>('')
@@ -18,19 +20,6 @@ const loading = ref(false)
 const user = computed(() => authStore.user)
 
 const colors = ref<string[]>(['#EEEFF2', '#FAF1CA', '#E6F9E8', '#E5F6F4', '#E6F3F9', '#EFEDF6', '#F7EAF5'])
-const avatars = ref({
-  dove: '/avatars/Dove.webp',
-  panda: '/avatars/Panda.webp',
-  eagle: '/avatars/Eagle.webp',
-  fullMoonFace: '/avatars/FullMoonFace.webp',
-  newMoonFace: '/avatars/NewMoonFace.webp',
-  bear: '/avatars/Bear.webp',
-  hamster: '/avatars/Hamster.webp',
-  alien: '/avatars/Alien.webp',
-  babyChick: '/avatars/BabyChick.webp',
-  collision: '/avatars/Collision.webp',
-  fire: '/avatars/Fire.webp'
-})
 
 const setColor = (color: string) => {
   selectedColor.value = color

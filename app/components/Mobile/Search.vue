@@ -63,7 +63,7 @@ provide('search', { results, close, searchQuery, loading })
       <UInput
         v-model="searchQuery"
         size="xl"
-        placeholder="Tima’da izlash"
+        :placeholder="$t('search.search_in_tima')"
         variant="none"
         class="lg:hidden w-full transition-all"
         icon="i-lucide-search"

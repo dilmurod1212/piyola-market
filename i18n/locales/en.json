@@ -38,7 +38,9 @@
     "products": "Products",
     "categories": "Categories",
     "brands": "Brands",
-    "no_results": "No results found"
+    "no_results": "No results found",
+    "search_in_tima": "Search in Tima",
+    "type_something": "Type something"
   },
   "cart": {
     "title": "Cart",

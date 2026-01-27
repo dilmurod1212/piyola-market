@@ -64,12 +64,10 @@ watch(() => activeTab.value, (value, oldValue) => {
       <h1 class="text-black text-xl font-semibold ">
         {{ $t('profile.comments') }}
       </h1>
-      <UTabs
+      <AppTabs
         v-model="activeTab"
-        color="neutral"
         :content="false"
         :items="tabs"
-        :ui="{ trigger: 'min-w-30', label: '', indicator: 'rounded-lg', list: 'rounded-xl bg-muted' }"
       />
     </div>
     <div>

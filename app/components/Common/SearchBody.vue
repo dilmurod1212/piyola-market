@@ -174,7 +174,7 @@ const hasResults = computed(() => {
       v-else
       class="size-full flex justify-center items-center py-6"
     >
-      Biror nima yozing
+      {{ $t('search.type_something') }}
     </div>
   </div>
 </template>

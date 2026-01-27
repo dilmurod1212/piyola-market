@@ -11,17 +11,17 @@ export const useCommonStore = defineStore('common', () => {
   const favorites = ref<Product[]>([])
   const loadingUrl = ref<Set<string>>(new Set())
   const avatars = ref({
-    dove: '/avatars/Dove.webp',
-    panda: '/avatars/Panda.webp',
-    eagle: '/avatars/Eagle.webp',
-    fullMoonFace: '/avatars/FullMoonFace.webp',
-    newMoonFace: '/avatars/NewMoonFace.webp',
-    bear: '/avatars/Bear.webp',
-    hamster: '/avatars/Hamster.webp',
-    alien: '/avatars/Alien.webp',
-    babyChick: '/avatars/BabyChick.webp',
-    collision: '/avatars/Collision.webp',
-    fire: '/avatars/Fire.webp'
+    dove: '/avatars/Dove.png',
+    panda: '/avatars/Panda.png',
+    eagle: '/avatars/Eagle.png',
+    fullMoonFace: '/avatars/FullMoonFace.png',
+    newMoonFace: '/avatars/NewMoonFace.png',
+    bear: '/avatars/Bear.png',
+    hamster: '/avatars/Hamster.png',
+    alien: '/avatars/Alien.png',
+    babyChick: '/avatars/BabyChick.png',
+    collision: '/avatars/Collision.png',
+    fire: '/avatars/Fire.png'
   })
 
   const bannersLoading = ref(true)

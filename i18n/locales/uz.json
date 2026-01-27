@@ -39,7 +39,9 @@
     "products": "Mahsulotlar",
     "categories": "Kategoriyalar",
     "brands": "Brendlar",
-    "no_results": "Hech narsa topilmadi"
+    "no_results": "Hech narsa topilmadi",
+    "search_in_tima": "Tima’da izlash",
+    "type_something": "Biror nima yozing"
   },
   "cart": {
     "title": "Savat",
