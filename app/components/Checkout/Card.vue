@@ -46,7 +46,7 @@ const handleRemove = () => {
         <div class="space-y-2">
           <div class="flex justify-between items-start gap-4">
             <h2 class="text-sm leading-5 font-normal lg:max-w-[70%] line-clamp-2">
-              {{ getLoc(item.product_sku.product.name) }}
+              {{ getLoc(item.product_sku.product?.name) }}
             </h2>
             <div class="flex shrink-0">
               <UButton
@@ -70,7 +70,7 @@ const handleRemove = () => {
               v-for="attr in item.product_sku.attributes"
               :key="attr.id"
             >
-              {{ getLoc(attr.attribute.name) }}: {{ getLoc(attr.item.name) }}
+              {{ getLoc(attr.attribute?.name) }}: {{ getLoc(attr.item?.name) }}
             </p>
           </div>
         </div>

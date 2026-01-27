@@ -62,7 +62,7 @@ const formatPrice = (value: number) => {
         <div class="w-full h-full rounded-xl overflow-hidden">
           <img
             :src="item as string"
-            :alt="(props.product.name as any)[locale]"
+            :alt="(props.product?.name as any)[locale]"
             class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             loading="lazy"
             decoding="async"
@@ -95,7 +95,7 @@ const formatPrice = (value: number) => {
 
       <div class="group/title">
         <div class="text-sm md:text-[15px] leading-snug text-neutral-500 dark:text-neutral-400 line-clamp-2 transition-colors duration-300 group-hover:text-primary-600 dark:group-hover:text-primary-400">
-          {{ (props.product.name as any)[locale] }}
+          {{ (props.product?.name as any)[locale] }}
         </div>
       </div>
     </div>

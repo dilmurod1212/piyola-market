@@ -12,8 +12,8 @@ const props = defineProps<{
 const { locale, t } = useI18n()
 
 const { selectedSku } = toRefs(props)
-const installmentPeriod = defineModel<number>()
-const calculations = ref<ProductCalculation | null>(null)
+const installmentPeriod = defineModel<number>('period')
+const calculations = defineModel<ProductCalculation | null>('calculations')
 
 const currentCalculation = computed(() => {
   return calculations.value?.calculations?.find((c: CalculationPeriod) => c.period === installmentPeriod.value)
@@ -75,7 +75,7 @@ const fetchCalculations = async () => {
   if (price > 0) {
     try {
       calculations.value = await ProductService.calculateProduct(price)
-      if (calculations.value.calculations.length) {
+      if (calculations.value?.calculations?.length) {
         installmentPeriod.value = calculations.value.calculations[0]?.period
       }
     } catch (err) {

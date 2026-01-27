@@ -108,19 +108,20 @@ const decrement = () => {
 <template>
   <div
     :class="[
-      layout === 'grid' ? 'grid grid-cols-2 gap-3 mt-2' : 'flex items-center gap-3'
+      layout === 'grid' ? 'grid grid-cols-2 gap-2 sm:gap-3 mt-2' : 'flex items-center gap-2 sm:gap-3'
     ]"
   >
     <!-- Left Action: Buy Now OR Counter -->
     <div
       v-if="!isInCart"
       :class="layout === 'flex' ? 'flex-1' : ''"
+      class="max-md:order-2"
     >
       <UButton
         color="neutral"
         variant="solid"
         :size="size"
-        class="w-full shrink-0 justify-center rounded-[14px] text-neutral-900 bg-[#EAEAEA]! border-none"
+        class="w-full min-h-12 shrink-0 justify-center rounded-2xl text-neutral-900 bg-[#EAEAEA]! border-none"
         :ui="{ base: heightClass }"
         @click="handleBuyNow"
       >
@@ -129,14 +130,14 @@ const decrement = () => {
     </div>
     <div
       v-else
-      class="flex items-center justify-between bg-[#EAEAEA] rounded-[14px] px-2"
+      class="flex items-center justify-between bg-[#EAEAEA] rounded-2xl px-2 max-md:order-2"
       :class="[layout === 'flex' ? 'flex-1' : '', heightClass]"
     >
       <UButton
         color="neutral"
         variant="ghost"
         icon="i-heroicons-minus"
-        class="rounded-lg text-neutral-900"
+        class="rounded-lg min-h-12 text-neutral-900"
         :loading="commonStore.loadingUrl.has('decrement')"
         @click="decrement"
       />
@@ -145,20 +146,23 @@ const decrement = () => {
         color="neutral"
         variant="ghost"
         icon="i-heroicons-plus"
-        class="rounded-lg text-neutral-900"
+        class="rounded-lg min-h-12 text-neutral-900"
         :loading="commonStore.loadingUrl.has('increment')"
         @click="increment"
       />
     </div>
 
     <!-- Right Action: Add to Cart OR Go to Cart -->
-    <div :class="layout === 'flex' ? 'flex-1' : ''">
+    <div
+      :class="layout === 'flex' ? 'flex-1' : ''"
+      class="max-md:order-1"
+    >
       <UButton
         v-if="!isInCart"
         color="neutral"
         variant="solid"
         :size="size"
-        class="justify-center rounded-[14px] text-white bg-black! w-full shrink-0"
+        class="justify-center min-h-12 rounded-2xl text-white bg-black! w-full shrink-0"
         :ui="{ base: heightClass }"
         :loading="addLoading"
         @click="handleAddToCart"
@@ -170,7 +174,7 @@ const decrement = () => {
         color="neutral"
         variant="solid"
         :size="size"
-        class="justify-center rounded-[14px] text-white bg-black! w-full shrink-0"
+        class="justify-center min-h-12 rounded-2xl text-white bg-black! w-full shrink-0"
         :ui="{ base: heightClass }"
         @click="handleGoToCart"
       >
@@ -178,7 +182,7 @@ const decrement = () => {
         <template #trailing>
           <UIcon
             name="i-heroicons-arrow-right"
-            class="w-5 h-5"
+            class="w-5 h-5 max-md:hidden"
           />
         </template>
       </UButton>

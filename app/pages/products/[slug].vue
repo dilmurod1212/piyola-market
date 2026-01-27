@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Product, ProductSku } from '~/types/product.types'
+import type { Product, ProductCalculation, ProductSku } from '~/types/product.types'
 import { cleanHTMLContent } from '~/utils'
 import { useCartStore } from '~/stores/cart'
 import { MobileProductGallery } from '#components'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
+import AddToCart from '~/components/Product/AddToCart.vue'
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const route = useRoute()
@@ -15,6 +16,8 @@ const mdAndLarger = breakpoints.greaterOrEqual('md')
 const product = ref<Product | null>(null)
 const currentSku = ref<ProductSku | undefined>(undefined)
 const isDrawerOpen = ref(false)
+const installmentPeriod = ref<number>(6)
+const calculations = ref<ProductCalculation | null>(null)
 
 const cartStore = useCartStore()
 
@@ -87,7 +90,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
+  <div class="relative">
     <MobilePageHeader
       class=" border-b border-neutral-200 bg-transparent!"
       fixed
@@ -112,7 +115,7 @@ onMounted(() => {
       v-if="product"
       class="md:hidden"
     >
-      <UContainer class="bg-white py-4 rounded-b-2xl">
+      <UContainer class="bg-white py-4 sm:pt-6 rounded-b-2xl">
         <MobileProductGallery
           :product="product"
           :active-sku="currentSku"
@@ -124,6 +127,8 @@ onMounted(() => {
       </UContainer>
       <UContainer class="bg-white py-4 rounded-2xl mt-2">
         <ProductInstallmentCalculation
+          v-model:period="installmentPeriod"
+          v-model:calculations="calculations"
           v-bind="{ selectedSku: currentSku }"
         />
       </UContainer>
@@ -147,10 +152,21 @@ onMounted(() => {
       />
 
       <!-- Similar Products -->
-      <UContainer class="bg-white py-4 rounded-b-2xl">
+      <UContainer class="bg-white pt-4 rounded-t-2xl overflow-hidden">
         <SectionsSimilarProducts
           v-if="product"
           :product-id="product.id"
+        />
+      </UContainer>
+    </div>
+    <div class="md:hidden w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
+      <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
+      <UContainer class="py-3 md:py-4">
+        <ProductAddToCart
+          size="lg"
+          :product="product"
+          :sku="currentSku"
+          :installment="{ active: !!calculations?.calculations?.length, duration: installmentPeriod }"
         />
       </UContainer>
     </div>
@@ -213,9 +229,9 @@ onMounted(() => {
         :ui="{
           content: 'md:max-w-[600px] w-full h-full bg-[#F6F6F9]! flex flex-col',
           container: 'p-0 m-0 h-full gap-2',
-          header: 'bg-white rounded-b-[24px] px-8 py-6',
-          body: 'bg-white rounded-[24px] flex-1 grow overflow-y-auto px-8 py-6',
-          footer: 'bg-white rounded-t-[24px] px-8 py-6',
+          header: 'bg-white rounded-b-[24px] md:px-8 md:py-6 p-4',
+          body: 'bg-white rounded-[24px] flex-1 grow overflow-y-auto md:px-8 md:py-6 p-4',
+          footer: 'bg-white rounded-t-[24px] md:px-8 md:py-6 p-4',
           overlay: 'bg-black/50'
         }"
       >
@@ -273,7 +289,10 @@ onMounted(() => {
           </div>
         </template>
 
-        <template #footer>
+        <template
+          v-if="mdAndLarger"
+          #footer
+        >
           <div class="flex items-center justify-between w-full gap-4">
             <div class="text-2xl font-semibold text-neutral-900 dark:text-white whitespace-nowrap">
               {{ formatPrice(price) }} so'm
