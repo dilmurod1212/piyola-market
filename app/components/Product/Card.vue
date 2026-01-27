@@ -74,7 +74,7 @@ const formatPrice = (value: number) => {
       </UCarousel>
       <button
         type="button"
-        class="absolute top-3 right-3 z-30 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"
+        class="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"
         @click.stop.prevent="commonStore.toggleFavorite(product)"
       >
         <UIcon

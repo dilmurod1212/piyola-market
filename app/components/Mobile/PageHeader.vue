@@ -12,7 +12,7 @@ defineProps<{
 
 <template>
   <div
-    class="md:hidden  py-3 rounded-b-2xl mb-2 bg-white sticky top-0 z-20 transition-all duration-300"
+    class="md:hidden  py-3 rounded-b-2xl mb-2 bg-white sticky top-0 z-40 transition-all duration-300"
     :class="[{ 'max-md:shadow-lg bg-white! translate-y-0': y > 50 }, fixed && '-translate-y-full shadow-lg bg-white! fixed! w-full top-0 left-0 z-20']"
   >
     <UContainer class="grid grid-cols-5 items-center gap-2">
