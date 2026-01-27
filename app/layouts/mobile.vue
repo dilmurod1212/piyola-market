@@ -1,8 +1,6 @@
 <template>
   <div class="flex flex-col min-h-screen max-md:bg-gray-50">
-    <div class="max-md:hidden">
-      <LayoutHeader />
-    </div>
+    <LayoutHeader class="max-md:hidden" />
 
     <div
       class="max-md:grow h-full md:min-h-screen max-md:pb-18"
