@@ -2,11 +2,20 @@
 import type { TabsItem } from '@nuxt/ui'
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { OrderService } from '~/services/order.api'
-import { useIntersectionObserver } from '@vueuse/core'
+import { breakpointsTailwind, useBreakpoints, useIntersectionObserver } from '@vueuse/core'
+import { ProfileIconOrder } from '#components'
+
+const breakpoints = useBreakpoints(breakpointsTailwind)
+const localePath = useLocalePath()
+const isSmaller = breakpoints.smallerOrEqual('md')
 
 const { t } = useI18n()
 definePageMeta({
-  middleware: ['checker']
+  middleware: ['checker'],
+  layout: isSmaller ? 'mobile' : 'default',
+  layoutProps: {
+    showMobileNavigation: false
+  }
 })
 
 const activeTab = ref<string>('active')
@@ -74,55 +83,110 @@ useIntersectionObserver(
     const entry = entries[0]
     if (entry?.isIntersecting && !isLoading.value && page.value < lastPage.value) {
       page.value++
-      getOrders({ isLoadMore: true })
+      getOrders({ isLoadMore: true, params: { is_final: !!activeTab.value } })
     }
   },
-  { threshold: 0.1 }
+  { threshold: 0 }
 )
 </script>
 
 <template>
-  <div class="">
-    <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-black text-xl font-semibold ">
-          {{ t('profile.orders') }}
-        </h2>
-        <AppTabs
-          v-model="activeTab"
-          :content="false"
-          :items="tabs"
-        />
-      </div>
+  <div>
+    <div class="md:hidden">
+      <MobilePageHeader :title="t('profile.orders') ">
+        <template #left>
+          <UButton
+            icon="i-lucide-arrow-left"
+            size="xl"
+            class="rounded-full bg-muted"
+            variant="ghost"
+            :to="localePath('/profile')"
+          />
+        </template>
+        <template #content>
+          <AppTabs
+            v-model="activeTab"
+            :content="false"
+            :items="tabs"
+            :ui="{ trigger: 'flex-1 sm:min-w-30 data-[state=active]:text-neutral-900!' }"
+          />
+        </template>
+      </MobilePageHeader>
       <div>
         <div
-          class="space-y-4"
+          class="space-y-2"
+          :class="{ 'bg-white py-4 rounded-2xl': isLoading }"
         >
-          <OrdersCard
+          <MobileOrderCard
             v-for="order in orders"
             v-bind="{ order }"
             :key="`order-card-${order.id}`"
           />
           <template v-if="isLoading">
-            <OrdersCardSkeleton
+            <UContainer
               v-for="item in 4"
               :key="`order-card-skeleton-${item}`"
-            />
+              class="bg-white"
+            >
+              <OrdersCardSkeleton class="h-52!" />
+            </UContainer>
           </template>
         </div>
-        <div v-if="!orders.length && !isLoading">
+        <div
+          v-if="!orders.length && !isLoading"
+          class=" bg-white rounded-2xl py-14 flex justify-center"
+        >
           <UEmpty
             variant="naked"
-            icon="i-lucide-file"
+            :icon="ProfileIconOrder"
             :title="t('profile.no_orders')"
-            description="It looks like you haven't added any projects. Create one to get started."
+            size="xl"
           />
+        </div>
+      </div>
+    </div>
+    <div class="max-md:hidden">
+      <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-black text-xl font-semibold ">
+            {{ t('profile.orders') }}
+          </h2>
+          <AppTabs
+            v-model="activeTab"
+            :content="false"
+            :items="tabs"
+          />
+        </div>
+        <div>
+          <div
+            class="space-y-4"
+          >
+            <OrdersCard
+              v-for="order in orders"
+              v-bind="{ order }"
+              :key="`order-card-${order.id}`"
+            />
+            <template v-if="isLoading">
+              <OrdersCardSkeleton
+                v-for="item in 4"
+                :key="`order-card-skeleton-${item}`"
+              />
+            </template>
+          </div>
+          <div v-if="!orders.length && !isLoading">
+            <UEmpty
+              variant="naked"
+              :icon="ProfileIconOrder"
+              :title="t('profile.no_orders')"
+              size="xl"
+            />
+          </div>
         </div>
       </div>
     </div>
     <div
       ref="loadMoreTarget"
-      class="h-10 mt-8"
+      class="h-4 md:h-8"
     />
   </div>
 </template>

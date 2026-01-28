@@ -15,27 +15,32 @@ defineProps<{
     class="md:hidden  py-3 rounded-b-2xl mb-2 bg-white sticky top-0 z-40 transition-all duration-300"
     :class="[{ 'max-md:shadow-lg bg-white! translate-y-0': y > 50 }, fixed && '-translate-y-full shadow-lg bg-white! fixed! w-full top-0 left-0 z-20']"
   >
-    <UContainer class="grid grid-cols-5 items-center gap-2">
-      <div class="col-span-1">
-        <slot name="left">
-          <UButton
-            icon="i-lucide-arrow-left"
-            size="xl"
-            class="rounded-full bg-muted"
-            variant="ghost"
-            @click="router.back()"
-          />
-        </slot>
+    <UContainer class="space-y-3">
+      <div class="grid grid-cols-5 items-center gap-2">
+        <div class="col-span-1">
+          <slot name="left">
+            <UButton
+              icon="i-lucide-arrow-left"
+              size="xl"
+              class="rounded-full bg-muted"
+              variant="ghost"
+              @click="router.back()"
+            />
+          </slot>
+        </div>
+        <div class="col-span-3">
+          <slot name="center">
+            <h1 class="text-xl sm:text-2xl text-black font-semibold text-center">
+              {{ title }}
+            </h1>
+          </slot>
+        </div>
+        <div class="col-span-1">
+          <slot name="right" />
+        </div>
       </div>
-      <div class="col-span-3">
-        <slot name="center">
-          <h1 class="text-xl sm:text-2xl text-black font-semibold text-center">
-            {{ title }}
-          </h1>
-        </slot>
-      </div>
-      <div class="col-span-1">
-        <slot name="right" />
+      <div v-if="$slots.content">
+        <slot name="content" />
       </div>
     </UContainer>
   </div>

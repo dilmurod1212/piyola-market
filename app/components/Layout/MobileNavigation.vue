@@ -30,12 +30,7 @@ const navItems = ref([
     key: 'profile',
     label: t('header.profile'),
     icon: shallowRef(IconProfile),
-    to: '/profile',
-    click: () => {
-      if (!authStore.user) {
-        authStore.openModal()
-      }
-    }
+    to: '/profile'
   }
 ])
 
@@ -60,7 +55,6 @@ const isActive = (item: typeof navItems.value[0]) => {
             ? 'text-primary-500'
             : 'text-neutral-500 dark:text-neutral-400 active:text-primary-500'
         ]"
-        @click="item.click"
       >
         <!-- Badge -->
         <span

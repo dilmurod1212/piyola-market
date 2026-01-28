@@ -2,10 +2,18 @@
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { formatAmount } from '~/utils'
 
+const { locale } = useI18n()
+
 interface Props {
   order: IOrderCreateResponse
 }
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const status = computed(() => ({
+  title: props.order.status?.title_b2c[locale.value],
+  color: props.order.status?.text_color,
+  bgColor: props.order.status?.bg_color
+}))
 </script>
 
 <template>
@@ -19,8 +27,9 @@ defineProps<Props>()
         <UBadge
           variant="outline"
           class="rounded-full px-4"
+          :style="{ color: status.color, backgroundColor: status.bgColor }"
         >
-          {{ order.status || 'Yaratilgan' }}
+          {{ status.title || 'Yaratilgan' }}
         </UBadge>
       </div>
       <div class="space-y-0.5">

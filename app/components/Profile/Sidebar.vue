@@ -4,7 +4,7 @@ import {
   ProfileIconOrder,
   ProfileIconProfileCard,
   ProfileIconLogout,
-  ProfileAvatarModal
+  ProfileAvatarModal, AppLogoutModal
 } from '#components'
 
 import { useAuthStore } from '~/stores/auth'
@@ -16,7 +16,6 @@ const commonStore = useCommonStore()
 const overlay = useOverlay()
 const { avatars } = storeToRefs(commonStore)
 
-const isLogoutModalOpen = ref(false)
 const user = computed(() => authStore.user)
 
 const navigations = ref([
@@ -38,15 +37,9 @@ const navigations = ref([
   {
     label: t('profile.logout'),
     icon: shallowRef(ProfileIconLogout),
-    onSelect: () => { isLogoutModalOpen.value = true }
+    onSelect: () => overlay.create(AppLogoutModal).open()
   }
 ])
-
-const handleLogout = () => {
-  authStore.logout()
-  isLogoutModalOpen.value = false
-  navigateTo(localePath('/'))
-}
 
 const openAvatarModal = () => {
   overlay.create(ProfileAvatarModal).open()
@@ -99,38 +92,5 @@ const openAvatarModal = () => {
         link: 'text-base px-4 py-3 gap-4 rounded-xl overflow-hidden'
       }"
     />
-    <UModal
-      v-model:open="isLogoutModalOpen"
-      :close="false"
-      class="rounded-3xl max-w-[410px]"
-    >
-      <template #body>
-        <div class="">
-          <h3 class="text-2xl font-semibold mb-5">
-            {{ t('profile.logout_confirm') }}
-          </h3>
-          <div class="flex justify-end gap-3 w-full">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              size="xl"
-              class="rounded-2xl h-14 flex justify-center flex-1 bg-secondary-300 font-bold"
-              @click="isLogoutModalOpen = false"
-            >
-              {{ $t('profile.logout_no') }}
-            </UButton>
-            <UButton
-              color="neutral"
-              variant="solid"
-              size="xl"
-              class="rounded-2xl h-14 flex-1 font-bold flex justify-center"
-              @click="handleLogout"
-            >
-              {{ $t('profile.logout_yes') }}
-            </UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
   </div>
 </template>

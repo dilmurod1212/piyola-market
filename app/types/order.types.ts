@@ -59,6 +59,35 @@ export interface OrderResponse {
   payment_url?: string
 }
 
+interface OrderStatus {
+  id: number
+  scope_id: number
+  code: string
+  title: {
+    en: string
+    ru: string
+    uz: string
+  }
+  title_b2c: {
+    en: string
+    ru: string
+    uz: string
+  }
+  color: string
+  text_color: string
+  bg_color: string
+  icon: string
+  is_final: boolean
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+  description: {
+    en: string
+    ru: string
+    uz: string
+  }
+}
 export interface IOrderCreateResponse {
   id: number
   user_id: number
@@ -101,6 +130,7 @@ export interface IOrderCreateResponse {
   updated_at: string
 
   items: IOrderItem[]
+  status?: OrderStatus
 }
 
 export interface IOrderItem {
