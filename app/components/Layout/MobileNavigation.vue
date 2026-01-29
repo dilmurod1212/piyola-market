@@ -78,7 +78,7 @@ const isActive = (item: typeof navItems.value[0]) => {
         <!-- Active Indicator -->
         <span
           v-if="isActive(item)"
-          class="absolute -bottom-0 w-12 h-1 bg-primary-500 rounded-t-full"
+          class="absolute bottom-0 w-12 h-1 bg-primary-500 rounded-t-full"
         />
       </NuxtLinkLocale>
     </div>

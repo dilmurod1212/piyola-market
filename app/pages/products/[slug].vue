@@ -63,7 +63,11 @@ const breadcrumbs = computed(() => {
 })
 
 definePageMeta({
-  layout: 'mobile'
+  layout: 'default',
+  layoutProps: {
+    showMobileHeader: false,
+    showMobileNavigation: false
+  }
 })
 useSeoMeta({
   'title': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
@@ -113,7 +117,7 @@ onMounted(() => {
     <!--    mobile -->
     <div
       v-if="product"
-      class="md:hidden"
+      class="md:hidden pb-16"
     >
       <UContainer class="bg-white py-4 sm:pt-6 rounded-b-2xl">
         <MobileProductGallery

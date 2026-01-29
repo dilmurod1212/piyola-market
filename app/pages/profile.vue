@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import Breadcrumbs from '~/components/App/Breadcrumbs.vue'
-import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const breakpoints = useBreakpoints(breakpointsTailwind)
-
-const isSmaller = breakpoints.smallerOrEqual('md')
 
 definePageMeta({
   middleware: ['checker'],
-  layout: isSmaller ? 'mobile' : 'default'
+  layout: 'default'
 })
 
 const breadcrumbs = computed(() => [

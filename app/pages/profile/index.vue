@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
-import { onBeforeMount } from '#imports'
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const localePath = useLocalePath()
@@ -8,10 +7,16 @@ const isSmaller = breakpoints.smallerOrEqual('md')
 
 definePageMeta({
   middleware: ['checker'],
-  layout: isSmaller ? 'mobile' : 'default'
+  layout: 'default',
+  layoutProps: {
+    showMobileHeader: false
+  }
 })
 
-onBeforeMount(() => {
+watch(() => isSmaller.value, (value) => {
+  if (!value) navigateTo(localePath('/profile/orders'))
+})
+onMounted(() => {
   if (!isSmaller.value) navigateTo(localePath('/profile/orders'))
 })
 </script>

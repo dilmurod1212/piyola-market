@@ -45,6 +45,7 @@ const handleProfileClick = () => {
 
 <template>
   <header
+    v-bind="$attrs"
     class="py-4 bg-white max-md:rounded-b-2xl sticky top-0 z-50 transition-all duration-300"
     :class="{ 'shadow-lg': y>50 }"
   >
@@ -112,7 +113,7 @@ const handleProfileClick = () => {
           <!-- Profile / Login -->
           <NuxtLinkLocale
             v-if="authStore.user"
-            :to="localePath('/profile')"
+            :to="localePath('/profile/orders')"
             class="flex flex-col items-center gap-1 min-w-8 lg:min-w-[60px] group transition-colors cursor-pointer"
           >
             <i
