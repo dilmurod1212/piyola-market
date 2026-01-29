@@ -4,9 +4,12 @@ import { useWindowScroll } from '@vueuse/core'
 const router = useRouter()
 const { y } = useWindowScroll()
 
+const localePath = useLocalePath()
+
 defineProps<{
   title?: string
   fixed?: boolean
+  leftBtnUrl?: string
 }>()
 </script>
 
@@ -24,7 +27,7 @@ defineProps<{
               size="xl"
               class="rounded-full bg-muted"
               variant="ghost"
-              @click="router.back()"
+              @click="leftBtnUrl ? navigateTo(localePath(leftBtnUrl)) : router.back()"
             />
           </slot>
         </div>

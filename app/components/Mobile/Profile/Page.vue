@@ -37,7 +37,8 @@ const userItems = ref([
   },
   {
     label: t('header.favorites'),
-    icon: 'i-heroicons-heart-solid'
+    icon: 'i-heroicons-heart-solid',
+    to: localePath('/favorites')
   },
   {
     label: t('profile.my_info'),

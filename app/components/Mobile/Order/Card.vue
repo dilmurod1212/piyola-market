@@ -3,9 +3,11 @@ import type { IOrderCreateResponse } from '~/types/order.types'
 import { formatAmount } from '~/utils'
 
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 
 interface Props {
   order: IOrderCreateResponse
+  tab: 'active' | 'finished'
 }
 const props = defineProps<Props>()
 
@@ -69,12 +71,21 @@ const productImages = computed(() => {
     <!-- Actions -->
     <div class="flex items-center gap-3 mt-4">
       <AppButton
+        v-if="tab === 'finished'"
         :label="$t('order.reorder')"
         block
         color="gray"
       />
       <AppButton
+        v-if="tab === 'finished'"
         :label="$t('order.view_details')"
+        :to="localePath(`/profile/orders/${order.id}`)"
+        block
+      />
+      <AppButton
+        v-if="tab === 'active'"
+        :label="$t('common.order_details')"
+        :to="localePath(`/profile/orders/${order.id}`)"
         block
       />
     </div>

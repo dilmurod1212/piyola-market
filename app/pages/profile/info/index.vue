@@ -165,7 +165,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="max-md:min-h-screen flex flex-col max-md:pb-2">
+  <div class="max-md:min-h-dvh flex flex-col max-md:pb-2">
     <MobilePageHeader
       :title="t('profile.info_title')"
       class="md:hidden"

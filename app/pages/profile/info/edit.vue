@@ -112,6 +112,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
       color: 'success'
     })
     authStore.setUser(res.user)
+    if (isSmaller.value) navigateTo(localePath('/profile/info'))
   } catch (e) {
     console.error(e)
     toast.add({ title: e?.message || t('common.error'), color: 'error' })
@@ -141,7 +142,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="max-md:bg-secondary-50 max-md:min-h-screen flex flex-col max-md:pb-2">
+  <div class="max-md:bg-secondary-50 max-md:min-h-dvh flex flex-col max-md:pb-2">
     <MobilePageHeader
       :title="t('common.edit_information')"
       class="md:hidden"
@@ -152,7 +153,7 @@ onMounted(() => {
           size="xl"
           class="rounded-full bg-muted"
           variant="ghost"
-          :to="localePath('/profile')"
+          :to="localePath('/profile/info')"
         />
       </template>
     </MobilePageHeader>

@@ -1,56 +1,85 @@
 <script setup lang="ts">
 import { useCommonStore } from '~/stores/common'
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 
 const { t } = useI18n()
 const commonStore = useCommonStore()
 const localePath = useLocalePath()
+const breakpoints = useBreakpoints(breakpointsTailwind)
+const isSmaller = breakpoints.smallerOrEqual('sm')
 
 await useAsyncData('favorites-list', () => commonStore.fetchFavorites())
 
 useHead({
   title: t('favorites.title') // TODO: Localize
 })
+definePageMeta({
+  layout: 'default',
+  layoutProps: {
+    showMobileNavigation: false,
+    showMobileHeader: false
+  }
+})
 </script>
 
 <template>
-  <UContainer class="py-10">
-    <h1 class="text-3xl font-bold dark:text-white mb-8">
-      {{ $t('favorites.title') }}
-    </h1>
-
-    <div
-      v-if="commonStore.favorites.length"
-      class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-y-8 gap-x-5"
+  <div>
+    <MobilePageHeader
+      :title="t('favorites.title')"
+      class="md:hidden"
     >
-      <ProductCard
-        v-for="product in commonStore.favorites"
-        :key="product.id"
-        :product="product"
-      />
-    </div>
+      <template #left>
+        <UButton
+          icon="i-lucide-arrow-left"
+          size="xl"
+          class="rounded-full bg-muted"
+          variant="ghost"
+          :to="localePath('/profile')"
+        />
+      </template>
+    </MobilePageHeader>
+    <UContainer class="py-4 sm:py-6 md:py-10 max-md:rounded-2xl max-md:bg-secondary-50">
+      <h1 class="text-3xl font-bold mb-8 max-md:hidden">
+        {{ t('favorites.title') }}
+      </h1>
 
-    <div
-      v-else
-      class="py-20 text-center"
-    >
-      <UIcon
-        name="i-heroicons-heart"
-        class="w-16 h-16 text-neutral-300 mb-4"
-      />
-      <h2 class="text-xl font-bold dark:text-white mb-2">
-        {{ $t('favorites.no_favorites') }}
-      </h2>
-      <p class="text-neutral-500 mb-6">
-        {{ $t('favorites.no_favorites_desc') }}
-      </p>
-      <UButton
-        :to="localePath('/')"
-        color="neutral"
-        variant="solid"
-        class=" text-white px-8 h-12 rounded-xl"
+      <div
+        v-if="commonStore.favorites.length"
+        class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 sm:gap-3 md:gap-4 lg:gap-5"
       >
-        {{ $t('favorites.start_shopping') }}
-      </UButton>
-    </div>
-  </UContainer>
+        <ProductCard
+          v-for="product in commonStore.favorites"
+          :key="product.id"
+          :product="product"
+        />
+      </div>
+
+      <div
+        v-else
+        class="py-10 text-center"
+      >
+        <div class="w-full">
+          <img
+            class="mx-auto mb-4"
+            src="/shape/empty-favorites.svg"
+            alt="Empty favorites"
+          >
+        </div>
+        <h2 class="text-xl font-bold dark:text-white mb-2">
+          {{ $t('favorites.no_favorites') }}
+        </h2>
+        <p class="text-neutral-500 mb-6">
+          {{ $t('common.add_to_favorites_hint') }}
+        </p>
+        <div>
+          <AppButton
+            :label="$t('common.go_to_catalog')"
+            class="inline-flex min-w-40"
+            :to="localePath('/')"
+            :block="isSmaller"
+          />
+        </div>
+      </div>
+    </UContainer>
+  </div>
 </template>

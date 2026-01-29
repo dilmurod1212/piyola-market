@@ -20,7 +20,7 @@ const breadcrumbs = computed(() => [
     <div class="md:hidden w-full">
       <NuxtPage />
     </div>
-    <div class="max-md:hidden py-6 bg-muted min-h-screen">
+    <div class="max-md:hidden py-6 bg-muted min-h-dvh">
       <UContainer class=" ">
         <div class="pb-5">
           <Breadcrumbs

@@ -9,7 +9,7 @@ const items = ref([
 </script>
 
 <template>
-  <div class="min-h-screen bg-muted py-4 md:py-6">
+  <div class="min-h-dvh bg-muted py-4 md:py-6">
     <UContainer>
       <AppBreadcrumbs :items="items" />
 

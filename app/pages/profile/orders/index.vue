@@ -118,7 +118,7 @@ useIntersectionObserver(
         >
           <MobileOrderCard
             v-for="order in orders"
-            v-bind="{ order }"
+            v-bind="{ order, tab: activeTab }"
             :key="`order-card-${order.id}`"
           />
           <template v-if="isLoading">

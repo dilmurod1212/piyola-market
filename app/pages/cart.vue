@@ -167,7 +167,7 @@ watch(availableDurations, (durations) => {
 </script>
 
 <template>
-  <div class="bg-muted min-h-screen py-6">
+  <div class="bg-muted min-h-dvh py-6">
     <UContainer>
       <div class="mb-5">
         <Breadcrumbs

@@ -9,7 +9,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="bg-white min-h-[calc(100dvh-145px)] md:min-h-screen rounded-t-2xl mt-2">
+  <div class="bg-white min-h-[calc(100dvh-145px)] md:min-h-dvh rounded-t-2xl mt-2">
     <UContainer class="p-4 grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-4 lg:gap-6  size-full">
       <template v-if="commonStore.categoriesLoading">
         <USkeleton

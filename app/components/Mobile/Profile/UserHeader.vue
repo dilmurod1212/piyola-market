@@ -50,7 +50,7 @@ const openAvatarModal = () => {
         >
           <div
             v-if="isVertical"
-            class="absolute bottom-0 right-0 border border-white w-6 h-6 rounded-full bg-gray z-40 flex justify-center items-center cursor-pointer"
+            class="absolute bottom-0 right-0 border border-white w-6 h-6 rounded-full bg-gray z-20 flex justify-center items-center cursor-pointer"
             @click="openAvatarModal"
           >
             <span class="text-sm text-white">
