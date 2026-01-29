@@ -5,7 +5,7 @@ const showHeader = computed(() => route.meta.layoutProps?.showMobileHeader ?? tr
 </script>
 
 <template>
-  <div class="flex flex-col max-md:min-h-screen max-max:bg-gray-50">
+  <div class="flex flex-col max-md:min-h-screen max-md:bg-gray-50">
     <LayoutHeader :class="{ 'max-md:hidden!': !showHeader }" />
     <div
       class="max-md:grow h-full md:min-h-screen "

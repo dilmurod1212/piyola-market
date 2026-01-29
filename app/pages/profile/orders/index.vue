@@ -2,19 +2,18 @@
 import type { TabsItem } from '@nuxt/ui'
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { OrderService } from '~/services/order.api'
-import { breakpointsTailwind, useBreakpoints, useIntersectionObserver } from '@vueuse/core'
+import { useIntersectionObserver } from '@vueuse/core'
 import { ProfileIconOrder } from '#components'
 
-const breakpoints = useBreakpoints(breakpointsTailwind)
 const localePath = useLocalePath()
-const isSmaller = breakpoints.smallerOrEqual('md')
 
 const { t } = useI18n()
 definePageMeta({
   middleware: ['checker'],
-  layout: isSmaller ? 'mobile' : 'default',
+  layout: 'default',
   layoutProps: {
-    showMobileNavigation: false
+    showMobileNavigation: false,
+    showMobileHeader: false
   }
 })
 

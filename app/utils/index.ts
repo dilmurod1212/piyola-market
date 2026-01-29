@@ -1,3 +1,6 @@
+export const placeholderImg
+  = 'data:image/webp;base64,UklGRpgBAABXRUJQVlA4IIwBAAAQCgCdASpoAJEAAAAAJaW7hdJCJbrcA9K2doMnjTaJjTaJiW8SDws7CiUgcATXOyqJNEx7pJs+NPcfehP31Q463102MRVreQ3U7njS16fMnjTaJjTaJjTVgAD+//u8iQDUaEFdtPGABiN//FGi1ysUdI2aGkuQkTKM+zDKaeKj1BSdj83MZwb3xRg7+CsWDzA4iJRhYr+AQqm5+o+6/pTNS8zlOTGkHzPjOpx1fobhvf7305kPVb+F8QiV0kMttk3ja06CaGxk7hp+lKD/gT4p87L1QSD/gnaDTCG/Ad52WY7/5uaNwHNJriTDIbj7/Pin/h3n5nrpkiDSY5CYS7LGE0x+XNJuIigAj0dlbe4B/DQeU3ZpSTBafFosxWtFgKuis4waTSM0b3+Bx9ANBgDgCJNj8e9TnpQaCOoyPsX1FfaPcCq+jGq+Xdzt8R1WYCfqqtCjgettEYe+wAVy/tP9jlWbiU+TXA/8aDn69zBHM3g+rehyiw7glVseGiUq1dt51HAYPi4uAAAAAAA='
+
 export function cleanHTMLContent(htmlString: string) {
   if (!htmlString) return ''
 

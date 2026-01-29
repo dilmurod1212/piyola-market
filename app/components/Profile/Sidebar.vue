@@ -71,7 +71,7 @@ const openAvatarModal = () => {
           <NuxtImg
             v-if="user?.avatar_icon && Object.hasOwn(avatars, user.avatar_icon)"
             :src="avatars[user.avatar_icon]"
-            class="rounded-full"
+            class="rounded-full max-w-[70%]"
           />
           <NuxtImg
             v-else-if="user?.avatar"
