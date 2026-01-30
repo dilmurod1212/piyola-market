@@ -26,6 +26,9 @@ const status = computed(() => ({
 const productImages = computed(() => {
   return props.order.items?.slice(0, 1).map(item => item.product?.product_images[0]) || []
 })
+const handleNavigate = (id: number) => {
+  navigateTo({ query: { status: props.tab }, path: localePath(`/profile/orders/${id}`) })
+}
 </script>
 
 <template>
@@ -79,14 +82,14 @@ const productImages = computed(() => {
       <AppButton
         v-if="tab === 'finished'"
         :label="$t('order.view_details')"
-        :to="localePath(`/profile/orders/${order.id}`)"
         block
+        @click="handleNavigate(order.id) "
       />
       <AppButton
         v-if="tab === 'active'"
         :label="$t('common.order_details')"
-        :to="localePath(`/profile/orders/${order.id}`)"
         block
+        @click="handleNavigate(order.id)"
       />
     </div>
   </UContainer>

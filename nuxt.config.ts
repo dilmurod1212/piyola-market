@@ -41,8 +41,13 @@ export default defineNuxtConfig({
     '/**/*.jpg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }
   },
-
   compatibilityDate: '2025-01-15',
+
+  vite: {
+    server: {
+      allowedHosts: true
+    }
+  },
   dayjs: {
     locales: ['ru', 'en'],
     plugins: ['relativeTime', 'utc', 'timezone'],

@@ -53,3 +53,13 @@
 button {
   cursor: pointer;
 }
+
+.flex-center {
+  @apply flex justify-center items-center;
+}
+.flex-center-between {
+  @apply flex justify-between items-center;
+}
+.flex-y-center {
+  @apply flex items-center;
+}
