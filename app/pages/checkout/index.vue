@@ -97,6 +97,15 @@ watch(() => state.region, async (newRegionId) => {
   }
 })
 
+definePageMeta({
+  middleware: ['checker'],
+  layout: 'default',
+  layoutProps: {
+    showMobileNavigation: false,
+    showMobileHeader: false
+  }
+})
+
 onMounted(async () => {
   const data = getCheckoutPayload()
   if (!data || !data.items.length) {
@@ -185,115 +194,120 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <div class="bg-muted min-h-dvh py-6">
-    <UContainer>
-      <div class="mb-5">
-        <Breadcrumbs
-          :items="items"
-        />
-      </div>
-      <div
-        v-if="payload"
-        class="flex max-lg:flex-col gap-5"
-      >
-        <UForm
-          ref="checkoutForm"
-          class="w-full"
-          :schema="schema"
-          :state="state"
-          @submit="onSubmit"
-        >
-          <div
-            class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full"
-          >
-            <h2 class="text-xl font-bold">
-              {{ $t('checkout.receiver') }}
-            </h2>
-            <div class="mt-4">
-              <CheckoutFormInput
-                v-model="state.fullName"
-                :label="$t('checkout.full_name')"
-                name="fullName"
-              />
-            </div>
-          </div>
-          <div
-            class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full my-4"
-          >
-            <h2 class="text-xl font-bold">
-              {{ $t('checkout.delivery_address') }}
-            </h2>
-            <div class="grid grid-cols-2 gap-5 mt-4">
-              <!-- Region Select -->
-              <UFormField
-                name="region"
-                :label="$t('checkout.region')"
-                :ui="{ label: 'text-base' }"
-              >
-                <USelectMenu
-                  v-model="state.region"
-                  :search-input="{
-                    placeholder: $t('common.search')
-                  }"
-                  :items="regions"
-                  value-key="id"
-                  label-key="name.uz"
-                  :placeholder="$t('checkout.region_placeholder')"
-                  class="w-full"
-                  variant="none"
-                  :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
-                />
-              </UFormField>
-
-              <!-- District Select -->
-              <UFormField
-                name="district"
-                :label="$t('checkout.district')"
-                :ui="{ label: 'text-base' }"
-              >
-                <USelectMenu
-                  v-model="state.district"
-                  :items="districts"
-                  :search-input="{
-                    placeholder: $t('common.search')
-                  }"
-                  value-key="id"
-                  label-key="name.uz"
-                  :placeholder="$t('checkout.district_placeholder')"
-                  class="w-full"
-                  :disabled="!state.region"
-                  variant="none"
-                  :ui="{ base: 'rounded-2xl p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
-                />
-              </UFormField>
-
-              <CheckoutFormInput
-                v-model="state.address"
-                :label="$t('checkout.address')"
-                name="address"
-                class="col-span-2"
-              />
-            </div>
-          </div>
-          <CheckoutPaymentTypeSection
-            v-if="paymentProviders?.length"
-            v-model:type="state.paymentType"
-            :amount="totalPrice"
-            :installment="payload!.installment"
-            :providers="paymentProviders"
-            @update:installment="val => payload!.installment = val"
+  <div>
+    <MobilePageHeader :title="t('common.order')" />
+    <div class="bg-muted min-h-dvh md:py-6">
+      <UContainer class="max-md:px-0!">
+        <div class="mb-5 max-md:hidden">
+          <Breadcrumbs
+            :items="items"
           />
-        </UForm>
-        <CheckoutSidebar
-          :count="totalItems"
-          :subtotal="subtotal"
-          :discount="discount"
-          :total="totalPrice"
-          :loading="loading"
-          :payment-type="state.paymentType"
-          @submit="checkoutForm?.submit()"
-        />
-      </div>
-    </UContainer>
+        </div>
+        <div
+          v-if="payload"
+          class="flex max-lg:flex-col gap-2 md:gap-3 lg:gap-5"
+        >
+          <UForm
+            ref="checkoutForm"
+            class="w-full"
+            :schema="schema"
+            :state="state"
+            @submit="onSubmit"
+          >
+            <div
+              class="p-4 sm:p-6 rounded-3xl bg-secondary-50 w-full"
+            >
+              <h2 class="text-xl font-bold">
+                {{ $t('checkout.receiver') }}
+              </h2>
+              <div class="mt-4">
+                <CheckoutFormInput
+                  v-model="state.fullName"
+                  :label="$t('checkout.full_name')"
+                  name="fullName"
+                />
+              </div>
+            </div>
+            <div
+              class="p-4 sm:p-6 rounded-3xl bg-secondary-50 w-full my-2 md:my-4"
+            >
+              <h2 class="text-xl font-bold">
+                {{ $t('checkout.delivery_address') }}
+              </h2>
+              <div class="grid grid-cols-2 gap-4 md:gap-5 mt-4">
+                <!-- Region Select -->
+                <UFormField
+                  name="region"
+                  :label="$t('checkout.region')"
+                  class="max-md:col-span-2"
+                  :ui="{ label: 'text-base' }"
+                >
+                  <USelectMenu
+                    v-model="state.region"
+                    :search-input="{
+                      placeholder: $t('common.search')
+                    }"
+                    :items="regions"
+                    value-key="id"
+                    label-key="name.uz"
+                    :placeholder="$t('checkout.region_placeholder')"
+                    class="w-full"
+                    variant="none"
+                    :ui="{ base: 'rounded-2xl p-3 md:p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+                  />
+                </UFormField>
+
+                <!-- District Select -->
+                <UFormField
+                  name="district"
+                  :label="$t('checkout.district')"
+                  class="max-md:col-span-2"
+                  :ui="{ label: 'text-base' }"
+                >
+                  <USelectMenu
+                    v-model="state.district"
+                    :items="districts"
+                    :search-input="{
+                      placeholder: $t('common.search')
+                    }"
+                    value-key="id"
+                    label-key="name.uz"
+                    :placeholder="$t('checkout.district_placeholder')"
+                    class="w-full"
+                    :disabled="!state.region"
+                    variant="none"
+                    :ui="{ base: 'rounded-2xl p-3 md:p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+                  />
+                </UFormField>
+
+                <CheckoutFormInput
+                  v-model="state.address"
+                  :label="$t('checkout.address')"
+                  name="address"
+                  class="col-span-2"
+                />
+              </div>
+            </div>
+            <CheckoutPaymentTypeSection
+              v-if="paymentProviders?.length"
+              v-model:type="state.paymentType"
+              :amount="totalPrice"
+              :installment="payload!.installment"
+              :providers="paymentProviders"
+              @update:installment="val => payload!.installment = val"
+            />
+          </UForm>
+          <CheckoutSidebar
+            :count="totalItems"
+            :subtotal="subtotal"
+            :discount="discount"
+            :total="totalPrice"
+            :loading="loading"
+            :payment-type="state.paymentType"
+            @submit="checkoutForm?.submit()"
+          />
+        </div>
+      </UContainer>
+    </div>
   </div>
 </template>

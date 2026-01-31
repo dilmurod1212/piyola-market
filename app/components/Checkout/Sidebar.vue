@@ -30,7 +30,7 @@ const handleClick = () => {
 
 <template>
   <div class="lg:max-w-[400px] w-full flex-shrink-0 h-fit lg:sticky top-20">
-    <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
+    <div class="p-4 sm:p-6 rounded-3xl bg-secondary-50">
       <!-- Promo code -->
       <CheckoutFormInput
         v-model="promoCode"
@@ -76,15 +76,15 @@ const handleClick = () => {
     </div>
 
     <!-- Submit button -->
-    <UButton
-      color="neutral"
-      class="w-full justify-center bg-black! text-white rounded-2xl h-12 text-base mt-4"
-      size="lg"
-      trailing-icon="i-lucide-arrow-right"
-      :loading="loading"
-      @click="handleClick"
-    >
-      {{ buttonLabel }}
-    </UButton>
+    <div class="p-4 sm:p-6 md:px-0 max-md:bg-white max-md:mt-2 max-md:rounded-t-2xl">
+      <AppButton
+        class="w-full justify-center"
+        trailing-icon="i-lucide-arrow-right"
+        :loading="loading"
+        @click="handleClick"
+      >
+        {{ buttonLabel }}
+      </AppButton>
+    </div>
   </div>
 </template>

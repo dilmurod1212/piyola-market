@@ -60,16 +60,27 @@ const formatPrice = (value: number) => {
         class="h-full relative z-0"
       >
         <div class="w-full h-full rounded-xl overflow-hidden">
-          <img
+          <NuxtImg
             :src="item as string"
             :alt="(props.product?.name as any)[locale]"
+            :placeholder="placeholderImg"
             class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             loading="lazy"
             decoding="async"
             width="232"
             height="309"
             sizes="160px md:200px lg:232px"
-          >
+          />
+          <!--          <img -->
+          <!--            :src="item as string" -->
+          <!--            :alt="(props.product?.name as any)[locale]" -->
+          <!--            class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" -->
+          <!--            loading="lazy" -->
+          <!--            decoding="async" -->
+          <!--            width="232" -->
+          <!--            height="309" -->
+          <!--            sizes="160px md:200px lg:232px" -->
+          <!--          > -->
         </div>
       </UCarousel>
       <button

@@ -13,5 +13,7 @@ withDefaults(defineProps<Props>(), {
     :variant="color === 'black' ? 'solid' : 'ghost'"
     :class="[{ 'bg-secondary-300': color === 'gray' }]"
     class="h-12 md:h-14 flex justify-center rounded-2xl sm:min-w-40 disabled:cursor-not-allowed!"
-  />
+  >
+    <slot />
+  </UButton>
 </template>

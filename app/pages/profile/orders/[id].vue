@@ -2,6 +2,7 @@
 import { OrderService } from '~/services/order.api'
 import type { IOrderCreateResponse, IOrderDetail } from '~/types/order.types'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
+import { IconMicrophone } from '#components'
 
 const localePath = useLocalePath()
 const { t } = useI18n()
@@ -233,7 +234,8 @@ async function processOrder(data: IOrderDetail) {
         Buyurtma bilan bog’liq muammoga duch keldizmi? U holda qo’llab-quvvatlash bo’limi bilan bog’laning
       </p>
       <AppButton
-        :label="t('common.leave_review')"
+        label="Qo’llab-quvvatlash"
+        :icon="IconMicrophone"
         color="gray"
         class="mt-3"
         block
@@ -245,6 +247,7 @@ async function processOrder(data: IOrderDetail) {
     >
       <AppButton
         :label="t('common.leave_review')"
+        :to="`/profile/comments/${order?.id}`"
         color="gray"
         block
       />

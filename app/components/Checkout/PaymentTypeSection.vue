@@ -58,7 +58,7 @@ const openModal = () => {
 </script>
 
 <template>
-  <div class="p-4 md:p-6 rounded-3xl bg-secondary-50 w-full">
+  <div class="p-4 sm:p-6 rounded-3xl bg-secondary-50 w-full">
     <!-- Payment type -->
     <h2 class="text-xl font-bold">
       {{ t('checkout.payment_type') }}
@@ -71,25 +71,25 @@ const openModal = () => {
         class="mt-4"
         orientation="horizontal"
         :ui="{
-          fieldset: 'grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5',
-          item: 'w-full pr-6 rounded-2xl bg-gray-50 border-2 transition-all border-transparent',
-          container: 'hidden'
+          fieldset: 'grid sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5',
+          item: 'w-full sm:pr-6 rounded-2xl bg-gray-50 border-2 transition-all border-transparent',
+          container: 'sm:hidden my-auto'
         }"
         :items="providers"
         value-key="code"
       >
         <template #label="{ item }">
-          <div class="h-12 w-full mx-auto flex justify-center items-center">
+          <div class=" w-full sm:mx-auto max-sm:flex-row-reverse flex flex-col justify-between items-center">
             <img
               v-if="item.logo"
               :src="item.logo"
               :alt="item.name[locale]"
-              class="h-8 w-[110px] object-contain"
+              class="h-6 sm:h-8 max-w-[110px] object-contain sm:h-12 my-auto"
             >
+            <p class="sm:mt-1 leading-6 font-base">
+              {{ item.name[locale] }}
+            </p>
           </div>
-          <p class="mt-2.5 leading-6 text-center">
-            {{ item.name[locale] }}
-          </p>
         </template>
       </URadioGroup>
     </UFormField>
@@ -104,17 +104,16 @@ const openModal = () => {
           {{ t('checkout.installment_title') }}
         </h2>
 
-        <UButton
-          class="rounded-xl px-6"
-          size="lg"
-          variant="soft"
+        <AppButton
+          class="max-md:hidden max-h-9! px-6"
+          color="gray"
           :label="t('checkout.change_installment')"
           @click="openModal"
         />
       </div>
 
       <div
-        class="mt-3 rounded-2xl px-4 py-3 border border-gray-50 grid grid-cols-2 md:grid-cols-4 gap-4"
+        class="mt-3 rounded-2xl px-4 py-3 border border-gray-50 grid grid-cols-2 md:grid-cols-4 gap-4 gap-y-1"
       >
         <div class="space-y-1">
           <span class="font-normal text-sm text-gray leading-5">
@@ -154,6 +153,12 @@ const openModal = () => {
           </p>
         </div>
       </div>
+      <AppButton
+        class="md:hidden w-full mt-3 "
+        color="gray"
+        :label="t('checkout.change_installment')"
+        @click="openModal"
+      />
     </div>
 
     <InstallmentModal
