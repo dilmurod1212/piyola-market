@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useIntersectionObserver } from '@vueuse/core'
+import { useIntersectionObserver, useWindowScroll } from '@vueuse/core'
 import { ProductService } from '~/services/product.api'
 import type { IFilterOptions, Product } from '~/types/product.types'
 import { CommonService } from '~/services/common.api'
@@ -10,12 +10,14 @@ const router = useRouter()
 const { locale } = useI18n()
 const commonStore = useCommonStore()
 const localePath = useLocalePath()
+const { y } = useWindowScroll()
 
 const slug = computed(() => route.params.category as string)
 
 const category = ref<Category | null>(null)
 const products = ref<Product[]>([])
 const loading = ref(true)
+const isOpenDrawer = ref(false)
 const total = ref(0)
 const lastPage = ref(1)
 const page = ref(1)
@@ -30,6 +32,11 @@ const filterForm = ref({
 })
 
 const loadMoreTarget = ref<HTMLElement | null>(null)
+definePageMeta({
+  layoutProps: {
+    showMobileHeader: false
+  }
+})
 
 const handleCategoryChange = (id: number | null) => {
   if (!id) return
@@ -226,66 +233,113 @@ useIntersectionObserver(
 </script>
 
 <template>
-  <UContainer class="py-6">
-    <AppBreadcrumbs
-      :items="breadcrumbs"
-    />
-    <div class="flex items-center justify-between mb-6 mt-4">
-      <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
-        {{ category?.name[locale] || 'Products' }}
-        <span class="text-[#8F8FA1]  font-normal text-sm">
-          {{ $t('product.showing', { current: products.length, total }) }}
-        </span>
-      </h1>
-    </div>
-    <div class="sticky bg-white top-[70px] z-40  -mx-4 px-4 md:mx-0 md:px-0 mb-6">
-      <ProductFilterBar
-        :category-id="categoryId"
-        :options="filterOptions"
-        :initial-brands="filterForm.brand_id"
-        :initial-attributes="filterForm.attributes"
-        :initial-price="{ min: filterForm.min_price || null, max: filterForm.max_price || null }"
-        :initial-sort="filterForm.sort"
-        @update:category-id="handleCategoryChange"
-        @filter:brands="(ids) => applyFilters({ brand_id: ids })"
-        @filter:attributes="(attrs) => applyFilters({ attributes: attrs })"
-        @filter:price="(range) => applyFilters({ min_price: range.min || 0, max_price: range.max || 0 })"
-        @filter:sort="(s) => applyFilters({ sort: s })"
-      />
-    </div>
-    <!-- Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
-      <!-- Reuse existing product card -->
-      <ProductCard
-        v-for="product in products"
-        :key="product.id"
-        :product="product"
-      />
-
-      <!-- Skeletons for loading more -->
-      <template v-if="loading">
-        <ProductCardSkeleton
-          v-for="i in 8"
-          :key="i"
-        />
-      </template>
+  <div class="relative">
+    <!-- Mobile Header - sticky -->
+    <div class="md:hidden sticky top-0 z-50">
+      <MobilePageHeader
+        :title="category?.name[locale] || 'Products'"
+      >
+        <template #right>
+          <UButton
+            icon="i-heroicons-adjustments-horizontal"
+            size="xl"
+            class="rounded-full bg-muted"
+            variant="ghost"
+            @click="isOpenDrawer = true"
+          />
+        </template>
+        <template #content>
+          <div>
+            <MobileSearch />
+          </div>
+          <ProductFilterBar
+            v-model:open="isOpenDrawer"
+            class="flex-nowrap!"
+            :category-id="categoryId"
+            :options="filterOptions"
+            :initial-brands="filterForm.brand_id"
+            :initial-attributes="filterForm.attributes"
+            :initial-price="{ min: filterForm.min_price || null, max: filterForm.max_price || null }"
+            :initial-sort="filterForm.sort"
+            @update:category-id="handleCategoryChange"
+            @filter:brands="(ids) => applyFilters({ brand_id: ids })"
+            @filter:attributes="(attrs) => applyFilters({ attributes: attrs })"
+            @filter:price="(range) => applyFilters({ min_price: range.min || 0, max_price: range.max || 0 })"
+            @filter:sort="(s) => applyFilters({ sort: s })"
+          />
+        </template>
+      </MobilePageHeader>
     </div>
 
-    <!-- Empty State -->
-    <div
-      v-if="!loading && !products.length"
-      class="flex flex-col items-center justify-center py-20 text-center"
-    >
-      <UIcon
-        name="i-heroicons-shopping-bag"
-        class="w-16 h-16 text-neutral-300 mb-4"
-      />
-      <h2 class="text-xl font-bold dark:text-white mb-2">
-        No products found
-      </h2>
-      <p class="text-neutral-500">
-        Try adjusting your filters.
-      </p>
+    <div class="md:py-6">
+      <!-- Desktop: Breadcrumbs & Title -->
+      <UContainer class="hidden md:block">
+        <AppBreadcrumbs :items="breadcrumbs" />
+        <div class="flex items-center justify-between mb-6 mt-4">
+          <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
+            {{ category?.name[locale] || 'Products' }}
+            <span class="text-[#8F8FA1] font-normal text-sm">
+              {{ $t('product.showing', { current: products.length, total }) }}
+            </span>
+          </h1>
+        </div>
+      </UContainer>
+
+      <!-- Desktop: Filter Bar - sticky -->
+      <div
+        class="hidden md:block sticky top-[70px] z-50 bg-white transition-all duration-300"
+        :class="{ 'shadow-lg': y > 150 }"
+      >
+        <UContainer class="py-3">
+          <ProductFilterBar
+            :category-id="categoryId"
+            :options="filterOptions"
+            :initial-brands="filterForm.brand_id"
+            :initial-attributes="filterForm.attributes"
+            :initial-price="{ min: filterForm.min_price || null, max: filterForm.max_price || null }"
+            :initial-sort="filterForm.sort"
+            @update:category-id="handleCategoryChange"
+            @filter:brands="(ids) => applyFilters({ brand_id: ids })"
+            @filter:attributes="(attrs) => applyFilters({ attributes: attrs })"
+            @filter:price="(range) => applyFilters({ min_price: range.min || 0, max_price: range.max || 0 })"
+            @filter:sort="(s) => applyFilters({ sort: s })"
+          />
+        </UContainer>
+      </div>
+
+      <!-- Products Grid -->
+      <UContainer class="max-md:bg-white py-4 sm:py-6 md:py-0 max-md:rounded-2xl">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
+          <ProductCard
+            v-for="product in products"
+            :key="product.id"
+            :product="product"
+          />
+          <template v-if="loading">
+            <ProductCardSkeleton
+              v-for="i in 8"
+              :key="i"
+            />
+          </template>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          v-if="!loading && !products.length"
+          class="flex flex-col items-center justify-center py-20 text-center"
+        >
+          <UIcon
+            name="i-heroicons-shopping-bag"
+            class="w-16 h-16 text-neutral-300 mb-4"
+          />
+          <h2 class="text-xl font-bold dark:text-white mb-2">
+            No products found
+          </h2>
+          <p class="text-neutral-500">
+            Try adjusting your filters.
+          </p>
+        </div>
+      </UContainer>
     </div>
 
     <!-- Infinite Scroll Trigger -->
@@ -293,5 +347,5 @@ useIntersectionObserver(
       ref="loadMoreTarget"
       class="h-10 mt-8"
     />
-  </UContainer>
+  </div>
 </template>

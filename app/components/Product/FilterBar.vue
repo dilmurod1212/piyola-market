@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import type { IFilterOptions } from '~/types/product.types'
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
+
+const breakpoints = useBreakpoints(breakpointsTailwind)
+const isSmaller = breakpoints.smallerOrEqual('md')
 
 const props = defineProps<{
   categoryId: number | null
@@ -38,7 +42,7 @@ const drawerAttributes = ref<number[]>([])
 const drawerPriceMin = ref<number | null>(null)
 const drawerPriceMax = ref<number | null>(null)
 
-const isDrawerOpen = ref(false)
+const isDrawerOpen = defineModel<boolean>('open', { default: false })
 
 // Sync Active -> Drawer when opening
 watch(isDrawerOpen, (isOpen) => {
@@ -104,19 +108,21 @@ const selectCategory = (categorySlug: string) => {
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2 py-4 overflow-x-auto no-scrollbar">
+  <div class="flex flex-wrap items-center gap-2 pt-3 md:py-4 overflow-x-auto no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
     <!-- Sort -->
     <!-- Sort -->
     <UPopover :ui="{ content: 'rounded-[16px]' }">
       <UButton
-        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
+        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2 "
         :class="selectedSort !== 'popular' ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
       >
         <UIcon
           name="i-heroicons-arrows-up-down"
           class="w-5 h-5"
         />
-        {{ selectedSort === 'popular' ? $t('filters.sort_by_price') : selectedSort }}
+        <p class="w-max">
+          {{ selectedSort === 'popular' ? $t('filters.sort_by_price') : selectedSort }}
+        </p>
       </UButton>
       <template #content>
         <div class="p-4 w-60">
@@ -139,7 +145,7 @@ const selectCategory = (categorySlug: string) => {
     <UButton
       icon="i-heroicons-adjustments-horizontal"
       :label="$t('filters.filter')"
-      class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 border-none shadow-none"
+      class="max-md:hidden rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 border-none shadow-none"
       @click="isDrawerOpen = true"
     />
 
@@ -152,7 +158,7 @@ const selectCategory = (categorySlug: string) => {
       <UButton
         :label="$t('filters.clothes_type')"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
+        class="rounded-[12px] px-4 py-1 md:py-2 text-base z-10 leading-6 font-medium border-none shadow-none"
         :class="categoryId ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
       />
       <template #content>
@@ -179,7 +185,7 @@ const selectCategory = (categorySlug: string) => {
         color="neutral"
         :label="$t('filters.price')"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
+        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
         :class="appliedPrice ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
       />
       <template #content="{ close }">
@@ -226,7 +232,7 @@ const selectCategory = (categorySlug: string) => {
             color="neutral"
             :label="attr.name[locale]"
             trailing-icon="i-heroicons-chevron-down-20-solid"
-            class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none text-capitalize"
+            class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none text-capitalize"
             :class="attr.items.some(item => selectedAttributes.includes(item.id)) ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
           />
           <template #content>
@@ -270,7 +276,7 @@ const selectCategory = (categorySlug: string) => {
         color="neutral"
         :label="label"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium text-[#010101] bg-neutral-100 hover:bg-neutral-200 border-none shadow-none"
+        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium text-[#010101] bg-neutral-100 hover:bg-neutral-200 border-none shadow-none"
       />
     </template>
 
@@ -283,7 +289,7 @@ const selectCategory = (categorySlug: string) => {
       <UButton
         :label="$t('filters.brands')"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
+        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
         :class="selectedBrands.length > 0 ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
       />
       <template #content>
@@ -321,15 +327,16 @@ const selectCategory = (categorySlug: string) => {
 
     <UDrawer
       v-model:open="isDrawerOpen"
-      direction="right"
-      :handle="false"
+      :direction="isSmaller ? 'bottom' : 'right'"
+      :handle="isSmaller"
       :ui="{
-        content: 'max-w-[400px] w-full h-full bg-[#F6F6F9]! flex flex-col',
+        content: 'md:max-w-[400px] w-full h-full flex flex-col',
         container: 'p-0 m-0 h-full gap-2',
-        header: 'bg-white rounded-b-[24px] px-8 py-6',
-        body: 'flex-1 grow overflow-y-auto',
-        footer: 'bg-white rounded-t-[24px] px-8 py-6',
+        header: 'bg-white rounded-b-[24px] p-4 sm:p-6 ',
+        body: 'flex-1 grow overflow-y-auto bg-muted py-2',
+        footer: 'bg-white rounded-t-[24px] p-4 sm:p-6',
         overlay: 'bg-black/50'
+
       }"
     >
       <template #header>
@@ -338,6 +345,7 @@ const selectCategory = (categorySlug: string) => {
             {{ $t('filters.filter') }}
           </h2>
           <UButton
+            v-if="!isSmaller"
             color="neutral"
             variant="ghost"
             icon="i-heroicons-x-mark-20-solid"
@@ -350,7 +358,7 @@ const selectCategory = (categorySlug: string) => {
       <template #body>
         <div class="space-y-2">
           <!-- Price -->
-          <div class="rounded-[24px] bg-white px-6 py-4">
+          <div class="rounded-[24px] bg-white p-4 sm:p-6">
             <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
               {{ $t('filters.price_range') }}
             </h3>
@@ -391,7 +399,7 @@ const selectCategory = (categorySlug: string) => {
           <!-- Categories -->
           <div
             v-if="options?.categories?.length"
-            class="rounded-[24px] bg-white px-6 py-4"
+            class="rounded-[24px] bg-white p-4 sm:p-6"
           >
             <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
               {{ $t('filters.categories') }}
@@ -405,7 +413,7 @@ const selectCategory = (categorySlug: string) => {
                   <button
                     v-for="sub in cat.children"
                     :key="sub.id"
-                    class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
+                    class="block w-full text-left text-sm py-1 md:py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
                     :class="{ 'font-semibold text-primary-500': categoryId === sub.id, 'text-neutral-600 dark:text-neutral-400': categoryId !== sub.id }"
                     @click="selectCategory(sub.slug)"
                   >
@@ -414,7 +422,7 @@ const selectCategory = (categorySlug: string) => {
                 </template>
                 <template v-else>
                   <button
-                    class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
+                    class="block w-full text-left text-sm py-1 md:py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
                     :class="{ 'font-semibold text-primary-500': categoryId === cat.id, 'text-neutral-600 dark:text-neutral-400': categoryId !== cat.id }"
                     @click="selectCategory(cat.slug)"
                   >
@@ -432,7 +440,7 @@ const selectCategory = (categorySlug: string) => {
             <div
               v-for="attr in options.attributes"
               :key="attr.id"
-              class="rounded-[24px] bg-white px-6 py-4"
+              class="rounded-[24px] bg-white p-4 sm:p-6"
             >
               <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white capitalize">
                 {{ attr.name[locale] }}
@@ -484,7 +492,7 @@ const selectCategory = (categorySlug: string) => {
           <!-- Brands -->
           <div
             v-if="options?.brands?.length"
-            class="rounded-[24px] bg-white px-6 py-4"
+            class="rounded-[24px] bg-white p-4 sm:p-6"
           >
             <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
               {{ $t('filters.brands') }}

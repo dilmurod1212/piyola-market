@@ -51,14 +51,15 @@ provide('search', { results, close, searchQuery, loading })
 <template>
   <div
     class="w-full lg:hidden block"
-    :class="{ 'fixed inset-0': isOpenSearch }"
+    :class="{ 'fixed inset-0 z-50': isOpenSearch }"
   >
     <div
       class="absolute inset-0 w-full h-screen bg-white scale-y-0 origin-top-right transform transition-all duration-500 "
-      :class="{ 'scale-y-100': isOpenSearch }"
+      :class="{ 'scale-y-100 z-50': isOpenSearch }"
     />
     <div
-      :class="{ 'absolute max-h-[calc(100dvh-90px)] inset-4 md:inset-6 flex flex-col gap-3': isOpenSearch }"
+      class="transition-all duration-500"
+      :class="{ 'absolute max-h-[calc(100dvh-90px)] inset-4 md:inset-6 flex flex-col gap-3 z-50': isOpenSearch }"
     >
       <UInput
         v-model="searchQuery"
@@ -86,7 +87,7 @@ provide('search', { results, close, searchQuery, loading })
       </UInput>
       <div
         class="size-full opacity-0 "
-        :class="{ 'opacity-100 transition-opacity duration-500 flex-1': isOpenSearch }"
+        :class="{ 'opacity-100 transition-opacity duration-500 flex-1  min-h-[87dvh]': isOpenSearch }"
       >
         <CommonSearchBody
           v-if="isOpenSearch"

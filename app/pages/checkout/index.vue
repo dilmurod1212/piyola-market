@@ -125,6 +125,7 @@ onMounted(async () => {
   const user = authStore.user
   if (user) {
     state.fullName = user.name || ''
+    state.address = user.address
 
     if (user.region_id) {
       state.region = user.region_id

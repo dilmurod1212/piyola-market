@@ -24,6 +24,12 @@ const items = ref<CartItem[]>([])
 const selectedIds = ref<number[]>([])
 const isLoading = ref(true)
 const selectedPlan = ref<CalculationPeriod | null>(null)
+const isInstallmentActive = ref(false)
+const installmentDuration = ref(12)
+const calculationResult = ref<ProductCalculation | null>(null)
+const isCalculating = ref(false)
+const clearBtnLoading = ref(false)
+const loading = ref(false)
 
 const totalItems = computed(() => items.value.reduce((acc, item) => acc + item.quantity, 0))
 const selectedCount = computed(() => items.value.filter(i => selectedIds.value.includes(i.product_sku_id)).reduce((acc, item) => acc + item.quantity, 0))
@@ -40,10 +46,16 @@ const isAllSelected = computed({
   }
 })
 
-const isInstallmentActive = ref(false)
-const installmentDuration = ref(12)
-const calculationResult = ref<ProductCalculation | null>(null)
-const isCalculating = ref(false)
+const monthlyPayment = computed(() => {
+  if (!calculationResult.value || !isInstallmentActive.value) return 0
+  const plan = calculationResult.value.calculations.find(c => c.period === installmentDuration.value)
+  return plan ? plan.monthly_payment : 0
+})
+
+const availableDurations = computed(() => {
+  if (!calculationResult.value) return []
+  return calculationResult.value.calculations.map(c => c.period).sort((a, b) => a - b)
+})
 
 definePageMeta({
   middleware: ['checker'],
@@ -51,23 +63,9 @@ definePageMeta({
     showMobileHeader: false
   }
 })
-
-const calculateInstallments = async () => {
-  if (!totalPrice.value) {
-    calculationResult.value = null
-    return
-  }
-
-  isCalculating.value = true
-  try {
-    const res = await ProductService.calculateProduct(totalPrice.value)
-    calculationResult.value = res
-  } catch (err) {
-    console.error('Failed to calculate installments:', err)
-  } finally {
-    isCalculating.value = false
-  }
-}
+onMounted(() => {
+  fetchCart()
+})
 
 watch([totalPrice, isInstallmentActive], async ([newPrice, active]) => {
   if (active && newPrice > 0) {
@@ -88,11 +86,32 @@ watch([totalPrice, isInstallmentActive], async ([newPrice, active]) => {
   }
 })
 
-const monthlyPayment = computed(() => {
-  if (!calculationResult.value || !isInstallmentActive.value) return 0
-  const plan = calculationResult.value.calculations.find(c => c.period === installmentDuration.value)
-  return plan ? plan.monthly_payment : 0
+watch(availableDurations, (durations) => {
+  if (durations.length > 0 && !durations.includes(installmentDuration.value)) {
+    if (durations.includes(12)) {
+      installmentDuration.value = 12
+    } else {
+      installmentDuration.value = durations[0]!
+    }
+  }
 })
+
+const calculateInstallments = async () => {
+  if (!totalPrice.value) {
+    calculationResult.value = null
+    return
+  }
+
+  isCalculating.value = true
+  try {
+    const res = await ProductService.calculateProduct(totalPrice.value)
+    calculationResult.value = res
+  } catch (err) {
+    console.error('Failed to calculate installments:', err)
+  } finally {
+    isCalculating.value = false
+  }
+}
 
 const toggleSelection = (skuId: number, selected: boolean) => {
   if (selected) {
@@ -106,6 +125,7 @@ const toggleSelection = (skuId: number, selected: boolean) => {
 
 const fetchCart = async () => {
   try {
+    isLoading.value = true
     const res = await CartService.getCart() as CartResponse
     items.value = res?.items || []
     selectedIds.value = items.value.map(i => i.product_sku_id)
@@ -170,30 +190,18 @@ const handleCheckout = () => {
   navigateTo(localePath('/checkout'))
 }
 
-onMounted(() => {
-  fetchCart()
-})
-
-const availableDurations = computed(() => {
-  if (!calculationResult.value) return []
-  return calculationResult.value.calculations.map(c => c.period).sort((a, b) => a - b)
-})
-
-watch(availableDurations, (durations) => {
-  if (durations.length > 0 && !durations.includes(installmentDuration.value)) {
-    if (durations.includes(12)) {
-      installmentDuration.value = 12
-    } else {
-      installmentDuration.value = durations[0]!
-    }
-  }
-})
-
-const clearCart = () => {
+const clearCart = async () => {
   const { clearCheckoutPayload } = useCheckout()
-  clearCheckoutPayload()
-  CartService.clearCart()
-  items.value = []
+  try {
+    clearBtnLoading.value = true
+    await CartService.clearCart()
+    clearCheckoutPayload()
+    items.value = []
+  } catch (e) {
+    console.error(e)
+  } finally {
+    clearBtnLoading.value = false
+  }
 }
 </script>
 
@@ -209,8 +217,8 @@ const clearCart = () => {
           v-if="items.length"
           #content
         >
-          <div class="flex-center-between">
-            <div class=" flex gap-4 items-center">
+          <div class="flex-center-between min-h-8">
+            <div class="">
               <UCheckbox
                 v-model="isAllSelected"
                 size="lg"
@@ -222,6 +230,7 @@ const clearCart = () => {
             </div>
             <UButton
               v-if="selectedCount && isAllSelected"
+              :loading="clearBtnLoading"
               icon="i-heroicons-trash"
               variant="ghost"
               class="text-gray hover:text-red-500 transition-colors duration-200"
@@ -280,14 +289,40 @@ const clearCart = () => {
         </CheckoutInstallment>
       </div>
       <div
+        v-else-if="isLoading"
+        class=" space-y-2"
+      >
+        <UContainer
+          v-for="item in 3"
+          :key="`cart-skeleton-${item}`"
+          class="rounded-2xl bg-white py-4 sm:py-6"
+        >
+          <div class="flex gap-3">
+            <div>
+              <USkeleton class="w-[75px] h-[100px]" />
+            </div>
+            <div class="flex flex-col gap-2 flex-1">
+              <USkeleton class="w-[80%] h-4" />
+              <USkeleton class="w-[30%] h-4" />
+            </div>
+          </div>
+          <div class="flex-center-between mt-3">
+            <USkeleton class="h-6 w-[40%]" />
+            <USkeleton class="h-6 w-[30%]" />
+          </div>
+        </UContainer>
+      </div>
+      <div
         v-else
         class="flex flex-col items-center justify-center py-20 bg-secondary-50 rounded-3xl px-4 sm:py-6"
       >
-        <UIcon
-          name="i-heroicons-shopping-cart"
-          class="w-16 h-16 text-gray-400 mb-4"
-        />
-        <h2 class="text-2xl font-bold">
+        <div class="w-full flex-center">
+          <NuxtImg
+            src="/shape/empty-cart.svg"
+            class="w-1/2 ml-4"
+          />
+        </div>
+        <h2 class="text-2xl font-bold mt-4">
           {{ $t('cart.empty_title') }}
         </h2>
         <p class="text-gray-500 mb-4">
@@ -417,11 +452,13 @@ const clearCart = () => {
           v-else
           class="flex flex-col items-center justify-center py-20 bg-secondary-50 rounded-3xl"
         >
-          <UIcon
-            name="i-heroicons-shopping-cart"
-            class="w-16 h-16 text-gray-400 mb-4"
-          />
-          <h2 class="text-2xl font-bold mb-2">
+          <div class="w-full flex-center">
+            <NuxtImg
+              src="/shape/empty-cart.svg"
+              class="w-1/3 max-w-[300px] ml-4"
+            />
+          </div>
+          <h2 class="text-2xl font-bold mb-2 mt-4">
             {{ $t('cart.empty_title') }}
           </h2>
           <p class="text-gray-500 mb-6">
