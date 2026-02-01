@@ -6,14 +6,25 @@ const items = ref([
   { label: t('order_success.breadcrumb_home'), to: localePath('/') },
   { label: t('order_success.breadcrumb_checkout') }
 ])
+
+definePageMeta({
+  middleware: ['checker'],
+  layout: 'default',
+  layoutProps: {
+    showMobileHeader: false
+  }
+})
 </script>
 
 <template>
-  <div class="min-h-dvh bg-muted py-4 md:py-6">
-    <UContainer>
-      <AppBreadcrumbs :items="items" />
+  <div class=" bg-muted py-4 md:py-6 max-sm:mt-20 max-md:rounded-2xl">
+    <UContainer class="">
+      <AppBreadcrumbs
+        class="max-md:hidden"
+        :items="items"
+      />
 
-      <div class="max-w-195 w-full mx-auto mt-5 bg-secondary-50 p-6 sm:p-8 md:10 lg:p-12 rounded-[20px]">
+      <div class="max-w-195 w-full mx-auto mt-5 bg-secondary-50 sm:p-8 md:p-10 lg:p-12 rounded-[20px]">
         <div class="w-[93px] h-[92px] rounded-full bg-[#308D1D] flex justify-center items-center mx-auto">
           <UIcon
             name="i-heroicons-check"
@@ -21,14 +32,14 @@ const items = ref([
           />
         </div>
         <div class="max-w-131.5 w-full mt-5 mx-auto flex flex-col items-center text-center">
-          <h2 class="text-2xl font-semibold mb-3">
+          <h2 class="text-xl md:text-2xl font-semibold mb-3">
             {{ $t('order_success.order_success_title') }}
           </h2>
           <p class="leading-6">
             {{ $t('order_success.order_success_description') }}
           </p>
         </div>
-        <div class="mt-5 flex gap-3 sm:gap-5">
+        <div class="mt-5 flex max-md:flex-col gap-3 sm:gap-5">
           <UButton
             :label="$t('order_success.go_orders')"
             class="rounded-2xl h-12 bg-secondary-500"

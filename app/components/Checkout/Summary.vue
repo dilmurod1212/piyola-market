@@ -30,7 +30,7 @@ const deliveryLabel = computed(() => {
 </script>
 
 <template>
-  <div class="p-6 rounded-[20px] bg-white space-y-4">
+  <div class="p-4 sm:p-6 rounded-xl bg-white space-y-2 sm:space-y-3 md:space-y-4">
     <!-- Promo code (disabled) -->
     <div class="relative">
       <input

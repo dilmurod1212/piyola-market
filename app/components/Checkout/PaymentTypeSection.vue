@@ -3,6 +3,8 @@ import InstallmentModal from '~/components/Checkout/InstallmentModal.vue'
 import { ProductService } from '~/services/product.api'
 import type { CalculationPeriod } from '~/types/product.types'
 import type { PaymentProvider } from '~/types/common.types'
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
+import { MobileDrawerInstallmentSelect } from '#components'
 
 const props = defineProps<{
   amount: number
@@ -17,6 +19,9 @@ const emit = defineEmits<{
   (e: 'update:installment', value: { active: boolean, duration: number }): void
 }>()
 
+const overlay = useOverlay()
+const breakpoints = useBreakpoints(breakpointsTailwind)
+const isSmaller = breakpoints.smallerOrEqual('md')
 const { locale, t } = useI18n()
 
 const paymentType = defineModel<'click' | 'payme' | 'uzum' | 'debt'>('type')
@@ -52,8 +57,13 @@ const onPlanSelect = (plan: CalculationPeriod) => {
   })
 }
 
-const openModal = () => {
-  isModalOpen.value = true
+const openModal = async () => {
+  if (isSmaller.value) {
+    const plan = await overlay.create(MobileDrawerInstallmentSelect, { destroyOnClose: true })
+      .open({ amount: props.amount, period: selectedPlan.value?.period })
+    if (plan)onPlanSelect(plan)
+  } else
+    isModalOpen.value = true
 }
 </script>
 
