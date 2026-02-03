@@ -26,7 +26,7 @@ const commonStore = useCommonStore()
 const router = useRouter()
 const route = useRoute()
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 // Filters Data
 // Active State (Horizontal Bar)
@@ -43,6 +43,13 @@ const drawerPriceMin = ref<number | null>(null)
 const drawerPriceMax = ref<number | null>(null)
 
 const isDrawerOpen = defineModel<boolean>('open', { default: false })
+
+const sortLabels = computed(() => (
+  { popular: t('filters.popular'),
+    price_asc: t('filters.price_low_to_high'),
+    price_desc: t('filters.price_high_to_low'),
+    newest: t('filters.newest') }
+))
 
 // Sync Active -> Drawer when opening
 watch(isDrawerOpen, (isOpen) => {
@@ -121,7 +128,7 @@ const selectCategory = (categorySlug: string) => {
           class="w-5 h-5"
         />
         <p class="w-max">
-          {{ selectedSort === 'popular' ? $t('filters.sort_by_price') : selectedSort }}
+          {{ selectedSort === 'popular' ? $t('filters.sort_by_price') : sortLabels[selectedSort] }}
         </p>
       </UButton>
       <template #content>
