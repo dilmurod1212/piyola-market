@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Product, ProductSku } from '~/types/product.types'
+import type { IProductBadge, Product, ProductSku } from '~/types/product.types'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
@@ -9,6 +9,8 @@ const props = defineProps<{
 
 const { locale } = useI18n()
 const router = useRouter()
+
+const firstBadge = computed((): IProductBadge | null => props.product?.badges?.length ? props.product.badges[0] as IProductBadge : null)
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -62,7 +64,7 @@ const goBack = () => {
         item: 'basis-full',
         container: 'rounded-2xl'
       }"
-      class="w-full aspect-[3/4] rounded-2xl overflow-hidden"
+      class="w-full aspect-[3/4] rounded-xl overflow-hidden"
       @select="onSelect"
     >
       <NuxtImg
@@ -74,6 +76,15 @@ const goBack = () => {
     </UCarousel>
 
     <!-- Back Button -->
+    <UBadge
+      v-if="firstBadge"
+      class="absolute bottom-1 right-1 z-20 rounded-lg"
+      :icon="firstBadge.icon"
+      :ui="{ base: '' }"
+      :style="{ backgroundColor: firstBadge.bg_color, color: firstBadge.text_color }"
+    >
+      {{ firstBadge.name[locale] }}
+    </UBadge>
     <button
       class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center bg-white rounded-full active:scale-95 transition-transform"
       @click="goBack"

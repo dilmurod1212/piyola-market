@@ -1,11 +1,59 @@
 export default defineAppConfig({
   ui: {
+    toast: {
+      slots: {
+        root: 'relative group overflow-hidden bg-black rounded-2xl p-4 flex gap-3 items-center',
+        wrapper: 'w-0 flex-1 flex flex-col',
+        title: 'text-sm font-medium text-white',
+        description: 'text-sm text-gray-400',
+        icon: 'shrink-0 size-6',
+        avatar: 'shrink-0',
+        avatarSize: '2xl',
+        actions: 'flex gap-1.5 shrink-0',
+        progress: 'hidden',
+        close: 'p-0 my-auto h-max text-gray-400 hover:text-white'
+      },
+      variants: {
+        color: {
+          success: {
+            root: '',
+            icon: 'text-green-500'
+          },
+          warning: {
+            root: '',
+            icon: 'text-yellow-600'
+          },
+          error: {
+            root: '',
+            icon: 'text-red-500'
+          }
+        },
+        orientation: {
+          horizontal: {
+            root: 'items-center',
+            actions: 'items-center'
+          },
+          vertical: {
+            root: 'items-center',
+            actions: 'items-start mt-2.5'
+          }
+        },
+        title: {
+          true: {
+            description: 'mt-1'
+          }
+        }
+      },
+      defaultVariants: {
+        color: 'success'
+      }
+    },
     colors: {
-      primary: "tima",
-      neutral: "slate",
+      primary: 'tima',
+      neutral: 'slate'
     },
     fonts: {
-      sans: "Onest",
-    },
-  },
-});
+      sans: 'Onest'
+    }
+  }
+})

@@ -91,8 +91,9 @@ watch(() => currentPriceData.value.price, () => {
 </script>
 
 <template>
-  <div
+  <UContainer
     v-if="calculations?.calculations?.length"
+    class="bg-white py-4 rounded-2xl mt-2"
   >
     <!-- Title -->
     <h3 class="text-lg font-semibold ">
@@ -117,5 +118,5 @@ watch(() => currentPriceData.value.price, () => {
       <span class="text-muted"> x </span>
       <span class="">{{ installmentPeriod }} {{ $t('common.month') }}</span>
     </p>
-  </div>
+  </ucontainer>
 </template>

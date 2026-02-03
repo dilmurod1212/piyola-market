@@ -31,8 +31,8 @@ export const useApi = <T = any>(
         // Handle unauthorized
       }
       toast?.add({
-        title: t('common.error'),
-        description: message,
+        title: message || t('common.error'),
+        icon: 'i-heroicons-solid-x-circle',
         color: 'error'
       })
     }

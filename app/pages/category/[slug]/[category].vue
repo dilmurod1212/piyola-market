@@ -333,11 +333,8 @@ useIntersectionObserver(
             class="w-16 h-16 text-neutral-300 mb-4"
           />
           <h2 class="text-xl font-bold dark:text-white mb-2">
-            No products found
+            {{ $t('product.product_not_found') }}
           </h2>
-          <p class="text-neutral-500">
-            Try adjusting your filters.
-          </p>
         </div>
       </UContainer>
     </div>

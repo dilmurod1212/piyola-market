@@ -1,10 +1,12 @@
 {
   "main": {
+    "no_subcategories_found": "No subcategories found",
     "best_for_categories": "Best for your categories",
     "title": "Tima Kids - Modern clothing for children",
     "description": "Tima Kids is a store of high-quality, modern, and comfortable clothing for children and teenagers. Delivery service is available throughout Uzbekistan."
   },
   "common": {
+    "reviews": "Reviews",
     "uploading_files": "Uploading files",
     "sending_data": "Sending data",
     "add_to_favorites_hint": "To add products to favorites, tap the ❤️ icon at the top of the product",

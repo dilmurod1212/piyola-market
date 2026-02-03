@@ -10,7 +10,7 @@ const props = defineProps<{
 
 const commonStore = useCommonStore()
 
-const firstBadge = computed((): IProductBadge => props.product?.badges.length ? props.product?.badges[0] : null)
+const firstBadge = computed((): IProductBadge | null => props.product?.badges?.length ? props.product.badges[0] as IProductBadge : null)
 
 const images = computed(() => {
   const imgs: string[] = []

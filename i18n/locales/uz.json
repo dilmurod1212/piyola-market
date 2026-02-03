@@ -1,11 +1,13 @@
 
 {
   "main": {
+    "no_subcategories_found": "Subkategoriyalar topilmadi",
     "best_for_categories": "Sizning kategoriyalaringiz uchun eng yaxshisi",
     "title": "Tima Kids - Bolalar uchun zamonaviy kiyimlar",
     "description": "Tima Kids - bolalar va o'smirlar uchun yuqori sifatli, zamonaviy va qulay kiyimlar do'koni. O'zbekiston bo'ylab yetkazib berish xizmati mavjud."
   },
   "common": {
+    "reviews": "Sharhlar",
     "uploading_files": "Fayllar yuklanmoqda",
     "sending_data": "Ma'lumotlar jo'natilmoqda",
     "add_to_favorites_hint": "Tovarlarni sevimli qilish uchun mahsulotlarni yuqori qismidagi ❤️ belgisini bosing",

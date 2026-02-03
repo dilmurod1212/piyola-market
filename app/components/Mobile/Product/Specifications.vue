@@ -1,6 +1,8 @@
 <script setup lang="ts">
 defineProps<{
-  description: string
+  description?: string
+  shortDescription?: string
+  title?: string
 }>()
 
 const emit = defineEmits<{
@@ -14,14 +16,21 @@ const { t } = useI18n()
   <UContainer class="bg-white rounded-2xl py-4 ">
     <!-- Title -->
     <h3 class="text-lg font-semibold mb-2">
-      {{ t('product.specifications') }}
+      {{ title || t('product.specifications') }}
     </h3>
 
     <!-- Description -->
-    <p
+    <div
+      v-if="description"
       class="text-sm font-normal text-gray line-clamp-3 leading-relaxed mb-2"
       v-html="cleanHTMLContent(description)"
     />
+    <p
+      v-if="shortDescription"
+      class="text-sm font-normal text-gray line-clamp-3 leading-relaxed mb-2"
+    >
+      {{ shortDescription }}
+    </p>
 
     <!-- Read More -->
     <button

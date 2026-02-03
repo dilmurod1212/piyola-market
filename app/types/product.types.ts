@@ -115,6 +115,7 @@ export interface Product {
   created_at: string
   updated_at: string
   slug: string | null
+  rating: string
   reviews_count: number
   product_images: string[]
   characteristics: ProductCharacteristic[]

@@ -104,7 +104,7 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
             v-else
             class="py-12 text-center text-neutral-500"
           >
-            No subcategories found.
+            {{ t('main.no_subcategories_found') }}
           </div>
         </main>
       </div>
