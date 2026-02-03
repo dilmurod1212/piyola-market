@@ -65,10 +65,7 @@ const submitComment = async () => {
       color: 'success' })
     navigateTo({ path: localePath('/profile/comments'), query: { status: 'rated' } })
   } catch (e) {
-    toast.add({
-      title: t('common.error'),
-      description: e?.message,
-      color: 'error' })
+    console.error(e)
   } finally {
     isLoading.value = false
   }
@@ -77,8 +74,28 @@ const submitComment = async () => {
 
 <template>
   <div>
-    <div v-if="loading">
-      Loading...
+    <div
+      v-if="loading"
+      class="space-y-2"
+    >
+      <div class="rounded-2xl bg-white gap-4 flex">
+        <USkeleton class="w-[75px] h-[100px] rounded-xl" />
+        <div class="space-y-2 flex-1">
+          <USkeleton class="h-4 w-full" />
+          <USkeleton class="h-4 w-4/5" />
+          <USkeleton class="h-4 w-2/5" />
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white space-y-2 mt-4">
+        <USkeleton class="w-4/5 h-10 mx-auto rounded-xl" />
+        <USkeleton class="w-3/5 h-5 mx-auto" />
+        <USkeleton class="w-4/5 h-5 mt-8" />
+        <USkeleton class="w-full h-20 mt-2 rounded-2xl" />
+        <USkeleton class="w-full h-12 mt-4 rounded-2xl" />
+        <USkeleton class="w-3/5 h-4 my-4" />
+        <USkeleton class="w-full h-12 rounded-2xl" />
+      </div>
     </div>
     <div
       v-else
@@ -119,7 +136,7 @@ const submitComment = async () => {
       </div>
 
       <div class="space-y-2">
-        <h2 class="text-2xl font-semibold">
+        <h2 class="md:text-2xl font-semibold">
           {{ t('profile.overall_product_opinion') }}
         </h2>
         <UTextarea
@@ -128,6 +145,7 @@ const submitComment = async () => {
           :ui="{ base: 'bg-gray-50 px-4 py-2.5 rounded-2xl border border-transparent focus:border-gray transition-all' }"
           variant="none"
           class="w-full"
+          :maxlength="256"
           autoresize
         />
         <CommentFIleUploder
@@ -157,8 +175,8 @@ const submitComment = async () => {
           block
           @click="submitComment"
         >
-          <span v-if="isUploading">Fayllar yuklanmoqda</span>
-          <span v-else-if="isLoading">Malumotlar jo'natilmoqda</span>
+          <span v-if="isUploading">{{ t('common.uploading_files') }}</span>
+          <span v-else-if="isLoading">{{ t('common.sending_data') }}</span>
           <span v-else>{{ t('common.submit') }}</span>
         </AppButton>
       </div>
