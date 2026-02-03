@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Product } from '~/types/product.types'
+import type { IProductBadge, Product } from '~/types/product.types'
 import { useCommonStore } from '~/stores/common'
 
 const { locale } = useI18n()
@@ -9,6 +9,8 @@ const props = defineProps<{
 }>()
 
 const commonStore = useCommonStore()
+
+const firstBadge = computed((): IProductBadge => props.product?.badges.length ? props.product?.badges[0] : null)
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -83,6 +85,15 @@ const formatPrice = (value: number) => {
           <!--          > -->
         </div>
       </UCarousel>
+      <UBadge
+        v-if="firstBadge"
+        class="absolute top-1 left-1 z-20"
+        :icon="firstBadge.icon"
+        :ui="{ base: 'px-1 py-0.5' }"
+        :style="{ backgroundColor: firstBadge.bg_color, color: firstBadge.text_color }"
+      >
+        {{ firstBadge.name[locale] }}
+      </UBadge>
       <button
         type="button"
         class="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"

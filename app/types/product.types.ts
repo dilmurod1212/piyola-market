@@ -82,6 +82,25 @@ export interface ProductSku {
 }
 
 // ---------- Product ----------
+
+export interface IProductBadge {
+  id: number
+  name: {
+    uz: string
+    ru: string
+    en: string
+  }
+  text_color: string
+  bg_color: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  icon: string | null
+  pivot: {
+    product_id: number
+    product_badge_id: number
+  }
+}
 export interface Product {
   id: number
   category_id: number
@@ -99,7 +118,7 @@ export interface Product {
   reviews_count: number
   product_images: string[]
   characteristics: ProductCharacteristic[]
-  badges: unknown[] // can be typed later
+  badges: IProductBadge[] // can be typed later
   category: Category
   brand: Brand
   skus: ProductSku[]
