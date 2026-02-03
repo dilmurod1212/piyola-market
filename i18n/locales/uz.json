@@ -80,6 +80,8 @@
     "checkout_proceed": "Rasmiylashtirishga o'tish"
   },
   "checkout": {
+    "select_payment_period": "To‘lov muddatini tanlang",
+    "installment_from_amount": "{amount} so'mdan x {month} oyga bo‘lib to‘lash",
     "payment_information": "To‘lov ma’lumotlari",
     "payment_method": "To‘lov usuli",
     "total_amount": "Jami to‘lanadigan summa",

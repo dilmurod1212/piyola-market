@@ -53,7 +53,7 @@ watch(isOpen, (val) => {
       <UContainer class="pb-6">
         <!-- Title -->
         <h2 class="text-xl font-semibold mt-2">
-          {{ t('To’lov muddatini tanlang') }}
+          {{ t('checkout.select_payment_period') }}
         </h2>
         <div
           v-if="loading"

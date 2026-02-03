@@ -73,7 +73,6 @@ watch([totalPrice, isInstallmentActive], async ([newPrice, active]) => {
     if (isSmaller.value) {
       const plan = await overlay.create(MobileDrawerInstallmentSelect, { destroyOnClose: true })
         .open({ amount: newPrice })
-      console.log(plan)
       if (plan) {
         installmentDuration.value = plan.period
         selectedPlan.value = plan
@@ -283,7 +282,7 @@ const clearCart = async () => {
               </div>
               <div v-else>
                 <p class="text-sm">
-                  {{ formatAmount(selectedPlan.monthly_payment||0) }} so'mdan x {{ selectedPlan.period }} oyga bo‘lib to‘lash
+                  {{ t('checkout.installment_from_amount', { amount: formatAmount(selectedPlan.monthly_payment||0), month: selectedPlan.period }) }}
                 </p>
               </div>
             </UButton>
@@ -378,7 +377,7 @@ const clearCart = async () => {
         <!-- Content State -->
         <div
           v-else-if="items.length"
-          class="flex flex-col lg:flex-row gap-5"
+          class="flex flex-col lg:flex-row gap-5 lg:items-start"
         >
           <!-- Left Side: Items List -->
           <div class="p-6 rounded-3xl bg-secondary-50 flex-1">
@@ -417,7 +416,7 @@ const clearCart = async () => {
           </div>
 
           <!-- Right Side: Summary -->
-          <div class="lg:w-[400px] shrink-0 space-y-4">
+          <div class=" lg:w-100  shrink-0 space-y-4 sticky top-20">
             <CheckoutSummary
               v-model:promo-code="promoCode"
               :total-items="selectedCount"
