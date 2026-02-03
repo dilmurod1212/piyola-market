@@ -139,7 +139,7 @@ onMounted(async () => {
     }
   }
 
-  if (data.installment.active) {
+  if (data?.installment?.active) {
     state.paymentType = 'uzum'
   }
   try {
@@ -167,7 +167,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       delivery_price: 0,
       installment_months: selectedPayment?.type === 'installment' ? (payload.value.installment.duration || 0) : undefined,
       products: payload.value.items.map(i => ({
-        product_id: i.product_sku.product_id,
+        product_id: i?.product_sku?.product_id || i.product_id,
         product_sku_id: i.product_sku_id,
         quantity: i.quantity
       }))

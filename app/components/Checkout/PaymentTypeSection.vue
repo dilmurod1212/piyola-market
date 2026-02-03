@@ -45,7 +45,7 @@ const fetchPlans = async () => {
 watch(() => props.amount, fetchPlans, { immediate: true })
 
 watch(paymentType, (newVal) => {
-  if (newVal === 'uzum' && !props.installment.active) {
+  if (newVal === 'uzum' && !props.installment?.active) {
     isModalOpen.value = true
   }
 })
@@ -106,7 +106,7 @@ const openModal = async () => {
 
     <!-- Installment info -->
     <div
-      v-if="paymentType === 'uzum' && installment.active && selectedPlan"
+      v-if="paymentType === 'uzum' && installment?.active && selectedPlan"
       class="mt-6"
     >
       <div class="flex justify-between items-center">

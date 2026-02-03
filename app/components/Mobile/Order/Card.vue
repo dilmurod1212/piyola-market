@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { formatAmount } from '~/utils'
+import type { CheckoutPayload } from '~/types/cart.types'
 
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
@@ -28,6 +29,19 @@ const productImages = computed(() => {
 })
 const handleNavigate = (id: number) => {
   navigateTo({ query: { status: props.tab }, path: localePath(`/profile/orders/${id}`) })
+}
+
+const handleReorder = () => {
+  const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
+  clearCheckoutPayload()
+  saveCheckoutPayload({
+    items: props.order.items,
+    installment: {
+      active: false,
+      duration: null
+    }
+  })
+  navigateTo(localePath('/checkout'))
 }
 </script>
 
@@ -78,6 +92,7 @@ const handleNavigate = (id: number) => {
         :label="$t('order.reorder')"
         block
         color="gray"
+        @click="handleReorder"
       />
       <AppButton
         v-if="tab === 'finished'"

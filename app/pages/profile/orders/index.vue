@@ -6,16 +6,9 @@ import { useIntersectionObserver } from '@vueuse/core'
 import { ProfileIconOrder } from '#components'
 
 const localePath = useLocalePath()
-
+const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
-definePageMeta({
-  middleware: ['checker'],
-  layout: 'default',
-  layoutProps: {
-    showMobileNavigation: false,
-    showMobileHeader: false
-  }
-})
 
 const activeTab = ref<string>('active')
 const loadMoreTarget = ref<HTMLElement | null>(null)
@@ -41,8 +34,20 @@ useSeoMeta({
   title: t('profile.my_orders')
 
 })
+definePageMeta({
+  middleware: ['checker'],
+  layout: 'default',
+  layoutProps: {
+    showMobileNavigation: false,
+    showMobileHeader: false
+  }
+})
 
-const getOrders = async ({ params, isLoadMore }: { params?: any, isLoadMore?: boolean } = { params: {}, isLoadMore: false }) => {
+onMounted(() => {
+  if (route.query?.status === 'finished')activeTab.value = 'finished'
+})
+
+const getOrders = async ({ params, isLoadMore }: { params?: any, isLoadMore?: boolean } = { params: { is_final: false }, isLoadMore: false }) => {
   try {
     const param = {
       ...params,
@@ -65,16 +70,20 @@ const getOrders = async ({ params, isLoadMore }: { params?: any, isLoadMore?: bo
     isLoading.value = false
   }
 }
-getOrders()
 
 watch(() => activeTab.value, (value, oldValue) => {
   if (value !== oldValue) {
     page.value = 1
     orders.value = []
-    if (value === 'finished') getOrders({ params: { is_final: true } })
-    else getOrders()
+    if (value === 'finished') {
+      router.replace({ query: { status: value } })
+      getOrders({ params: { is_final: true } })
+    } else {
+      router.replace({ query: { status: undefined } })
+      getOrders({ params: { is_final: false } })
+    }
   }
-})
+}, { immediate: true })
 
 useIntersectionObserver(
   loadMoreTarget,

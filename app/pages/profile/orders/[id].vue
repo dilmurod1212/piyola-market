@@ -86,6 +86,18 @@ async function processOrder(data: IOrderDetail) {
     window.location.href = data.uzum_contract_confirm_client_url
   }
 }
+const handleReorder = () => {
+  const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
+  clearCheckoutPayload()
+  saveCheckoutPayload({
+    items: order.value.items,
+    installment: {
+      active: false,
+      duration: null
+    }
+  })
+  navigateTo(localePath('/checkout'))
+}
 </script>
 
 <template>
@@ -93,7 +105,17 @@ async function processOrder(data: IOrderDetail) {
     class="min-h-dvh w-full md:hidden "
     :class="{ 'pb-20': isFinished }"
   >
-    <MobilePageHeader title="№123456 buyurtma" />
+    <MobilePageHeader title="№123456 buyurtma">
+      <template #left>
+        <UButton
+          icon="i-lucide-arrow-left"
+          size="xl"
+          class="rounded-full bg-muted"
+          variant="ghost"
+          @click="navigateTo({ path: localePath('/profile/orders'), query: { status: isFinished ? 'finished' : undefined } })"
+        />
+      </template>
+    </MobilePageHeader>
     <UContainer class="bg-white rounded-2xl py-4 sm:py-6">
       <h2 class="text-xl font-bold">
         {{ t('order.orderContent') }} {{ orderCount ? `(${orderCount})` : '' }}
@@ -102,6 +124,7 @@ async function processOrder(data: IOrderDetail) {
         <MobileOrderDetailCard
           v-for="item in order.items"
           :key="`order-item-${item.id}`"
+          :is-finished="isFinished"
           :item="item"
           class="py-3 last:pb-0 not-last:border-b border-muted"
         />
@@ -245,15 +268,16 @@ async function processOrder(data: IOrderDetail) {
       v-else
       class="fixed bottom-0 left-0 z-40 p-4 flex gap-4 rounded-t-2xl bg-white shadow-[0_-6px_18px_rgba(0,0,0,0.1)]"
     >
-      <AppButton
-        :label="t('common.leave_review')"
-        :to="`/profile/comments/${order?.id}`"
-        color="gray"
-        block
-      />
+      <!--      <AppButton -->
+      <!--        :label="t('common.leave_review')" -->
+      <!--        :to="`/profile/comments/${order?.id}`" -->
+      <!--        color="gray" -->
+      <!--        block -->
+      <!--      /> -->
       <AppButton
         :label="t('common.reorder')"
         block
+        @click="handleReorder"
       />
     </UContainer>
   </div>
