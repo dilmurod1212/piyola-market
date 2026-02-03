@@ -10,7 +10,7 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 
-const activeTab = ref<string>('active')
+const activeTab = ref<string>(route.query?.status as string || 'active')
 const loadMoreTarget = ref<HTMLElement | null>(null)
 const total = ref(0)
 const lastPage = ref(1)
@@ -41,10 +41,6 @@ definePageMeta({
     showMobileNavigation: false,
     showMobileHeader: false
   }
-})
-
-onMounted(() => {
-  if (route.query?.status === 'finished')activeTab.value = 'finished'
 })
 
 const getOrders = async ({ params, isLoadMore }: { params?: any, isLoadMore?: boolean } = { params: { is_final: false }, isLoadMore: false }) => {

@@ -26,7 +26,7 @@ const tabs = ref<TabsItem[]>([
 
 const isLoading = ref<boolean>(false)
 const content = ref<IReviewResponse[]>([])
-const activeTab = ref<Tabs>('pending')
+const activeTab = ref<Tabs>(route.query?.status as Tabs || 'pending')
 
 definePageMeta({
   middleware: ['checker'],
@@ -40,9 +40,6 @@ useSeoMeta({
   title: t('profile.comments')
 })
 
-onMounted(() => {
-  if (route.query?.status === 'rated')activeTab.value = 'rated'
-})
 const getComments = async (params: any = {}) => {
   try {
     isLoading.value = true
