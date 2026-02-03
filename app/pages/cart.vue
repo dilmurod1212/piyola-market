@@ -29,6 +29,7 @@ const installmentDuration = ref(12)
 const calculationResult = ref<ProductCalculation | null>(null)
 const isCalculating = ref(false)
 const clearBtnLoading = ref(false)
+const promoCode = ref<string | null>(null)
 const loading = ref(false)
 
 const totalItems = computed(() => items.value.reduce((acc, item) => acc + item.quantity, 0))
@@ -168,6 +169,7 @@ const handleCheckout = () => {
   if (!selectedItems.length) return
 
   const payload: CheckoutPayload = {
+    promoCode: promoCode.value,
     items: selectedItems,
     installment: {
       active: isInstallmentActive.value,
@@ -417,6 +419,7 @@ const clearCart = async () => {
           <!-- Right Side: Summary -->
           <div class="lg:w-[400px] shrink-0 space-y-4">
             <CheckoutSummary
+              v-model:promo-code="promoCode"
               :total-items="selectedCount"
               :total-price="totalPrice"
               :discount="0"

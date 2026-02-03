@@ -105,7 +105,7 @@ const handleReorder = () => {
     class="min-h-dvh w-full md:hidden "
     :class="{ 'pb-20': isFinished }"
   >
-    <MobilePageHeader title="№123456 buyurtma">
+    <MobilePageHeader :title="`№123456 ${t('common.order')}`">
       <template #left>
         <UButton
           icon="i-lucide-arrow-left"
@@ -182,7 +182,7 @@ const handleReorder = () => {
     </UContainer>
     <UContainer class="bg-white rounded-2xl py-4 sm:py-6 mb-2">
       <h2 class="text-xl font-bold">
-        {{ t('To’lov malumotlari') }}
+        {{ t('common.payment_information') }}
       </h2>
       <div
         v-if="loading"
@@ -214,7 +214,7 @@ const handleReorder = () => {
         <div
           class="flex-center-between gap-2"
         >
-          <span class="text-gray font-normal">To’lov usuli:</span>
+          <span class="text-gray font-normal">{{ t('checkout.payment_method') }}:</span>
 
           <p class="text-base font-normal leading-relaxed">
             {{ order?.payment_type }}
@@ -241,7 +241,7 @@ const handleReorder = () => {
         <div
           class="flex-center-between gap-2"
         >
-          <span class="text-gray font-normal">{{ t('Jami to’lanadigan summa') }}:</span>
+          <span class="text-gray font-normal">{{ t('common.total_amount') }}:</span>
 
           <p class="text-base font-normal leading-relaxed">
             {{ formatAmount(order?.total_amount || 0) }} {{ t('common.sum') }}
@@ -254,10 +254,10 @@ const handleReorder = () => {
       class="bg-white rounded-2xl py-4 sm:py-6 mb-2"
     >
       <p class="font-medium">
-        Buyurtma bilan bog’liq muammoga duch keldizmi? U holda qo’llab-quvvatlash bo’limi bilan bog’laning
+        {{ t('checkout.order_issue_help') }}
       </p>
       <AppButton
-        label="Qo’llab-quvvatlash"
+        :label="t('checkout.support')"
         :icon="IconMicrophone"
         color="gray"
         class="mt-3"

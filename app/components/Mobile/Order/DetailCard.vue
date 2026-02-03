@@ -43,7 +43,7 @@ const props = defineProps<Props>()
             </p>
           </div>
           <p class="font-normal text-sm text-gray">
-            Soni: {{ item.quantity }} ta
+            {{ t('checkout.quantity_with_count', { count: item.quantity }) }}
           </p>
         </div>
         <h2 class="text-lg font-semibold">

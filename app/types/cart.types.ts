@@ -26,6 +26,7 @@ export interface CartResponse {
 
 export interface CheckoutPayload {
   items: CartItem[]
+  promoCode?: string | null
   installment: {
     active: boolean
     duration: number | null

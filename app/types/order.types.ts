@@ -1,5 +1,20 @@
 import type { LocaleText } from './core.types'
 
+export interface IPromoCode {
+  valid: boolean
+  promo_code: {
+    id: number
+    code: string
+    type: string
+    value: string
+  }
+  calculation: {
+    original_amount: number
+    discount: number
+    total: number
+  }
+}
+
 export interface OrderProduct {
   product_id: number
   product_sku_id: number
@@ -49,6 +64,7 @@ export interface OrderPayload {
   address: string
   full_name: string
   products: OrderProduct[]
+  promo_code?: string | null
 }
 
 export interface OrderResponse {

@@ -79,6 +79,12 @@
     "checkout_proceed": "Перейти к оформлению"
   },
   "checkout": {
+    "payment_information": "Платёжная информация",
+    "payment_method": "Способ оплаты",
+    "total_amount": "Итого к оплате",
+    "order_issue_help": "Возникли проблемы с заказом? Тогда свяжитесь со службой поддержки",
+    "support": "Поддержка",
+    "quantity_with_count": "Количество: {count} шт.",
     "price": "Цена",
     "order_price": "Стоимость заказа",
     "installment_plans": "Планы рассрочки",

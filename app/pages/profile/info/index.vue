@@ -75,6 +75,11 @@ const state = reactive<Partial<Schema>>({
   address: ''
 })
 
+const genders = computed(() => ({
+  male: t('profile.male'),
+  female: t('profile.female')
+}))
+
 const information = computed(() => ([
   {
     label: t('profile.full_name'),
@@ -90,7 +95,7 @@ const information = computed(() => ([
   },
   {
     label: t('profile.gender'),
-    value: user.value?.gender
+    value: genders.value[user.value?.gender || 'male']
   },
   {
     label: t('checkout.address'),

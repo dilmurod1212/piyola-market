@@ -10,6 +10,7 @@ export const useApi = <T = any>(
   }
   const toast = import.meta.client ? useToast() : null
   const locale = useNuxtApp().$i18n?.locale.value || 'ru'
+  const t = useNuxtApp().$i18n?.t
 
   const defaults = {
     baseURL: config.public.apiBase,
@@ -29,9 +30,8 @@ export const useApi = <T = any>(
       if (response.status === 401) {
         // Handle unauthorized
       }
-
       toast?.add({
-        title: 'Xatolik',
+        title: t('common.error'),
         description: message,
         color: 'error'
       })

@@ -80,6 +80,12 @@
     "checkout_proceed": "Rasmiylashtirishga o'tish"
   },
   "checkout": {
+    "payment_information": "To‘lov ma’lumotlari",
+    "payment_method": "To‘lov usuli",
+    "total_amount": "Jami to‘lanadigan summa",
+    "order_issue_help": "Buyurtma bilan bog‘liq muammoga duch keldingizmi? U holda qo‘llab-quvvatlash bo‘limi bilan bog‘laning",
+    "support": "Qo‘llab-quvvatlash",
+    "quantity_with_count": "Soni: {count} ta",
     "price": "Narxi",
     "order_price": "Buyurtma narxi",
     "installment_plans": "Muddatli to‘lov rejalari",

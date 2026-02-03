@@ -1,4 +1,4 @@
-import type { IOrderCreateResponse, IOrderDetail, OrderPayload } from '~/types/order.types'
+import type { IOrderCreateResponse, IOrderDetail, IPromoCode, OrderPayload } from '~/types/order.types'
 import type { IApiResponse } from '~/types/common.types'
 
 export const OrderService = {
@@ -24,6 +24,12 @@ export const OrderService = {
   },
   updateContract(payload: { order_id: number }) {
     return useApi('/v1/_c/order/update-contract', {
+      method: 'POST',
+      body: payload
+    })
+  },
+  checkPromoCode(payload: { code: string, amount: number }) {
+    return useApi<IPromoCode>('/v1/promo-codes/check', {
       method: 'POST',
       body: payload
     })

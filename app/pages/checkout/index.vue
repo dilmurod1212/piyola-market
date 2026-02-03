@@ -66,6 +66,7 @@ const state = reactive<Partial<Schema>>({
 const regions = ref<Region[]>([])
 const districts = ref<District[]>([])
 const payload = ref<CheckoutPayload | null>(null)
+const promoCode = ref<string | null>(null)
 
 const totalItems = computed(() => payload.value?.items.reduce((acc, item) => acc + item.quantity, 0) || 0)
 const totalPrice = computed(() => payload.value?.items.reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0) || 0)
@@ -99,11 +100,15 @@ watch(() => state.region, async (newRegionId) => {
 
 definePageMeta({
   middleware: ['checker'],
-  layout: 'default',
   layoutProps: {
     showMobileNavigation: false,
     showMobileHeader: false
   }
+})
+
+const title = computed(() => t('checkout.title'))
+useHead({
+  title: title
 })
 
 onMounted(async () => {
@@ -138,7 +143,7 @@ onMounted(async () => {
       } catch (e) { console.error(e) }
     }
   }
-
+  promoCode.value = data.promoCode as string
   if (data?.installment?.active) {
     state.paymentType = 'uzum'
   }
@@ -165,6 +170,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       payment_type: selectedPayment?.type || 'installment',
       payment_provider_id: selectedPayment?.id || 1,
       delivery_price: 0,
+      promo_code: promoCode.value,
       installment_months: selectedPayment?.type === 'installment' ? (payload.value.installment.duration || 0) : undefined,
       products: payload.value.items.map(i => ({
         product_id: i?.product_sku?.product_id || i.product_id,
@@ -187,7 +193,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     }
   } catch (error) {
     console.error(error)
-    toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })
+    // toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })
   } finally {
     loading.value = false
   }
@@ -299,6 +305,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             />
           </UForm>
           <CheckoutSidebar
+            v-model:promo-code="promoCode"
             :count="totalItems"
             :subtotal="subtotal"
             :discount="discount"

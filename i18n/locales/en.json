@@ -79,6 +79,12 @@
     "checkout_proceed": "Proceed to checkout"
   },
   "checkout": {
+    "payment_information": "Payment information",
+    "payment_method": "Payment method",
+    "total_amount": "Total amount to pay",
+    "order_issue_help": "Having issues with your order? Please contact support",
+    "support": "Support",
+    "quantity_with_count": "Quantity: {count}",
     "price": "Price",
     "order_price": "Order price",
     "installment_plans": "Installment plans",
