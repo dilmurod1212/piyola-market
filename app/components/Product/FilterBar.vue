@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import type { IFilterOptions } from '~/types/product.types'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
+import FilterAttributeButton from '~/components/Product/FilterAttributeButton.vue'
+import FilterCategoryButton from '~/components/Product/FilterCategoryButton.vue'
+import FilterBrandsButton from '~/components/Product/FilterBrandsButton.vue'
+import FilterPriceButton from '~/components/Product/FilterPriceButton.vue'
+import FilterDrawerSection from '~/components/Product/FilterDrawerSection.vue'
+import FilterSortButton from '~/components/Product/FilterSortButton.vue'
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
-const isSmaller = breakpoints.smallerOrEqual('md')
+const isMobile = breakpoints.smallerOrEqual('md')
 
 const props = defineProps<{
   categoryId: number | null
@@ -22,37 +28,193 @@ const emit = defineEmits<{
   'filter:sort': [sort: string]
 }>()
 
-const commonStore = useCommonStore()
 const router = useRouter()
 const route = useRoute()
-
 const { locale, t } = useI18n()
 
-// Filters Data
-// Active State (Horizontal Bar)
+// ===================
+// STATE
+// ===================
 const selectedBrands = ref<number[]>(props.initialBrands || [])
-const selectedAttributes = ref<number[]>(props.initialAttributes || []) // item_ids
+const selectedAttributes = ref<number[]>(props.initialAttributes || [])
 const priceMin = ref<number | null>(props.initialPrice?.min || null)
 const priceMax = ref<number | null>(props.initialPrice?.max || null)
 const selectedSort = ref(props.initialSort || 'popular')
 
-// Drawer State (Buffered)
+// Desktop full drawer
+const isFullDrawerOpen = defineModel<boolean>('open', { default: false })
 const drawerBrands = ref<number[]>([])
 const drawerAttributes = ref<number[]>([])
 const drawerPriceMin = ref<number | null>(null)
 const drawerPriceMax = ref<number | null>(null)
 
-const isDrawerOpen = defineModel<boolean>('open', { default: false })
+// Mobile single filter drawer
+const isMobileDrawerOpen = ref(false)
+const mobileDrawerType = ref<'sort' | 'price' | 'category' | 'brands' | 'attribute'>('sort')
+const mobileDrawerAttribute = ref<any>(null)
+const mobileDrawerTitle = ref('')
 
-const sortLabels = computed(() => (
-  { popular: t('filters.popular'),
-    price_asc: t('filters.price_low_to_high'),
-    price_desc: t('filters.price_high_to_low'),
-    newest: t('filters.newest') }
-))
+// Mobile drawer temp values
+const tempSelectedItems = ref<number[]>([])
+const tempPriceMin = ref<number | null>(null)
+const tempPriceMax = ref<number | null>(null)
+const tempSort = ref('popular')
 
-// Sync Active -> Drawer when opening
-watch(isDrawerOpen, (isOpen) => {
+// ===================
+// COMPUTED
+// ===================
+const sortLabels = computed(() => ({
+  popular: t('filters.popular'),
+  price_asc: t('filters.price_low_to_high'),
+  price_desc: t('filters.price_high_to_low'),
+  newest: t('filters.newest')
+}))
+
+const sortOptions = computed(() => [
+  { value: 'popular', label: t('filters.popular') },
+  { value: 'price_asc', label: t('filters.price_low_to_high') },
+  { value: 'price_desc', label: t('filters.price_high_to_low') },
+  { value: 'newest', label: t('filters.newest') }
+])
+
+const appliedPrice = computed(() => !!(priceMin.value || priceMax.value))
+
+const hasAnySelection = computed(() => {
+  if (mobileDrawerType.value === 'sort') return tempSort.value !== 'popular'
+  if (mobileDrawerType.value === 'price') return !!(tempPriceMin.value || tempPriceMax.value)
+  return tempSelectedItems.value.length > 0
+})
+
+const hasActiveFilters = computed(() => {
+  return selectedBrands.value.length > 0 || appliedPrice.value || selectedAttributes.value.length > 0
+})
+
+// ===================
+// HELPERS
+// ===================
+const hasSelectedInAttribute = (attribute: any) => {
+  return attribute.items.some((item: any) => selectedAttributes.value.includes(item.id))
+}
+
+const isColorAttribute = (attr: any) => {
+  return attr.slug?.includes('color')
+    || attr.name.en?.toLowerCase() === 'color'
+    || attr.name.uz?.toLowerCase() === 'rang'
+    || attr.name.ru?.toLowerCase() === 'цвет'
+}
+
+const getButtonClass = (isActive: boolean) => {
+  return isActive
+    ? 'bg-[#010101] text-white hover:bg-neutral-900'
+    : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+}
+
+// ===================
+// MOBILE DRAWER METHODS
+// ===================
+const openMobileDrawer = (type: typeof mobileDrawerType.value, attribute?: any) => {
+  mobileDrawerType.value = type
+  mobileDrawerAttribute.value = attribute || null
+
+  switch (type) {
+    case 'sort':
+      mobileDrawerTitle.value = t('filters.sort_by_price')
+      tempSort.value = selectedSort.value
+      break
+    case 'price':
+      mobileDrawerTitle.value = t('filters.price')
+      tempPriceMin.value = priceMin.value
+      tempPriceMax.value = priceMax.value
+      break
+    case 'category':
+      mobileDrawerTitle.value = t('filters.clothes_type')
+      break
+    case 'brands':
+      mobileDrawerTitle.value = t('filters.brands')
+      tempSelectedItems.value = [...selectedBrands.value]
+      break
+    case 'attribute':
+      if (attribute) {
+        mobileDrawerTitle.value = attribute.name[locale.value]
+        tempSelectedItems.value = selectedAttributes.value.filter(id =>
+          attribute.items.some((item: any) => item.id === id)
+        )
+      }
+      break
+  }
+
+  isMobileDrawerOpen.value = true
+}
+
+const applyMobileDrawer = () => {
+  switch (mobileDrawerType.value) {
+    case 'sort':
+      selectedSort.value = tempSort.value
+      break
+    case 'price':
+      priceMin.value = tempPriceMin.value
+      priceMax.value = tempPriceMax.value
+      break
+    case 'brands':
+      selectedBrands.value = [...tempSelectedItems.value]
+      break
+    case 'attribute':
+      if (mobileDrawerAttribute.value) {
+        const attrItemIds = mobileDrawerAttribute.value.items.map((i: any) => i.id)
+        const otherSelected = selectedAttributes.value.filter(id => !attrItemIds.includes(id))
+        selectedAttributes.value = [...otherSelected, ...tempSelectedItems.value]
+      }
+      break
+  }
+  isMobileDrawerOpen.value = false
+}
+
+const clearMobileDrawer = () => {
+  switch (mobileDrawerType.value) {
+    case 'sort':
+      tempSort.value = 'popular'
+      break
+    case 'price':
+      tempPriceMin.value = null
+      tempPriceMax.value = null
+      break
+    default:
+      tempSelectedItems.value = []
+  }
+}
+
+// ===================
+// FULL DRAWER METHODS
+// ===================
+const applyFullDrawerFilters = () => {
+  selectedBrands.value = [...drawerBrands.value]
+  selectedAttributes.value = [...drawerAttributes.value]
+  priceMin.value = drawerPriceMin.value
+  priceMax.value = drawerPriceMax.value
+  isFullDrawerOpen.value = false
+}
+
+const clearFilters = () => {
+  selectedBrands.value = []
+  selectedAttributes.value = []
+  priceMin.value = null
+  priceMax.value = null
+}
+
+const selectCategory = (categorySlug: string) => {
+  if (route.params.category !== categorySlug) {
+    router.push({
+      params: { ...route.params, category: categorySlug },
+      query: { ...route.query }
+    })
+  }
+  isMobileDrawerOpen.value = false
+}
+
+// ===================
+// WATCHERS
+// ===================
+watch(isFullDrawerOpen, (isOpen) => {
   if (isOpen) {
     drawerBrands.value = [...selectedBrands.value]
     drawerAttributes.value = [...selectedAttributes.value]
@@ -61,18 +223,6 @@ watch(isDrawerOpen, (isOpen) => {
   }
 })
 
-// Sync Drawer -> Active (Apply)
-const applyDrawerFilters = () => {
-  selectedBrands.value = [...drawerBrands.value]
-  selectedAttributes.value = [...drawerAttributes.value]
-  priceMin.value = drawerPriceMin.value
-  priceMax.value = drawerPriceMax.value
-
-  // Triggers watchers below
-  isDrawerOpen.value = false
-}
-
-// Watchers to Emit changes from Active State
 watch(selectedBrands, val => emit('filter:brands', val), { deep: true })
 watch(selectedAttributes, val => emit('filter:attributes', val), { deep: true })
 watch(selectedSort, val => emit('filter:sort', val))
@@ -80,232 +230,214 @@ watch([priceMin, priceMax], () => {
   emit('filter:price', { min: priceMin.value, max: priceMax.value })
 })
 
-// Watch props to update active state
 watch(() => props.initialBrands, (val) => { if (val) selectedBrands.value = val })
 watch(() => props.initialAttributes, (val) => { if (val) selectedAttributes.value = val })
 watch(() => props.initialPrice, (val) => {
-  if (val) { priceMin.value = val.min; priceMax.value = val.max }
+  if (val) {
+    priceMin.value = val.min
+    priceMax.value = val.max
+  }
 })
 watch(() => props.initialSort, (val) => { if (val) selectedSort.value = val })
-
-// Price helper
-const appliedPrice = computed(() => {
-  if (priceMin.value || priceMax.value) {
-    return true
-  }
-  return false
-})
-
-const clearFilters = () => {
-  selectedBrands.value = []
-  selectedAttributes.value = []
-  priceMin.value = null
-  priceMax.value = null
-  // watchers will emit
-}
-
-const selectCategory = (categorySlug: string) => {
-  if (route.params.category !== categorySlug) {
-    router.push({
-      params: { ...route.params, category: categorySlug },
-      query: { ...route.query } // preserve query params if needed
-    })
-  }
-}
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2 pt-3 md:py-4 overflow-x-auto no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-    <!-- Sort -->
-    <!-- Sort -->
-    <UPopover :ui="{ content: 'rounded-[16px]' }">
-      <UButton
-        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2 "
-        :class="selectedSort !== 'popular' ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
-      >
-        <UIcon
-          name="i-heroicons-arrows-up-down"
-          class="w-5 h-5"
-        />
-        <p class="w-max">
-          {{ selectedSort === 'popular' ? $t('filters.sort_by_price') : sortLabels[selectedSort] }}
-        </p>
-      </UButton>
-      <template #content>
-        <div class="p-4 w-60">
-          <!-- Sort Options -->
-          <URadioGroup
-            v-model="selectedSort"
-            :items="[
-              { value: 'popular', label: $t('filters.popular') },
-              { value: 'price_asc', label: $t('filters.price_low_to_high') },
-              { value: 'price_desc', label: $t('filters.price_high_to_low') },
-              { value: 'newest', label: $t('filters.newest') }
-            ]"
-            :ui="{ fieldset: 'gap-y-3' }"
-          />
-        </div>
-      </template>
-    </UPopover>
+  <div class="flex flex-wrap items-center gap-2 pt-3 md:py-4 overflow-x-auto no-scrollbar">
+    <!-- =================== -->
+    <!-- SORT BUTTON -->
+    <!-- =================== -->
+    <FilterSortButton
+      v-model="selectedSort"
+      :is-mobile="isMobile"
+      :sort-labels="sortLabels"
+      :sort-options="sortOptions"
+      @open-mobile="openMobileDrawer('sort')"
+    />
 
-    <!-- Filter Button -->
+    <!-- =================== -->
+    <!-- FILTER BUTTON (Desktop) -->
+    <!-- =================== -->
     <UButton
       icon="i-heroicons-adjustments-horizontal"
       :label="$t('filters.filter')"
-      class="max-md:hidden rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 border-none shadow-none"
-      @click="isDrawerOpen = true"
+      class="max-md:hidden rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
+      :class="getButtonClass(false)"
+      @click="isFullDrawerOpen = true"
     />
 
-    <!-- Clothes type (Categories) -->
-    <!-- Clothes type (Categories) -->
-    <UPopover
+    <!-- =================== -->
+    <!-- CATEGORY BUTTON -->
+    <!-- =================== -->
+    <FilterCategoryButton
       v-if="options?.categories?.length"
-      :ui="{ content: 'rounded-[16px]' }"
-    >
-      <UButton
-        :label="$t('filters.clothes_type')"
-        trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-1 md:py-2 text-base z-10 leading-6 font-medium border-none shadow-none"
-        :class="categoryId ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
-      />
-      <template #content>
-        <div class="p-4 w-64 max-h-80 overflow-y-auto">
-          <div class="space-y-1">
-            <button
-              v-for="cat in options.categories"
-              :key="cat.id"
-              class="block w-full text-left text-base leading-6 py-1 px-2 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-[#010101] dark:text-white"
-              :class="{ 'font-bold': categoryId === cat.id }"
-              @click="selectCategory(cat.slug)"
-            >
-              {{ cat.name[locale] }}
-            </button>
-          </div>
-        </div>
-      </template>
-    </UPopover>
+      :categories="options.categories"
+      :category-id="categoryId"
+      :is-mobile="isMobile"
+      :locale="locale"
+      @select="selectCategory"
+      @open-mobile="openMobileDrawer('category')"
+    />
 
-    <!-- Price -->
-    <!-- Price -->
-    <UPopover :ui="{ content: 'rounded-[16px]' }">
-      <UButton
-        color="neutral"
-        :label="$t('filters.price')"
-        trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
-        :class="appliedPrice ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
-      />
-      <template #content="{ close }">
-        <div class="p-4 w-72">
-          <div class="flex items-center gap-2 mb-4">
-            <UInput
-              v-model="priceMin"
-              type="number"
-              :placeholder="$t('filters.min')"
-              class="w-full"
-              size="md"
-              :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
-            />
-            <span class="text-neutral-400">-</span>
-            <UInput
-              v-model="priceMax"
-              type="number"
-              :placeholder="$t('filters.max')"
-              class="w-full"
-              size="md"
-              :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
-            />
-          </div>
-          <UButton
-            block
-            :label="$t('filters.apply')"
-            class="rounded-xl bg-black text-white hover:bg-neutral-900"
-            @click="() => { /* emit is handled by watcher on priceMin/Max change */ close() }"
-          />
-        </div>
-      </template>
-    </UPopover>
+    <!-- =================== -->
+    <!-- PRICE BUTTON -->
+    <!-- =================== -->
+    <FilterPriceButton
+      v-model:min="priceMin"
+      v-model:max="priceMax"
+      :is-mobile="isMobile"
+      :is-active="appliedPrice"
+      @open-mobile="openMobileDrawer('price')"
+    />
 
-    <!-- Dynamic Attributes (Size, Color, Season, etc.) -->
-    <template v-if="options?.attributes">
-      <!-- Dynamic Attributes (Size, Color, Season, etc.) -->
-      <template v-if="options?.attributes?.length">
-        <UPopover
-          v-for="attr in options.attributes"
-          :key="attr.id"
-          :ui="{ content: 'rounded-[16px]' }"
-        >
-          <UButton
-            color="neutral"
-            :label="attr.name[locale]"
-            trailing-icon="i-heroicons-chevron-down-20-solid"
-            class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none text-capitalize"
-            :class="attr.items.some(item => selectedAttributes.includes(item.id)) ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
-          />
-          <template #content>
-            <div class="p-4 w-64 max-h-64 overflow-y-auto">
-              <UCheckboxGroup
-                v-model="selectedAttributes"
-                :items="attr.items"
-                value-key="id"
-                :ui="{ fieldset: 'gap-y-2', label: 'text-base leading-6 text-[#010101] dark:text-white', item: 'items-center' }"
-              >
-                <template #label="{ item }">
-                  <!-- Color -->
-                  <div
-                    v-if="item.color || attr.slug?.includes('color')"
-                    class="flex items-center gap-2"
-                  >
-                    <div
-                      class="w-5 h-5 rounded-full border border-gray-200"
-                      :style="{ backgroundColor: item.color || '#ccc' }"
-                    />
-                    {{ item.name[locale] }}
-                  </div>
-                  <!-- Standard -->
-                  <div v-else>
-                    {{ item.name[locale] }}
-                  </div>
-                </template>
-              </UCheckboxGroup>
-            </div>
-          </template>
-        </UPopover>
-      </template>
+    <!-- =================== -->
+    <!-- ATTRIBUTES BUTTONS -->
+    <!-- =================== -->
+    <template v-if="options?.attributes?.length">
+      <FilterAttributeButton
+        v-for="attr in options.attributes"
+        :key="attr.id"
+        :attribute="attr"
+        :selected-attributes="selectedAttributes"
+        :is-mobile="isMobile"
+        :locale="locale"
+        @update:selected="selectedAttributes = $event"
+        @open-mobile="openMobileDrawer('attribute', attr)"
+      />
     </template>
 
-    <!-- Fallback if no options loaded yet (standard placeholders from mockup) -->
-    <!-- Fallback if no options loaded yet (standard placeholders from mockup) -->
+    <!-- Fallback skeleton -->
     <template v-else-if="!options">
       <UButton
         v-for="label in ['Size', 'Color', 'Season']"
         :key="label"
-        color="neutral"
         :label="label"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium text-[#010101] bg-neutral-100 hover:bg-neutral-200 border-none shadow-none"
+        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
+        :class="getButtonClass(false)"
       />
     </template>
 
-    <!-- Brand -->
-    <!-- Brand -->
-    <UPopover
+    <!-- =================== -->
+    <!-- BRANDS BUTTON -->
+    <!-- =================== -->
+    <FilterBrandsButton
       v-if="options?.brands?.length"
-      :ui="{ content: 'rounded-[16px]' }"
+      v-model="selectedBrands"
+      :brands="options.brands"
+      :is-mobile="isMobile"
+      @open-mobile="openMobileDrawer('brands')"
+    />
+
+    <!-- =================== -->
+    <!-- CLEAR BUTTON -->
+    <!-- =================== -->
+    <UButton
+      v-if="hasActiveFilters"
+      :label="$t('filters.clear_filter')"
+      class="rounded-lg ml-auto bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 border-none shadow-none"
+      @click="clearFilters"
+    />
+
+    <!-- =================== -->
+    <!-- MOBILE FILTER DRAWER -->
+    <!-- =================== -->
+    <UDrawer
+      v-model:open="isMobileDrawerOpen"
+      direction="bottom"
+      :handle="true"
+      :ui="{
+        content: ' max-h-[70vh] p-0',
+        container: 'p-0',
+        header: 'px-4 pt-2 pb-4',
+        body: 'px-4 pb-4 overflow-y-auto',
+        footer: 'px-4 pb-6 pt-2',
+        overlay: 'bg-black/50'
+      }"
     >
-      <UButton
-        :label="$t('filters.brands')"
-        trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
-        :class="selectedBrands.length > 0 ? 'bg-[#010101] text-white hover:bg-neutral-900' : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'"
-      />
-      <template #content>
-        <div class="p-4 w-64 max-h-64 overflow-y-auto">
+      <template #header>
+        <div class="flex flex-col items-center w-full">
+          <h2 class="text-xl font-semibold text-neutral-900 dark:text-white w-full text-left">
+            {{ mobileDrawerTitle }}
+          </h2>
+        </div>
+      </template>
+
+      <template #body>
+        <!-- Sort -->
+        <div
+          v-if="mobileDrawerType === 'sort'"
+          class="space-y-1"
+        >
+          <URadioGroup
+            v-model="tempSort"
+            :items="sortOptions"
+            :ui="{ fieldset: 'gap-y-4', label: 'text-base text-neutral-900 dark:text-white' }"
+          />
+        </div>
+
+        <!-- Price -->
+        <div
+          v-else-if="mobileDrawerType === 'price'"
+          class="space-y-4"
+        >
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs text-neutral-500">{{ $t('filters.from') }}</label>
+              <UInput
+                v-model="tempPriceMin"
+                type="number"
+                placeholder="0"
+                size="lg"
+                :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
+              >
+                <template #trailing>
+                  <span class="text-gray-500 text-xs">{{ $t('common.sum') }}</span>
+                </template>
+              </UInput>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs text-neutral-500">{{ $t('filters.to') }}</label>
+              <UInput
+                v-model="tempPriceMax"
+                type="number"
+                placeholder="0"
+                size="lg"
+                :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
+              >
+                <template #trailing>
+                  <span class="text-gray-500 text-xs">{{ $t('common.sum') }}</span>
+                </template>
+              </UInput>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div
+          v-else-if="mobileDrawerType === 'category'"
+          class="space-y-1"
+        >
+          <button
+            v-for="cat in options?.categories"
+            :key="cat.id"
+            class="block w-full text-left text-base py-3 px-2 rounded-xl hover:bg-gray-50 transition-colors"
+            :class="categoryId === cat.id ? 'font-semibold text-primary-500 bg-gray-50' : 'text-neutral-700'"
+            @click="selectCategory(cat.slug)"
+          >
+            {{ cat.name[locale] }}
+          </button>
+        </div>
+
+        <!-- Brands -->
+        <div
+          v-else-if="mobileDrawerType === 'brands'"
+          class="space-y-1"
+        >
           <UCheckboxGroup
-            v-model="selectedBrands"
-            :items="options.brands"
+            v-model="tempSelectedItems"
+            :items="options?.brands || []"
             value-key="id"
-            :ui="{ fieldset: 'gap-y-2', label: 'text-base leading-6 text-[#010101] dark:text-white', item: 'items-center' }"
+            :ui="{ fieldset: 'gap-y-4', label: 'text-base', item: 'items-center' }"
           >
             <template #label="{ item }">
               <div class="flex items-center gap-2">
@@ -315,60 +447,111 @@ const selectCategory = (categorySlug: string) => {
                   class="w-6 h-6 object-contain"
                   :alt="item.name"
                 >
-                {{ item.name }}
+                <span class="text-neutral-900 dark:text-white">{{ item.name }}</span>
               </div>
             </template>
           </UCheckboxGroup>
         </div>
+
+        <!-- Attribute -->
+        <div
+          v-else-if="mobileDrawerType === 'attribute' && mobileDrawerAttribute"
+          class="space-y-1"
+        >
+          <UCheckboxGroup
+            v-model="tempSelectedItems"
+            :items="mobileDrawerAttribute.items"
+            value-key="id"
+            :ui="{ fieldset: 'gap-y-4', label: 'text-base', item: 'items-center' }"
+          >
+            <template #label="{ item }">
+              <div
+                v-if="isColorAttribute(mobileDrawerAttribute)"
+                class="flex items-center gap-2"
+              >
+                <div
+                  class="w-5 h-5 rounded-full border border-gray-200"
+                  :style="{ backgroundColor: item.color || '#ccc' }"
+                />
+                <span class="text-neutral-900 dark:text-white">{{ item.name[locale] }}</span>
+              </div>
+              <span
+                v-else
+                class="text-neutral-900 dark:text-white"
+              >{{ item.name[locale] }}</span>
+            </template>
+          </UCheckboxGroup>
+        </div>
       </template>
-    </UPopover>
 
-    <!-- Clear Filter -->
-    <UButton
-      v-if="selectedBrands.length || appliedPrice"
-      color="neutral"
-      :label="$t('filters.clear_filter')"
-      class="rounded-lg ml-auto bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 border-none shadow-none"
-      @click="clearFilters"
-    />
+      <template #footer>
+        <!-- Single button -->
+        <AppButton
+          v-if="!hasAnySelection"
+          block
+          :label="$t('filters.show')"
+          color="black"
+          @click="applyMobileDrawer"
+        />
 
+        <!-- Two buttons -->
+        <div
+          v-else
+          class="flex gap-3 w-full"
+        >
+          <AppButton
+            class="flex-1"
+            color="gray"
+            :label="$t('common.clear')"
+            @click="clearMobileDrawer"
+          />
+          <AppButton
+            class="flex-1"
+            color="black"
+            :label="$t('filters.show')"
+            @click="applyMobileDrawer"
+          />
+        </div>
+      </template>
+    </UDrawer>
+
+    <!-- =================== -->
+    <!-- FULL FILTER DRAWER (Desktop) -->
+    <!-- =================== -->
     <UDrawer
-      v-model:open="isDrawerOpen"
-      :direction="isSmaller ? 'bottom' : 'right'"
-      :handle="isSmaller"
+      v-model:open="isFullDrawerOpen"
+      :direction="isMobile ? 'bottom' : 'right'"
+      :handle="isMobile"
       :ui="{
         content: 'md:max-w-[400px] w-full h-full flex flex-col',
-        container: 'p-0 m-0 h-full gap-2',
-        header: 'bg-white rounded-b-[24px] p-4 sm:p-6 ',
+        container: 'p-0',
+        header: 'bg-white rounded-b-[24px] px-4 pt-2',
         body: 'flex-1 grow overflow-y-auto bg-muted py-2',
-        footer: 'bg-white rounded-t-[24px] p-4 sm:p-6',
+        footer: 'bg-white rounded-t-[24px] p-4',
         overlay: 'bg-black/50'
-
       }"
     >
       <template #header>
-        <div class="flex items-center justify-between w-full">
-          <h2 class="text-lg font-bold text-neutral-900 dark:text-white">
-            {{ $t('filters.filter') }}
-          </h2>
-          <UButton
-            v-if="!isSmaller"
-            color="neutral"
-            variant="ghost"
-            icon="i-heroicons-x-mark-20-solid"
-            class="rounded-full"
-            @click="isDrawerOpen = false"
-          />
+        <div class="flex flex-col items-center w-full">
+          <div class="flex items-center justify-between w-full">
+            <h2 class="text-lg font-semibold text-neutral-900 ">
+              {{ $t('filters.filter') }}
+            </h2>
+            <UButton
+              v-if="!isMobile"
+              variant="ghost"
+              icon="i-heroicons-x-mark-20-solid"
+              class="rounded-full"
+              @click="isFullDrawerOpen = false"
+            />
+          </div>
         </div>
       </template>
 
       <template #body>
         <div class="space-y-2">
-          <!-- Price -->
-          <div class="rounded-[24px] bg-white p-4 sm:p-6">
-            <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
-              {{ $t('filters.price_range') }}
-            </h3>
+          <!-- Price Section -->
+          <FilterDrawerSection :title="$t('filters.price_range')">
             <div class="grid grid-cols-2 gap-3">
               <div class="space-y-1">
                 <label class="text-xs text-neutral-500">{{ $t('filters.from') }}</label>
@@ -376,7 +559,6 @@ const selectCategory = (categorySlug: string) => {
                   v-model="drawerPriceMin"
                   type="number"
                   placeholder="0"
-                  class="w-full"
                   size="md"
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
@@ -391,7 +573,6 @@ const selectCategory = (categorySlug: string) => {
                   v-model="drawerPriceMax"
                   type="number"
                   placeholder="0"
-                  class="w-full"
                   size="md"
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
@@ -401,150 +582,109 @@ const selectCategory = (categorySlug: string) => {
                 </UInput>
               </div>
             </div>
-          </div>
+          </FilterDrawerSection>
 
-          <!-- Categories -->
-          <div
+          <!-- Categories Section -->
+          <FilterDrawerSection
             v-if="options?.categories?.length"
-            class="rounded-[24px] bg-white p-4 sm:p-6"
+            :title="$t('filters.categories')"
           >
-            <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
-              {{ $t('filters.categories') }}
-            </h3>
             <div class="space-y-1">
               <template
                 v-for="cat in options.categories"
                 :key="cat.id"
               >
-                <template v-if="cat.children && cat.children.length">
+                <template v-if="cat.children?.length">
                   <button
                     v-for="sub in cat.children"
                     :key="sub.id"
-                    class="block w-full text-left text-sm py-1 md:py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
-                    :class="{ 'font-semibold text-primary-500': categoryId === sub.id, 'text-neutral-600 dark:text-neutral-400': categoryId !== sub.id }"
+                    class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 transition-colors"
+                    :class="categoryId === sub.id ? 'font-semibold text-primary-500' : 'text-neutral-600'"
                     @click="selectCategory(sub.slug)"
                   >
                     {{ sub.name[locale] }}
                   </button>
                 </template>
-                <template v-else>
-                  <button
-                    class="block w-full text-left text-sm py-1 md:py-2 px-1 rounded hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
-                    :class="{ 'font-semibold text-primary-500': categoryId === cat.id, 'text-neutral-600 dark:text-neutral-400': categoryId !== cat.id }"
-                    @click="selectCategory(cat.slug)"
-                  >
-                    {{ cat.name[locale] }}
-                  </button>
-                </template>
+                <button
+                  v-else
+                  class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 transition-colors"
+                  :class="categoryId === cat.id ? 'font-semibold text-primary-500' : 'text-neutral-600'"
+                  @click="selectCategory(cat.slug)"
+                >
+                  {{ cat.name[locale] }}
+                </button>
               </template>
             </div>
-          </div>
+          </FilterDrawerSection>
 
-          <!-- Dynamic Attributes (Color, Size, etc) -->
-          <template
-            v-if="options?.attributes?.length"
+          <!-- Attributes Sections -->
+          <FilterDrawerSection
+            v-for="attr in options?.attributes"
+            :key="attr.id"
+            :title="attr.name[locale]"
+            class="capitalize"
           >
-            <div
-              v-for="attr in options.attributes"
-              :key="attr.id"
-              class="rounded-[24px] bg-white p-4 sm:p-6"
+            <UCheckboxGroup
+              v-model="drawerAttributes"
+              :items="attr.items"
+              value-key="id"
+              :ui="{ fieldset: 'gap-y-5', label: 'text-base', item: 'items-center' }"
             >
-              <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white capitalize">
-                {{ attr.name[locale] }}
-              </h3>
-
-              <!-- Color Swatches -->
-
-              <div
-                v-if="attr.slug?.includes('color') || attr.name.en?.toLowerCase() === 'color' || attr.name.uz?.toLowerCase() === 'rang' || attr.name.ru?.toLowerCase() === 'цвет'"
-                class="flex flex-wrap gap-2"
-              >
-                <UCheckboxGroup
-                  v-model="drawerAttributes"
-                  :items="attr.items"
-                  value-key="id"
-                  :ui="{ fieldset: 'gap-y-5', label: 'text-base', item: 'items-center' }"
+              <template #label="{ item }">
+                <div
+                  v-if="isColorAttribute(attr)"
+                  class="flex items-center gap-2"
                 >
-                  <template #label="{ item }">
-                    <div class="flex items-center gap-1">
-                      <div
-                        class="w-5 h-5 rounded-full"
-                        :style="{ backgroundColor: item.color || undefined }"
-                      />
-                      {{ item.name[locale] }}
-                    </div>
-                  </template>
-                </UCheckboxGroup>
-              </div>
+                  <div
+                    class="w-5 h-5 rounded-full border border-gray-200"
+                    :style="{ backgroundColor: item.color || '#ccc' }"
+                  />
+                  {{ item.name[locale] }}
+                </div>
+                <span v-else>{{ item.name[locale] }}</span>
+              </template>
+            </UCheckboxGroup>
+          </FilterDrawerSection>
 
-              <!-- Other Attributes (e.g. Size/O'lcham) -->
-              <div
-                v-else
-                class="space-y-2"
-              >
-                <UCheckboxGroup
-                  v-model="drawerAttributes"
-                  :items="attr.items"
-                  value-key="id"
-                  :ui="{ fieldset: 'gap-y-5', label: 'text-base' }"
-                >
-                  <template #label="{ item }">
-                    {{ item.name[locale] }}
-                  </template>
-                </UCheckboxGroup>
-              </div>
-            </div>
-          </template>
-
-          <!-- Brands -->
-          <div
+          <!-- Brands Section -->
+          <FilterDrawerSection
             v-if="options?.brands?.length"
-            class="rounded-[24px] bg-white p-4 sm:p-6"
+            :title="$t('filters.brands')"
           >
-            <h3 class="text-xl font-semibold mb-3 text-neutral-900 dark:text-white">
-              {{ $t('filters.brands') }}
-            </h3>
-            <div class="space-y-2">
-              <!-- Image shows simple list with checkboxes -->
-              <UCheckboxGroup
-                v-model="drawerBrands"
-                :items="options.brands"
-                value-key="id"
-                :ui="{ fieldset: 'gap-y-5', label: 'text-base', item: 'items-center' }"
-              >
-                <template #label="{ item }">
-                  <div class="flex items-center gap-2">
-                    <img
-                      :src="item.image"
-                      class="w-auto h-6 object-contain"
-                      alt="brand_image"
-                    >
-                    <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ item.name }}</span>
-                  </div>
-                </template>
-              </UCheckboxGroup>
-            </div>
-          </div>
+            <UCheckboxGroup
+              v-model="drawerBrands"
+              :items="options.brands"
+              value-key="id"
+              :ui="{ fieldset: 'gap-y-5', label: 'text-base', item: 'items-center' }"
+            >
+              <template #label="{ item }">
+                <div class="flex items-center gap-2">
+                  <img
+                    v-if="item.image"
+                    :src="item.image"
+                    class="w-6 h-6 object-contain"
+                    :alt="item.name"
+                  >
+                  <span class="text-sm font-medium text-neutral-700">{{ item.name }}</span>
+                </div>
+              </template>
+            </UCheckboxGroup>
+          </FilterDrawerSection>
         </div>
       </template>
 
       <template #footer>
-        <div class="flex flex-col gap-3 w-full">
-          <UButton
+        <div class="flex md:flex-col gap-3 w-full">
+          <AppButton
             block
-            color="neutral"
-            size="xl"
+            color="black"
             :label="$t('filters.show')"
-            class="rounded-xl font-bold bg-black text-white hover:bg-neutral-900 border-none"
-            @click="applyDrawerFilters"
+            @click="applyFullDrawerFilters"
           />
-          <UButton
+          <AppButton
             block
-            color="neutral"
-            variant="solid"
-            size="xl"
+            color="gray"
             :label="$t('filters.clear_filter')"
-            class="rounded-xl font-bold bg-gray-100 text-neutral-900 hover:bg-gray-200 dark:bg-neutral-800 dark:text-white border-none shadow-none"
             @click="clearFilters"
           />
         </div>
@@ -552,3 +692,13 @@ const selectCategory = (categorySlug: string) => {
     </UDrawer>
   </div>
 </template>
+
+<style scoped>
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+</style>

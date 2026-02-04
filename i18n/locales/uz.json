@@ -255,6 +255,7 @@
     "start_shopping": "Xaridni boshlash"
   },
   "filters": {
+    "clear": "Tozalash",
     "clothes_type": "Kiyim turi",
     "categories": "Kategoriyalar",
     "brands": "Brendlar",
