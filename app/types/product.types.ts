@@ -112,6 +112,7 @@ export interface Product {
   type: 'simple' | 'variable' | string
   is_active: boolean
   is_bonus: boolean
+  is_original: boolean
   created_at: string
   updated_at: string
   slug: string | null

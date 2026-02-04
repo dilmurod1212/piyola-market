@@ -10,7 +10,7 @@ const props = defineProps<{
 
 const commonStore = useCommonStore()
 
-const firstBadge = computed((): IProductBadge | null => props.product?.badges?.length ? props.product.badges[0] as IProductBadge : null)
+const isOriginal = computed((): boolean => props.product?.is_original)
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -102,13 +102,12 @@ const formatPrice = (value: number) => {
         </div>
       </UCarousel>
       <UBadge
-        v-if="firstBadge"
-        class="absolute top-1 left-1 z-20"
-        :icon="firstBadge.icon"
-        :ui="{ base: 'px-1 py-0.5' }"
-        :style="{ backgroundColor: firstBadge.bg_color, color: firstBadge.text_color }"
+        v-if="isOriginal"
+        class="absolute top-1 left-1 z-20 "
+        icon="i-heroicons-solid-check-badge"
+        :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
       >
-        {{ firstBadge.name[locale] }}
+        {{ 'Original' }}
       </UBadge>
       <button
         type="button"
