@@ -32,7 +32,7 @@ const hasResults = computed(() => {
 </script>
 
 <template>
-  <div class="flex-1 overflow-y-auto custom-scrollbar rounded-3xl shadow-sm bg-white">
+  <div class="flex-1 overflow-y-auto scrollbar-hide rounded-3xl  shadow-sm bg-white">
     <div
       v-if="searchQuery.length >= 3"
       class="size-full  dark:bg-neutral-900  p-4  "
@@ -180,14 +180,12 @@ const hasResults = computed(() => {
 </template>
 
 <style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #e5e5e5;
-  border-radius: 20px;
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 </style>

@@ -90,11 +90,11 @@ provide('search', { results, close, searchQuery, loading })
   >
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-[100] flex items-start justify-center pt-24 px-4 bg-black/60 backdrop-blur-xs"
     >
       <div
         ref="searchContainer"
-        class="w-full max-w-md flex flex-col gap-2 max-h-[80vh]"
+        class="w-full max-w-md flex flex-col gap-2 max-h-[80vh] "
       >
         <!-- Header / Input -->
         <div class="p-4 bg-white dark:bg-neutral-900 rounded-3xl shadow-sm flex items-center gap-3">
