@@ -93,7 +93,7 @@ watch(() => currentPriceData.value.price, () => {
 <template>
   <UContainer
     v-if="calculations?.calculations?.length"
-    class="bg-white py-4 rounded-2xl mt-2"
+    class="max-md:bg-white max-md:py-4 md:p-0! rounded-2xl mt-2"
   >
     <!-- Title -->
     <h3 class="text-lg font-semibold ">
