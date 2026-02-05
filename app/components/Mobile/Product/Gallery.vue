@@ -20,7 +20,7 @@ const discounts = computed((): Map<number, string> => {
   if (!skus?.length) return discountMap
 
   skus.forEach((sku) => {
-    if (!formatAmount(sku.discount || 0) || !sku.discount) return
+    if (Number(formatAmount(sku.discount || 0)) === 0 || !sku.discount) return
     if (sku.discount_type === 'percent') {
       discountMap.set(sku.id, `-${formatAmount(sku.discount)}%`)
     } else {
@@ -121,7 +121,7 @@ const goBack = () => {
           {{ discounts.get(activeSku?.id) }}
         </UBadge>
       </div>
-      <div class="space-x-0.5">
+      <div class="flex-y-center gap-1 rounded-full py-1 px-2 bg-white">
         <button
           v-for="(_, idx) in images"
           :key="idx"
