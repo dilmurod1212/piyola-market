@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { IProductBadge, Product } from '~/types/product.types'
+import type { Product, ProductSku } from '~/types/product.types'
 import { useCommonStore } from '~/stores/common'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 const props = defineProps<{
   product: Product
@@ -11,6 +11,30 @@ const props = defineProps<{
 const commonStore = useCommonStore()
 
 const isOriginal = computed((): boolean => props.product?.is_original)
+
+const discount = computed(() => {
+  const skus = props.product.skus
+  if (!skus?.length) return null
+
+  let maxDiscount = 0
+  let maxDiscountSku: ProductSku | null = null
+
+  skus.forEach((sku) => {
+    const discountValue = Number(sku.discount) || 0
+    if (discountValue > maxDiscount) {
+      maxDiscount = discountValue
+      maxDiscountSku = sku
+    }
+  })
+
+  if (!maxDiscountSku || maxDiscount === 0) return null
+
+  if (maxDiscountSku?.discount_type === 'percent') {
+    return `-${maxDiscount}%`
+  } else {
+    return `-${formatAmount(maxDiscount)} ${t('common.sum')}`
+  }
+})
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -108,6 +132,13 @@ const formatPrice = (value: number) => {
         :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
       >
         {{ 'Original' }}
+      </UBadge>
+      <UBadge
+        v-if="discount"
+        class="absolute bottom-1 left-1 z-20 "
+        :ui="{ base: 'px-1 py-0.5 bg-[#ED3131] gap-0.5' }"
+      >
+        {{ discount }}
       </UBadge>
       <button
         type="button"
