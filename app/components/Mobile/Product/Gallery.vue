@@ -20,7 +20,7 @@ const discounts = computed((): Map<number, string> => {
   if (!skus?.length) return discountMap
 
   skus.forEach((sku) => {
-    if (sku.discount === '0.00' || !sku.discount) return
+    if (!formatAmount(sku.discount || 0) || !sku.discount) return
     if (sku.discount_type === 'percent') {
       discountMap.set(sku.id, `-${formatAmount(sku.discount)}%`)
     } else {
