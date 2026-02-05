@@ -56,8 +56,8 @@ const mobileDrawerTitle = ref('')
 
 // Mobile drawer temp values
 const tempSelectedItems = ref<number[]>([])
-const tempPriceMin = ref<number | null>(null)
-const tempPriceMax = ref<number | null>(null)
+const tempPriceMin = ref<number | null | string>(null)
+const tempPriceMax = ref<number | null | string>(null)
 const tempSort = ref('popular')
 
 // ===================
@@ -152,8 +152,8 @@ const applyMobileDrawer = () => {
       selectedSort.value = tempSort.value
       break
     case 'price':
-      priceMin.value = tempPriceMin.value
-      priceMax.value = tempPriceMax.value
+      priceMin.value = parseAmount(tempPriceMin.value)
+      priceMax.value = parseAmount(tempPriceMax.value)
       break
     case 'brands':
       selectedBrands.value = [...tempSelectedItems.value]
@@ -189,8 +189,8 @@ const clearMobileDrawer = () => {
 const applyFullDrawerFilters = () => {
   selectedBrands.value = [...drawerBrands.value]
   selectedAttributes.value = [...drawerAttributes.value]
-  priceMin.value = drawerPriceMin.value
-  priceMax.value = drawerPriceMax.value
+  priceMin.value = parseAmount(drawerPriceMin.value)
+  priceMax.value = parseAmount(drawerPriceMax.value)
   isFullDrawerOpen.value = false
 }
 
@@ -218,16 +218,16 @@ watch(isFullDrawerOpen, (isOpen) => {
   if (isOpen) {
     drawerBrands.value = [...selectedBrands.value]
     drawerAttributes.value = [...selectedAttributes.value]
-    drawerPriceMin.value = priceMin.value
-    drawerPriceMax.value = priceMax.value
+    drawerPriceMin.value = formatAmountInput(priceMin.value)
+    drawerPriceMax.value = formatAmountInput(priceMax.value)
   }
 })
 
 watch(selectedBrands, val => emit('filter:brands', val), { deep: true })
 watch(selectedAttributes, val => emit('filter:attributes', val), { deep: true })
 watch(selectedSort, val => emit('filter:sort', val))
-watch([priceMin, priceMax], () => {
-  emit('filter:price', { min: priceMin.value, max: priceMax.value })
+watch(() => [priceMin.value, priceMax.value], ([min, max]) => {
+  emit('filter:price', { min, max })
 })
 
 watch(() => props.initialBrands, (val) => { if (val) selectedBrands.value = val })
@@ -237,8 +237,21 @@ watch(() => props.initialPrice, (val) => {
     priceMin.value = val.min
     priceMax.value = val.max
   }
-})
+}, { once: true })
 watch(() => props.initialSort, (val) => { if (val) selectedSort.value = val })
+
+watch(() => [tempPriceMin.value, tempPriceMax.value], ([min, max]) => {
+  if (min)
+    tempPriceMin.value = formatAmountInput(min)
+  if (max)
+    tempPriceMax.value = formatAmountInput(max)
+}, { flush: 'sync' })
+watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
+  if (min)
+    drawerPriceMin.value = formatAmountInput(min)
+  if (max)
+    drawerPriceMax.value = formatAmountInput(max)
+}, { flush: 'sync' })
 </script>
 
 <template>
@@ -385,7 +398,6 @@ watch(() => props.initialSort, (val) => { if (val) selectedSort.value = val })
               <label class="text-xs text-neutral-500">{{ $t('filters.from') }}</label>
               <UInput
                 v-model="tempPriceMin"
-                type="number"
                 placeholder="0"
                 size="lg"
                 :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
@@ -399,7 +411,6 @@ watch(() => props.initialSort, (val) => { if (val) selectedSort.value = val })
               <label class="text-xs text-neutral-500">{{ $t('filters.to') }}</label>
               <UInput
                 v-model="tempPriceMax"
-                type="number"
                 placeholder="0"
                 size="lg"
                 :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
@@ -557,7 +568,6 @@ watch(() => props.initialSort, (val) => { if (val) selectedSort.value = val })
                 <label class="text-xs text-neutral-500">{{ $t('filters.from') }}</label>
                 <UInput
                   v-model="drawerPriceMin"
-                  type="number"
                   placeholder="0"
                   size="md"
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
@@ -571,7 +581,6 @@ watch(() => props.initialSort, (val) => { if (val) selectedSort.value = val })
                 <label class="text-xs text-neutral-500">{{ $t('filters.to') }}</label>
                 <UInput
                   v-model="drawerPriceMax"
-                  type="number"
                   placeholder="0"
                   size="md"
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"

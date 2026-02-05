@@ -48,6 +48,15 @@ export default defineAppConfig({
         color: 'success'
       }
     },
+    button: {
+      compoundVariants: [
+        {
+          color: 'neutral',
+          variant: 'soft',
+          class: 'text-default bg-secondary-300 hover:bg-secondary-400 active:bg-secondary-500 focus:outline-none focus-visible:bg-accented/75 disabled:bg-elevated aria-disabled:bg-elevated'
+        }
+      ]
+    },
     colors: {
       primary: 'tima',
       neutral: 'slate'
