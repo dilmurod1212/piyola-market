@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { IProductBadge, Product, ProductSku } from '~/types/product.types'
 import { useI18n } from 'vue-i18n'
+import { formatAmount } from '~/utils'
 
 const props = defineProps<{
   product: Product
@@ -21,7 +22,7 @@ const discounts = computed((): Map<number, string> => {
   skus.forEach((sku) => {
     if (sku.discount === '0.00' || !sku.discount) return
     if (sku.discount_type === 'percent') {
-      discountMap.set(sku.id, `-${sku.discount}%`)
+      discountMap.set(sku.id, `-${formatAmount(sku.discount)}%`)
     } else {
       discountMap.set(sku.id, `-${formatAmount(sku.discount)} ${t('common.sum')}`)
     }
