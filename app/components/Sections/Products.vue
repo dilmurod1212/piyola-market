@@ -58,7 +58,7 @@ onMounted(() => {
       <!-- Loading State -->
       <div
         v-if="loading"
-        class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 mb-10"
+        class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-3 lg:gap-5 md:mb-10"
       >
         <div
           v-for="i in 5"

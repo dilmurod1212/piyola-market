@@ -14,7 +14,11 @@ export function cleanHTMLContent(htmlString: string) {
 }
 
 export function formatAmount(number: number | string) {
-  return number && number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  if (!number) return ''
+
+  const cleanNumber = Math.floor(Number(number))
+
+  return cleanNumber.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 }
 
 export function formatPhone(phone: string | number): string {

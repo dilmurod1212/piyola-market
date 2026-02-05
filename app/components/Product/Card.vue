@@ -11,6 +11,7 @@ const props = defineProps<{
 const commonStore = useCommonStore()
 
 const isOriginal = computed((): boolean => props.product?.is_original)
+const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
 
 const discount = computed(() => {
   const skus = props.product.skus
@@ -133,13 +134,25 @@ const formatPrice = (value: number) => {
       >
         {{ 'Original' }}
       </UBadge>
-      <UBadge
-        v-if="discount"
-        class="absolute bottom-1 left-1 z-20 "
-        :ui="{ base: 'px-1 py-0.5 bg-[#ED3131] gap-0.5' }"
-      >
-        {{ discount }}
-      </UBadge>
+      <div class="absolute bottom-1 left-1 z-20 inline-flex items-start flex-col gap-1">
+        <UBadge
+          v-for="badge in badges"
+          :key="badge.id"
+          class=""
+          :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
+          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
+          :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
+        >
+          {{ badge.name[locale] }}
+        </UBadge>
+        <UBadge
+          v-if="discount"
+          class=""
+          :ui="{ base: 'px-1 py-0.5 bg-[#ED3131]' }"
+        >
+          {{ discount }}
+        </UBadge>
+      </div>
       <button
         type="button"
         class="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"

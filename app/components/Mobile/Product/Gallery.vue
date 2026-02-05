@@ -7,10 +7,28 @@ const props = defineProps<{
   activeSku?: ProductSku
 }>()
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const router = useRouter()
 
-const firstBadge = computed((): IProductBadge | null => props.product?.badges?.length ? props.product.badges[0] as IProductBadge : null)
+const isOriginal = computed((): boolean => props.product?.is_original)
+const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
+const discounts = computed((): Map<number, string> => {
+  const skus = props.product.skus
+  const discountMap = new Map<number, string>()
+
+  if (!skus?.length) return discountMap
+
+  skus.forEach((sku) => {
+    if (sku.discount === '0.00' || !sku.discount) return
+    if (sku.discount_type === 'percent') {
+      discountMap.set(sku.id, `-${sku.discount}%`)
+    } else {
+      discountMap.set(sku.id, `-${formatAmount(sku.discount)} ${t('common.sum')}`)
+    }
+  })
+
+  return discountMap
+})
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -76,15 +94,51 @@ const goBack = () => {
     </UCarousel>
 
     <!-- Back Button -->
-    <UBadge
-      v-if="firstBadge"
-      class="absolute bottom-1 right-1 z-20 rounded-lg"
-      :icon="firstBadge.icon"
-      :ui="{ base: '' }"
-      :style="{ backgroundColor: firstBadge.bg_color, color: firstBadge.text_color }"
+
+    <div
+      class="absolute w-full bottom-0 rigt-0 p-2 z-20 flex justify-between items-end"
+      :class="[{ 'flex-row-reverse!': !isOriginal }]"
     >
-      {{ firstBadge.name[locale] }}
-    </UBadge>
+      <div
+        class="flex items-start flex-col gap-1"
+      >
+        <UBadge
+          v-for="badge in badges"
+          :key="badge.id"
+          class=""
+          :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
+          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
+          :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
+        >
+          {{ badge.name[locale] }}
+        </UBadge>
+        <UBadge
+          v-if="activeSku?.id && discounts.has(activeSku.id)"
+          size="lg"
+          :ui="{ base: 'px-1 py-0.5 bg-[#ED3131] gap-0.5' }"
+        >
+          {{ discounts.get(activeSku?.id) }}
+        </UBadge>
+      </div>
+      <div class="space-x-0.5">
+        <button
+          v-for="(_, idx) in images"
+          :key="idx"
+          class="transition-all duration-300"
+          :class="activeIndex === idx
+            ? 'w-5 h-1.5 bg-neutral-900 rounded-full'
+            : 'w-1.5 h-1.5 bg-neutral-300 rounded-full'"
+          @click="selectImage(idx)"
+        />
+      </div>
+      <UBadge
+        v-if="isOriginal"
+        icon="i-heroicons-solid-check-badge"
+        :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
+      >
+        {{ 'Original' }}
+      </UBadge>
+    </div>
     <button
       class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center bg-white rounded-full active:scale-95 transition-transform"
       @click="goBack"
@@ -99,16 +153,5 @@ const goBack = () => {
     <MobileProductActions :product="product" />
 
     <!-- Indicators -->
-    <div class="absolute bottom-4 left-4 flex items-center gap-1.5 bg-white/90 dark:bg-neutral-800/90 backdrop-blur-sm rounded-full px-2.5 py-1.5">
-      <button
-        v-for="(_, idx) in images"
-        :key="idx"
-        class="transition-all duration-300"
-        :class="activeIndex === idx
-          ? 'w-5 h-1.5 bg-neutral-900 dark:bg-white rounded-full'
-          : 'w-1.5 h-1.5 bg-neutral-300 dark:bg-neutral-600 rounded-full'"
-        @click="selectImage(idx)"
-      />
-    </div>
   </div>
 </template>
