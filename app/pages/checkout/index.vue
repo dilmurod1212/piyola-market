@@ -187,7 +187,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       clearCheckoutPayload()
       window.location.href = res.uzum_contract_confirm_client_url
     } else {
-      toast.add({ title: t('common.success'), description: t('checkout.order_success'), color: 'success' })
+      toast.add({ title: t('checkout.order_success'), color: 'success', icon: 'i-heroicons-solid-check-circle' })
       clearCheckoutPayload()
       await navigateTo(localePath(`/checkout/success`))
     }
@@ -197,6 +197,14 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   } finally {
     loading.value = false
   }
+}
+const onFormError = (event: { errors: { id: string }[] }) => {
+  const firstError = event.errors?.[0]
+  if (!firstError?.id) return
+
+  const el = document.getElementById(firstError.id)
+  el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  el?.focus({ preventScroll: true })
 }
 </script>
 
@@ -220,6 +228,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             :schema="schema"
             :state="state"
             @submit="onSubmit"
+            @error="onFormError"
           >
             <div
               class="p-4 sm:p-6 rounded-3xl bg-secondary-50 w-full"
