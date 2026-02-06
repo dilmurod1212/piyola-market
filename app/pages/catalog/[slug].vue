@@ -315,7 +315,7 @@ useIntersectionObserver(
         </h1>
       </UContainer>
       <div
-        class="hidden md:block z-50 sticky bg-white dark:bg-neutral-900 top-[70px] -mx-4 px-4 md:mx-0 md:px-0 mb-6"
+        class="hidden md:block z-40 sticky bg-white dark:bg-neutral-900 top-[70px] -mx-4 px-4 md:mx-0 md:px-0 mb-6"
         :class="{ 'shadow-lg': y > 150 }"
       >
         <UContainer>

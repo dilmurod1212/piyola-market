@@ -9,11 +9,13 @@ const emit = defineEmits<{
   'open-mobile': []
 }>()
 
-const modelValue = defineModel<string>({ required: true })
+const { t } = useI18n()
+
+const modelValue = defineModel<string>({ required: true, default: 'popular' })
 
 const isActive = computed(() => modelValue.value !== 'popular')
 const displayLabel = computed(() =>
-  modelValue.value === 'popular' ? 'Saralash' : props.sortLabels[modelValue.value]
+  modelValue.value === 'popular' ? t('filters.popular') : props.sortLabels[modelValue.value]
 )
 </script>
 

@@ -59,6 +59,7 @@ const tempSelectedItems = ref<number[]>([])
 const tempPriceMin = ref<number | null | string>(null)
 const tempPriceMax = ref<number | null | string>(null)
 const tempSort = ref('popular')
+const hasActive = defineModel<boolean>('active', { default: false })
 
 // ===================
 // COMPUTED
@@ -273,8 +274,9 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
     <UButton
       icon="i-heroicons-adjustments-horizontal"
       :label="$t('filters.filter')"
-      class="max-md:hidden rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
-      :class="getButtonClass(false)"
+      variant="soft"
+      color="neutral"
+      class="max-md:hidden rounded-[12px] px-4 py- md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
       @click="isFullDrawerOpen = true"
     />
 
@@ -321,12 +323,13 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
     <!-- Fallback skeleton -->
     <template v-else-if="!options">
       <UButton
-        v-for="label in ['Size', 'Color', 'Season']"
+        v-for="label in [t('product.size'), t('product.color')]"
         :key="label"
         :label="label"
         trailing-icon="i-heroicons-chevron-down-20-solid"
         class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
-        :class="getButtonClass(false)"
+        variant="soft"
+        color="neutral"
       />
     </template>
 
@@ -347,7 +350,8 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
     <UButton
       v-if="hasActiveFilters"
       :label="$t('filters.clear_filter')"
-      class="rounded-lg ml-auto bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 border-none shadow-none"
+      class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2 ml-auto"
+      color="error"
       @click="clearFilters"
     />
 

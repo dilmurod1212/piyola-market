@@ -235,18 +235,25 @@ useIntersectionObserver(
 <template>
   <div class="relative">
     <!-- Mobile Header - sticky -->
-    <div class="md:hidden sticky top-0 z-50">
+    <div class="md:hidden sticky top-0 z-40">
       <MobilePageHeader
         :title="category?.name[locale] || 'Products'"
       >
         <template #right>
-          <UButton
-            icon="i-heroicons-adjustments-horizontal"
-            size="xl"
-            class="rounded-full bg-muted"
-            variant="ghost"
-            @click="isOpenDrawer = true"
-          />
+          <UChip
+            inset
+            color="error"
+            :ui="{ base: 'top-2 right-2' }"
+            :show="Object.keys(route.query).filter(key => key !== 'sort').length"
+          >
+            <UButton
+              icon="i-heroicons-adjustments-horizontal"
+              size="xl"
+              class="rounded-full bg-muted"
+              variant="ghost"
+              @click="isOpenDrawer = true"
+            />
+          </UChip>
         </template>
         <template #content>
           <div>
@@ -287,7 +294,7 @@ useIntersectionObserver(
 
       <!-- Desktop: Filter Bar - sticky -->
       <div
-        class="hidden md:block sticky top-[70px] z-50 bg-white transition-all duration-300"
+        class="hidden md:block sticky top-[70px] z-40 bg-white transition-all duration-300"
         :class="{ 'shadow-lg': y > 150 }"
       >
         <UContainer class="py-3">

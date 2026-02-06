@@ -11,7 +11,7 @@ const props = defineProps<{
 const commonStore = useCommonStore()
 
 const isOriginal = computed((): boolean => props.product?.is_original)
-const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
+const badges = computed(() => props.product?.badges?.filter(badge => badge.id !== 4))
 
 const discount = computed(() => {
   const skus = props.product.skus
