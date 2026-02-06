@@ -68,7 +68,7 @@ provide('search', { results, close, searchQuery, loading })
         v-if="isOpenSearch"
         class="flex flex-col gap-2 fixed inset-0 z-50 h-dvh size-full bg-gray-50"
       >
-        <UContainer class="flex-y-center gap-4 py-3 bg-white rounded-b-2xl">
+        <UContainer class="flex-y-center gap-4 py-3 bg-white rounded-b-2xl search-content">
           <div class="flex-1">
             <UInput
               v-model="searchQuery"
@@ -94,7 +94,7 @@ provide('search', { results, close, searchQuery, loading })
           </div>
         </UContainer>
         <UContainer
-          class="flex-1  py-3 overflow-y-auto bg-white rounded-t-2xl"
+          class="flex-1  py-3 overflow-y-auto bg-white rounded-t-2xl search-content"
         >
           <CommonSearchBody
             class="size-full"
@@ -107,44 +107,40 @@ provide('search', { results, close, searchQuery, loading })
 
 <style scoped>
 .search-overlay-enter-active {
-  animation: search-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+  opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .search-overlay-leave-active {
-  animation: search-out 0.2s cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1),
+  opacity 0.3s cubic-bezier(0.4, 0, 1, 1);
 }
 
-@keyframes search-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.96) translateY(-12px);
-    filter: blur(8px);
-  }
-  40% {
-    opacity: 1;
-    filter: blur(2px);
-  }
-  70% {
-    transform: scale(1.005) translateY(1px);
-    filter: blur(0);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-    filter: blur(0);
-  }
+.search-overlay-enter-from,
+.search-overlay-leave-to {
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: top right;
 }
 
-@keyframes search-out {
-  0% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-    filter: blur(0);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.97) translateY(-8px);
-    filter: blur(6px);
-  }
+.search-overlay-enter-to,
+.search-overlay-leave-from {
+  opacity: 1;
+  transform: scaleY(1);
+  transform-origin: top right;
+}
+
+/* Content fade */
+.search-overlay-enter-active .search-content {
+  transition: opacity 0.3s 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.search-overlay-leave-active .search-content {
+  transition: opacity 0.15s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.search-overlay-enter-from .search-content,
+.search-overlay-leave-to .search-content {
+  opacity: 0;
 }
 </style>
