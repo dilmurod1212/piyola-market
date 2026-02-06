@@ -87,7 +87,7 @@ useIntersectionObserver(
     const entry = entries[0]
     if (entry?.isIntersecting && !isLoading.value && page.value < lastPage.value) {
       page.value++
-      getOrders({ isLoadMore: true, params: { is_final: !!activeTab.value } })
+      getOrders({ isLoadMore: true, params: { is_final: activeTab.value !== 'active' } })
     }
   },
   { threshold: 0 }

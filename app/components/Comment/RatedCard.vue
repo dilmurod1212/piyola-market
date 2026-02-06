@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<Props>(), {
         <span class="">{{ review.comment }}</span>
       </p>
       <div class="flex gap-2">
-        <NuxtImg
+        <AppImg
           v-for="image in review.images"
           :key="`comment-img-${image}`"
           :src="image"

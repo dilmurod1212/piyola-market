@@ -113,13 +113,13 @@ const goBack = () => {
         >
           {{ badge.name[locale] }}
         </UBadge>
-        <UBadge
-          v-if="activeSku?.id && discounts.has(activeSku.id)"
-          size="lg"
-          :ui="{ base: 'px-1 py-0.5 bg-[#ED3131] gap-0.5' }"
-        >
-          {{ discounts.get(activeSku?.id) }}
-        </UBadge>
+        <!--        <UBadge -->
+        <!--          v-if="activeSku?.id && discounts.has(activeSku.id)" -->
+        <!--          size="lg" -->
+        <!--          :ui="{ base: 'px-1 py-0.5 bg-[#ED3131] gap-0.5' }" -->
+        <!--        > -->
+        <!--          {{ discounts.get(activeSku?.id) }} -->
+        <!--        </UBadge> -->
       </div>
       <div class="flex-y-center gap-1 rounded-full py-1 px-2 bg-white">
         <button

@@ -31,26 +31,7 @@ const images = computed(() => {
     if (props.product.product_images?.length) imgs.push(...props.product.product_images)
   }
 
-  return imgs.length ? imgs : ['/placeholder.png']
-})
-const isOriginal = computed((): boolean => props.product?.is_original)
-const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
-const discounts = computed((): Map<number, string> => {
-  const skus = props.product.skus
-  const discountMap = new Map<number, string>()
-
-  if (!skus?.length) return discountMap
-
-  skus.forEach((sku) => {
-    if (Number(formatAmount(sku.discount || 0)) === 0 || !sku.discount) return
-    if (sku.discount_type === 'percent') {
-      discountMap.set(sku.id, `-${formatAmount(sku.discount)}%`)
-    } else {
-      discountMap.set(sku.id, `-${formatAmount(sku.discount)} ${t('common.sum')}`)
-    }
-  })
-
-  return discountMap
+  return imgs.length ? imgs : [placeholderImg]
 })
 
 // Reset index when images change (e.g. SKU change)
@@ -134,35 +115,6 @@ const selectImage = (index: number) => {
           draggable="false"
         />
       </UCarousel>
-      <div class="absolute w-full top-0 rigt-0 p-2 z-20 flex justify-between items-end">
-        <div class="flex gap-2">
-          <UBadge
-            v-if="activeSku?.id && discounts.has(activeSku.id)"
-            size="lg"
-            :ui="{ base: 'px-1 py-0.5 bg-[#ED3131] gap-0.5' }"
-          >
-            {{ discounts.get(activeSku?.id) }}
-          </UBadge>
-          <UBadge
-            v-for="badge in badges"
-            :key="badge.id"
-            size="lg"
-            :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
-            :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
-            :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
-          >
-            {{ badge.name[locale] }}
-          </UBadge>
-        </div>
-        <UBadge
-          v-if="isOriginal"
-          size="lg"
-          icon="i-heroicons-solid-check-badge"
-          :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
-        >
-          {{ 'Original' }}
-        </UBadge>
-      </div>
     </div>
   </div>
 </template>

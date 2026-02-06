@@ -9,6 +9,7 @@ interface Props {
 
 const authStore = useAuthStore()
 const user = computed(() => authStore.user)
+const localePath = useLocalePath()
 
 defineProps<Props>()
 </script>
@@ -27,16 +28,21 @@ defineProps<Props>()
         <div
           class="my-4 flex gap-3"
         >
-          <NuxtImg
+          <NuxtLinkLocale
             v-for="item in order.items"
             :key="`order-item-${item.product_id}`"
-            :src="item.product?.product_images[0]"
-            class="w-14 h-[75px] rounded-xl border border-[#8F8FA1] object-cover size-full"
-          />
+            :to="`/products/${item.product?.slug}`"
+            class="w-14 h-[75px] rounded-xl border border-gray overflow-hidden"
+          >
+            <NuxtImg
+              :src="item.product?.product_images[0]"
+              class=" object-cover size-full hover:scale-105 transition-transform duration-300"
+            />
+          </NuxtLinkLocale>
         </div>
         <div class="flex items-center gap-2 ">
           <span class="text-sm font-normal leading-5 ">{{ $t('order.productCount', { count: order.items.length }) }} </span>
-          <span class="w-1 h-1 rounded-full bg-[#8F8FA1] inline-block" />
+          <span class="w-1 h-1 rounded-full bg-gray inline-block" />
           <span class="text-sm font-normal leading-5 ">{{ formatAmount(order.total_amount) }} {{ $t('common.sum') }}</span>
         </div>
       </div>
