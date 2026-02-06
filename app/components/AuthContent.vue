@@ -3,6 +3,7 @@ import { AuthService } from '~/services/auth.api'
 import { useAuthStore } from '~/stores/auth'
 import type { AuthResponse } from '~/types/auth.types'
 
+const { t } = useI18n()
 const toast = useToast()
 const authStore = useAuthStore()
 
@@ -12,6 +13,7 @@ withDefaults(defineProps<{
   isDrawer: false
 })
 
+const inputRef = useTemplateRef('inputRef')
 const step = defineModel<'phone' | 'otp'>()
 const phone = ref('')
 const otp = ref([])
@@ -47,7 +49,7 @@ const startTimer = () => {
 const handleSendOtp = async () => {
   const cleanedPhone = phone.value.replace(/\D/g, '')
   if (cleanedPhone.length < 9) {
-    error.value = 'Raqam noto\'g\'ri'
+    error.value = t('auth.error_phone')
     return
   }
 
@@ -97,16 +99,16 @@ const handleOtpInput = async (value: number[]) => {
     }
 
     toast.add({
-      title: 'Muvaffaqiyatli',
-      description: 'Tizimga kirdingiz',
-      color: 'success'
+      title: t('auth.success_login'),
+      color: 'success',
+      icon: 'i-heroicons-solid-check-circle'
     })
     // Reset state
     step.value = 'phone'
     phone.value = ''
     otp.value = []
   } catch ({ data }) {
-    error.value = data?.message || 'Kod noto’g’ri, tekshirib qaytadan kiriting'
+    error.value = data?.message || t('error_otp')
   } finally {
     loading.value = false
   }
@@ -118,6 +120,10 @@ const resendOtp = () => {
   }
 }
 
+onMounted(() => {
+  inputRef.value?.focus()
+})
+
 onUnmounted(() => {
   if (timerInterval.value) clearInterval(timerInterval.value)
 })
@@ -125,51 +131,54 @@ onUnmounted(() => {
 
 <template>
   <div
-    :class="{ 'pt-8': isDrawer }"
+    :class="{ ' min-h-[50dvh] h-full flex flex-col': isDrawer }"
   >
     <div
       v-if="step === 'phone'"
-      class="md:space-y-4 h-full"
+      class="flex flex-col gap-4 grow"
     >
-      <div class="text-center">
-        <h2 class="text-xl md:text-2xl font-semibold mb-2">
-          {{ $t('auth.title') }}
-        </h2>
-      </div>
       <div>
-        <label class="text-base max-md:text-center text-gray md:text-[#474C54] mb-2 block">{{ $t('auth.phone_label') }}</label>
-        <div class="flex items-center gap-3 rounded-2xl p-2 px-4 md:p-4 bg-gray-50 border border-transparent focus:border-gray transition-all focus-within:border-gray focus-within:ring-1 focus-within:ring-black ">
-          <div class="flex items-center gap-2 shrink-0 cursor-pointer group">
-            <img
-              src="https://flagcdn.com/w40/uz.png"
-              alt="UZ"
-              class="w-6 h-4 object-cover rounded-sm"
-            >
-            <UIcon
-              name="i-heroicons-chevron-down-20-solid"
-              class="w-4 h-4 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors"
+        <div class="text-center">
+          <h2 class="text-xl md:text-2xl font-semibold mb-2">
+            {{ $t('auth.title') }}
+          </h2>
+        </div>
+        <div>
+          <label class="text-base max-md:text-center text-gray md:text-[#474C54] mb-2 block">{{ $t('auth.phone_label') }}</label>
+          <div class="flex items-center gap-3 rounded-2xl p-2 px-4 md:p-4 bg-gray-50 border border-transparent focus:border-gray transition-all focus-within:border-gray focus-within:ring-1 focus-within:ring-black ">
+            <div class="flex items-center gap-2 shrink-0 cursor-pointer group">
+              <img
+                src="https://flagcdn.com/w40/uz.png"
+                alt="UZ"
+                class="w-6 h-4 object-cover rounded-sm"
+              >
+              <UIcon
+                name="i-heroicons-chevron-down-20-solid"
+                class="w-4 h-4 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors"
+              />
+            </div>
+            <USeparator
+              orientation="vertical"
+              class="h-6"
             />
-          </div>
-          <USeparator
-            orientation="vertical"
-            class="h-6"
-          />
-          <div class="flex items-center gap-2 flex-1">
-            <span class="text-neutral-900 dark:text-white font-medium text-lg shrink-0">+998</span>
-            <input
-              v-model="phone"
-              v-maska="'## ###-##-##'"
-              type="tel"
-              placeholder="00 000-00-00"
-              class="flex-1 bg-transparent outline-none text-neutral-900 dark:text-white text-lg placeholder:text-neutral-300"
-              @keyup.enter="handleSendOtp"
-            >
+            <div class="flex items-center gap-2 flex-1">
+              <span class="text-neutral-900 dark:text-white font-medium text-lg shrink-0">+998</span>
+              <input
+                ref="inputRef"
+                v-model="phone"
+                v-maska="'## ###-##-##'"
+                type="tel"
+                placeholder="00 000-00-00"
+                class="flex-1 bg-transparent outline-none text-neutral-900 dark:text-white text-lg placeholder:text-neutral-300"
+                @keyup.enter="handleSendOtp"
+              >
+            </div>
           </div>
         </div>
       </div>
       <div
-        class=""
-        :class="{ 'pb-6 pt-52': isDrawer }"
+        class="mt-auto"
+        :class="{ '': isDrawer }"
       >
         <AppButton
           :label="$t('auth.get_code')"
@@ -185,7 +194,7 @@ onUnmounted(() => {
     <div
       v-else
       class="space-y-3 md:space-y-4 text-center"
-      :class="{ 'pb-52': isDrawer }"
+      :class="{ '': isDrawer }"
     >
       <div>
         <h2 class="text-xl md:text-2xl font-semibold  mb-2">

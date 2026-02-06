@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { useAuthStore } from '~/stores/auth'
 import AuthContent from '~/components/AuthContent.vue'
-
-const authStore = useAuthStore()
 
 const step = ref<'phone' | 'otp'>('phone')
 </script>
@@ -24,12 +21,12 @@ const step = ref<'phone' | 'otp'>('phone')
       </div>
     </template>
     <template #body>
-      <UContainer class="">
+      <div class="size-full">
         <AuthContent
           v-model="step"
           is-drawer
         />
-      </UContainer>
+      </div>
     </template>
   </UDrawer>
 </template>
