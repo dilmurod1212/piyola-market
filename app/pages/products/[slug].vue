@@ -3,9 +3,10 @@ import type { Product, ProductCalculation, ProductSku } from '~/types/product.ty
 import { cleanHTMLContent } from '~/utils'
 import { useCartStore } from '~/stores/cart'
 import { MobileProductGallery } from '#components'
-import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
-import AddToCart from '~/components/Product/AddToCart.vue'
+import { breakpointsTailwind, useBreakpoints, useElementBounding } from '@vueuse/core'
 
+const installmentRef = useTemplateRef('installmentRef')
+const { top } = useElementBounding(installmentRef)
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -62,6 +63,8 @@ const breadcrumbs = computed(() => {
   ]
 })
 
+const showHeader = computed(() => top.value <= 50)
+
 definePageMeta({
   layout: 'default',
   layoutProps: {
@@ -105,7 +108,8 @@ const openDrawer = (isAbout?: boolean) => {
 <template>
   <div class="relative">
     <MobilePageHeader
-      class=" border-b border-neutral-200 bg-transparent!"
+      class="border-b border-neutral-200 bg-transparent!"
+      :show-fixed-header="showHeader"
       fixed
     >
       <template #center>
@@ -138,11 +142,14 @@ const openDrawer = (isAbout?: boolean) => {
           :current-sku="currentSku"
         />
       </UContainer>
-      <ProductInstallmentCalculation
-        v-model:period="installmentPeriod"
-        v-model:calculations="calculations"
-        v-bind="{ selectedSku: currentSku }"
-      />
+      <div ref="installmentRef">
+        <ProductInstallmentCalculation
+          v-model:period="installmentPeriod"
+          v-model:calculations="calculations"
+          :show-fixed-header="showHeader"
+          v-bind="{ selectedSku: currentSku }"
+        />
+      </div>
 
       <MobileProductVariants
         v-model="currentSku"

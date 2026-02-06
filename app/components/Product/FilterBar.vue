@@ -200,6 +200,9 @@ const clearFilters = () => {
   selectedAttributes.value = []
   priceMin.value = null
   priceMax.value = null
+  drawerPriceMin.value = null
+  drawerPriceMax.value = null
+  // isFullDrawerOpen.value = false
 }
 
 const selectCategory = (categorySlug: string) => {
@@ -253,6 +256,13 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
   if (max)
     drawerPriceMax.value = formatAmountInput(max)
 }, { flush: 'sync' })
+
+// -----------
+
+const handleApplyPrice = (min, max) => {
+  priceMin.value = min
+  priceMax.value = max
+}
 </script>
 
 <template>
@@ -297,10 +307,11 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
     <!-- PRICE BUTTON -->
     <!-- =================== -->
     <FilterPriceButton
-      v-model:min="priceMin"
-      v-model:max="priceMax"
+      :min="priceMin"
+      :max="priceMax"
       :is-mobile="isMobile"
       :is-active="appliedPrice"
+      @apply="(min, max) => handleApplyPrice(min, max)"
       @open-mobile="openMobileDrawer('price')"
     />
 
@@ -398,12 +409,12 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
           class="space-y-4"
         >
           <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1">
+            <div class="flex flex-col gap-1">
               <label class="text-xs text-neutral-500">{{ $t('filters.from') }}</label>
               <UInput
                 v-model="tempPriceMin"
                 placeholder="0"
-                size="lg"
+                size="xl"
                 :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
               >
                 <template #trailing>
@@ -411,12 +422,12 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
                 </template>
               </UInput>
             </div>
-            <div class="space-y-1">
+            <div class="flex flex-col gap-1">
               <label class="text-xs text-neutral-500">{{ $t('filters.to') }}</label>
               <UInput
                 v-model="tempPriceMax"
                 placeholder="0"
-                size="lg"
+                size="xl"
                 :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
               >
                 <template #trailing>
@@ -538,7 +549,7 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
       :direction="isMobile ? 'bottom' : 'right'"
       :handle="isMobile"
       :ui="{
-        content: 'md:max-w-[400px] w-full h-full flex flex-col',
+        content: 'md:max-w-[400px]',
         container: 'p-0',
         header: 'bg-white rounded-b-[24px] px-4 pt-2',
         body: 'flex-1 grow overflow-y-auto bg-muted py-2',
@@ -568,12 +579,12 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
           <!-- Price Section -->
           <FilterDrawerSection :title="$t('filters.price_range')">
             <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1">
+              <div class="flex flex-col gap-1">
                 <label class="text-xs text-neutral-500">{{ $t('filters.from') }}</label>
                 <UInput
                   v-model="drawerPriceMin"
                   placeholder="0"
-                  size="md"
+                  size="xl"
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
                   <template #trailing>
@@ -581,12 +592,12 @@ watch(() => [drawerPriceMin.value, drawerPriceMax.value], ([min, max]) => {
                   </template>
                 </UInput>
               </div>
-              <div class="space-y-1">
+              <div class="flex flex-col gap-1">
                 <label class="text-xs text-neutral-500">{{ $t('filters.to') }}</label>
                 <UInput
                   v-model="drawerPriceMax"
                   placeholder="0"
-                  size="md"
+                  size="xl"
                   :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
                   <template #trailing>

@@ -82,7 +82,7 @@ watch(isOpen, (val) => {
                 {{ item.period }} {{ t('common.month') }}
               </p>
               <h3 class="font-medium">
-                {{ formatAmount(item.monthly_payment | 0) }} {{ t('common.sum') }}
+                {{ formatAmount(item.monthly_payment | 0) }} {{ t('common.sum') }}/{{ t('common.per_month') }}
               </h3>
             </div>
           </template>

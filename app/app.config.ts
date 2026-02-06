@@ -48,6 +48,17 @@ export default defineAppConfig({
         color: 'success'
       }
     },
+    drawer: {
+      compoundVariants: [
+        {
+          direction: 'bottom',
+          inset: false,
+          class: {
+            content: 'inset-x-0 bottom-0 rounded-t-3xl'
+          }
+        }
+      ]
+    },
     button: {
       compoundVariants: [
         {

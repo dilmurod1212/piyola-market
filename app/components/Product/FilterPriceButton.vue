@@ -1,48 +1,39 @@
 <script setup lang="ts">
 import { parseAmount } from '~/utils'
 
-defineProps<{
+const props = defineProps<{
+  min: string
+  max: string
   isMobile: boolean
   isActive: boolean
 }>()
 
 const emit = defineEmits<{
   'open-mobile': []
+  'apply': [min: number | null, max: number | null]
 }>()
 
 const { t } = useI18n()
 
-let maxTimeout: ReturnType<typeof setTimeout>
-let minTimeout: ReturnType<typeof setTimeout>
-
-const priceMin = defineModel<number | null>('min')
-const priceMax = defineModel<number | null>('max')
-
 const minValue = ref<string | null>(null)
 const maxValue = ref<string | null>(null)
 
-watch(() => [minValue.value, maxValue.value], ([min, max]) => {
-  if (min) {
-    minValue.value = formatAmountInput(min)
-    clearTimeout(minTimeout)
-    minTimeout = setTimeout(() => {
-      priceMin.value = parseAmount(minValue.value)
-    }, 300)
-  }
-  if (max) {
-    maxValue.value = formatAmountInput(max)
-    clearTimeout(maxTimeout)
-    maxTimeout = setTimeout(() => {
-      priceMax.value = parseAmount(maxValue.value)
-    }, 300)
-  }
-}, { flush: 'sync' })
+function handleApply(close: () => void) {
+  const min = minValue.value ? parseAmount(minValue.value) : null
+  const max = maxValue.value ? parseAmount(maxValue.value) : null
+  emit('apply', min, max)
+  close()
+}
 
-watchEffect(() => {
-  if (priceMin.value) minValue.value = String(priceMin.value)
-  else minValue.value = null
-  if (priceMax.value) maxValue.value = String(priceMax.value)
-  else maxValue.value = null
+function formatInput(value: string | null): string | null {
+  return value ? formatAmountInput(value) : null
+}
+
+watch(() => [props.min, props.max], ([min, max]) => {
+  minValue.value = min
+  maxValue.value = max
+}, { immediate: true })
+onMounted(() => {
 })
 </script>
 
@@ -67,6 +58,7 @@ watchEffect(() => {
             :placeholder="t('filters.min')"
             size="md"
             :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
+            @update:model-value="minValue = formatInput($event)"
           />
           <span class="text-neutral-400">-</span>
           <UInput
@@ -74,13 +66,14 @@ watchEffect(() => {
             :placeholder="t('filters.max')"
             size="md"
             :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
+            @update:model-value="maxValue = formatInput($event)"
           />
         </div>
         <UButton
           block
           :label="t('filters.apply')"
           class="rounded-xl bg-black text-white hover:bg-neutral-900"
-          @click="close()"
+          @click="handleApply(close)"
         />
       </div>
     </template>
