@@ -32,10 +32,10 @@ const hasResults = computed(() => {
 </script>
 
 <template>
-  <div class="flex-1 overflow-y-auto scrollbar-hide rounded-3xl  shadow-sm bg-white">
+  <div class="flex-1 h-full overflow-y-auto scrollbar-hide md:rounded-3xl  md:shadow-sm bg-white">
     <div
       v-if="searchQuery.length >= 3"
-      class="size-full  dark:bg-neutral-900  p-4  "
+      class="size-full md:p-4"
     >
       <!-- Loading -->
       <div
@@ -63,7 +63,7 @@ const hasResults = computed(() => {
       >
         <!-- Categories -->
         <div v-if="results.categories?.length">
-          <h3 class="text-sm font-bold text-neutral-900 dark:text-white mb-3 capitalize">
+          <h3 class="text-sm font-bold text-neutral-900 mb-3 capitalize">
             {{ $t('search.categories') }}
           </h3>
           <div class="space-y-2">
