@@ -46,6 +46,11 @@ definePageMeta({
   }
 })
 
+const paymentTypes = computed(() => ({
+  online_payment: t('checkout.online_payment'),
+  installment: t('checkout.installment')
+}))
+
 watch(() => isSmaller.value, (value) => {
   if (!value)navigateTo(localePath('/profile/orders'))
 })
@@ -217,7 +222,7 @@ const handleReorder = () => {
           <span class="text-gray font-normal">{{ t('checkout.payment_method') }}:</span>
 
           <p class="text-base font-normal leading-relaxed">
-            {{ order?.payment_type }}
+            {{ Object.hasOwn(paymentTypes, order?.payment_type) ? paymentTypes[order.payment_type] : order?.payment_type }}
           </p>
         </div>
         <div

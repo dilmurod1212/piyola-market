@@ -240,7 +240,7 @@ const openDrawer = (isAbout?: boolean) => {
           <!-- Middle: Reviews & Specs -->
           <ProductDetails
             :product="product"
-            @open-specs="isDrawerOpen = true"
+            @open-specs="openDrawer(true)"
           />
 
           <!-- Similar Products -->

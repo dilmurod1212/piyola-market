@@ -120,7 +120,7 @@ export interface IOrderCreateResponse {
   promo_code_id: number | null
 
   sale_type: 'online' | 'offline'
-  payment_type: 'installment' | 'cash' | 'card'
+  payment_type: 'installment' | 'online_payment' | 'cash' | 'card'
   payment_provider_id: number
 
   installment_months: number | null

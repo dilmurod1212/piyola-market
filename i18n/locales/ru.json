@@ -85,6 +85,8 @@
     "checkout_proceed": "Перейти к оформлению"
   },
   "checkout": {
+    "online_payment": "Онлайн-оплата",
+    "installment": "Рассрочка",
     "select_payment_period": "Выберите срок оплаты",
     "installment_from_amount": "В рассрочку от {amount} сум x {month} мес.",
     "payment_information": "Платёжная информация",

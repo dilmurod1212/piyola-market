@@ -7,11 +7,17 @@ interface Props {
   order: IOrderCreateResponse
 }
 
+const { t } = useI18n()
 const authStore = useAuthStore()
-const user = computed(() => authStore.user)
 const localePath = useLocalePath()
+const user = computed(() => authStore.user)
 
 defineProps<Props>()
+
+const paymentTypes = computed(() => ({
+  online_payment: t('checkout.online_payment'),
+  installment: t('checkout.installment')
+}))
 </script>
 
 <template>
@@ -95,7 +101,7 @@ defineProps<Props>()
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               {{ $t('order.paymentMethod') }}:
             </span>
-            <span> {{ order.payment_type }}</span>
+            <span> {{ Object.hasOwn(paymentTypes, order.payment_type) ? paymentTypes[order.payment_type] : order.payment_type }}</span>
           </div>
 
           <div

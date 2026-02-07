@@ -85,6 +85,8 @@
     "checkout_proceed": "Proceed to checkout"
   },
   "checkout": {
+    "online_payment": "Online payment",
+    "installment": "Installment",
     "select_payment_period": "Select payment period",
     "installment_from_amount": "Installment from {amount} UZS x {month} months",
     "payment_information": "Payment information",
