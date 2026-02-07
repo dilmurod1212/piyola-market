@@ -181,6 +181,7 @@
     "view_details": "Batafsil ko‘rish"
   },
   "profile": {
+    "upload_or_choose_avatar": "Rasm yuklang yoki avatar tanlang",
     "login_to_account": "Akkauntga kiring",
     "login_description": "Buyurtmalarni rasmiylashtirish, bo‘lib to‘lash imkoniyatidan foydalanish va mahsulotlarni saqlab qo‘yish uchun",
     "login_button": "Akkauntga kirish",
@@ -258,7 +259,7 @@
   },
   "filters": {
     "clear": "Tozalash",
-    "clothes_type": "Kiyim turi",
+    "clothes_type": "{product} turi",
     "categories": "Kategoriyalar",
     "brands": "Brendlar",
     "price": "Narx",

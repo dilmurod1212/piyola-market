@@ -260,95 +260,83 @@ const openDrawer = (isAbout?: boolean) => {
         v-model:open="isDrawerOpen"
         :direction="mdAndLarger ? 'right' : 'bottom'"
         :handle="!mdAndLarger"
-        :ui="{
-          content: 'md:max-w-[600px] w-full min-h-[60dvh] md:h-[85dvh] md:h-full flex flex-col',
-          container: 'p-0 m-0 h-full gap-2 bg-[#F6F6F9]! ',
-          header: 'bg-white rounded-b-[24px] md:px-8 md:py-6 p-4 sticky top-0 z-10',
-          body: 'bg-white rounded-[24px] flex-1 md:px-8 md:py-6 p-4',
-          footer: 'bg-white rounded-t-[24px] md:px-8 md:py-6 p-4 sticky bottom-0 z-10',
-          overlay: 'bg-black/50'
-        }"
       >
-        <template #header>
-          <div class="flex items-center justify-between w-full">
-            <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
-              {{ isAboutDrawer ? t('product.about_product') : t('product.specifications') }}
-            </h2>
-            <UButton
-              v-if="mdAndLarger"
-              color="neutral"
-              variant="ghost"
-              icon="i-heroicons-x-mark-20-solid"
-              class="rounded-full"
-              @click="isDrawerOpen = false"
-            />
-          </div>
-        </template>
-
-        <template #body>
-          <div
-            v-if="product"
-            class="space-y-8"
-          >
-            <div v-if="isAboutDrawer">
-              <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
-                {{ $t('product.characteristics') }}
-              </h3>
-              <p>{{ product.short_description[locale] }}</p>
+        <template #content>
+          <div class="flex flex-col md:gap-2 md:bg-gray-50 md:max-w-150 max-md:max-h-[85dvh] max-md:min-h-[50dvh]">
+            <div class="flex items-center justify-between w-full bg-white rounded-b-2xl p-4 sm:p-6">
+              <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
+                {{ isAboutDrawer ? t('product.about_product') : t('product.specifications') }}
+              </h2>
+              <UButton
+                v-if="mdAndLarger"
+                color="neutral"
+                variant="ghost"
+                icon="i-heroicons-x-mark-20-solid"
+                class="rounded-full"
+                @click="isDrawerOpen = false"
+              />
             </div>
-            <div v-else>
-              <!-- Asosiy Ma'lumotlar (Main Specs) -->
-              <div v-if="product.characteristics?.length">
+            <div
+              v-if="product"
+              class="space-y-8 bg-white p-4 sm:p-6 grow rounded-2xl overflow-y-auto"
+            >
+              <div v-if="isAboutDrawer">
                 <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
                   {{ $t('product.characteristics') }}
                 </h3>
-                <div class="flex flex-col gap-4">
-                  <div
-                    v-for="(spec, i) in product.characteristics"
-                    :key="i"
-                    class="flex items-start justify-between gap-3 py-1"
-                  >
-                    <div class="text-[#8F8FA1] text-sm whitespace-nowrap shrink-0">
-                      {{ spec.label[locale] }}
-                    </div>
-                    <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mt-[14px] min-w-[20px]" />
-                    <div class="text-neutral-900 dark:text-white font-medium text-sm text-right wrap-break-word min-w-0">
-                      {{ spec.title[locale] }}
+                <p>{{ product.short_description[locale] }}</p>
+              </div>
+              <div v-else>
+                <!-- Asosiy Ma'lumotlar (Main Specs) -->
+                <div v-if="product.characteristics?.length">
+                  <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
+                    {{ $t('product.characteristics') }}
+                  </h3>
+                  <div class="flex flex-col gap-4">
+                    <div
+                      v-for="(spec, i) in product.characteristics"
+                      :key="i"
+                      class="flex items-start justify-between gap-3 py-1"
+                    >
+                      <div class="text-[#8F8FA1] text-sm whitespace-nowrap shrink-0">
+                        {{ spec.label[locale] }}
+                      </div>
+                      <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mt-[14px] min-w-[20px]" />
+                      <div class="text-neutral-900 dark:text-white font-medium text-sm text-right wrap-break-word min-w-0">
+                        {{ spec.title[locale] }}
+                      </div>
                     </div>
                   </div>
                 </div>
+                <!-- Tavsif (Description) -->
+                <div v-if="getLoc(product.description)">
+                  <h3 class="text-base font-bold mb-3 text-neutral-900 dark:text-white">
+                    {{ $t('product.description') }}
+                  </h3>
+                  <div
+                    class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none wrap-break-word"
+                    v-html="cleanHTMLContent(getLoc(product.description))"
+                  />
+                </div>
               </div>
-              <!-- Tavsif (Description) -->
-              <div v-if="getLoc(product.description)">
-                <h3 class="text-base font-bold mb-3 text-neutral-900 dark:text-white">
-                  {{ $t('product.description') }}
-                </h3>
-                <div
-                  class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none wrap-break-word"
-                  v-html="cleanHTMLContent(getLoc(product.description))"
+            </div>
+            <div
+              v-if="mdAndLarger"
+              class="flex items-center justify-between w-full gap-4 bg-white rounded-t-2xl p-4 sm:p-6"
+            >
+              <div class="text-2xl font-semibold text-neutral-900 whitespace-nowrap">
+                {{ formatPrice(price) }} {{ t('common.sum') }}
+              </div>
+              <div class="">
+                <ProductAddToCart
+                  v-if="product && currentSku"
+                  :product="product"
+                  :sku="currentSku"
+                  layout="grid"
+                  size="md"
+                  class="w-fit"
                 />
               </div>
-            </div>
-          </div>
-        </template>
-
-        <template
-          v-if="mdAndLarger"
-          #footer
-        >
-          <div class="flex items-center justify-between w-full gap-4">
-            <div class="text-2xl font-semibold text-neutral-900 dark:text-white whitespace-nowrap">
-              {{ formatPrice(price) }} {{ t('common.sum') }}
-            </div>
-            <div class="">
-              <ProductAddToCart
-                v-if="product && currentSku"
-                :product="product"
-                :sku="currentSku"
-                layout="grid"
-                size="md"
-                class="w-fit"
-              />
             </div>
           </div>
         </template>

@@ -286,6 +286,7 @@ useIntersectionObserver(
           </div>
           <ProductFilterBar
             v-model:open="isOpenDrawer"
+            :product-type="category?.name[locale]"
             class="flex-nowrap!"
             :category-id="categoryId"
             :options="filterOptions"
@@ -320,6 +321,7 @@ useIntersectionObserver(
       >
         <UContainer>
           <ProductFilterBar
+            :product-type="category?.name[locale]"
             :category-id="categoryId"
             :options="filterOptions"
             :initial-brands="filterForm.brand_id"

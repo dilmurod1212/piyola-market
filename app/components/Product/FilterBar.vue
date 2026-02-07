@@ -18,6 +18,7 @@ const props = defineProps<{
   initialAttributes?: number[]
   initialPrice?: { min: number | null, max: number | null }
   initialSort?: string
+  productType: string
 }>()
 
 const emit = defineEmits<{
@@ -128,7 +129,7 @@ const openMobileDrawer = (type: typeof mobileDrawerType.value, attribute?: any) 
       tempPriceMax.value = priceMax.value
       break
     case 'category':
-      mobileDrawerTitle.value = t('filters.clothes_type')
+      mobileDrawerTitle.value = t('filters.clothes_type', { product: props.productType })
       break
     case 'brands':
       mobileDrawerTitle.value = t('filters.brands')
@@ -295,6 +296,7 @@ const handleApplyPrice = (min, max) => {
     <!-- =================== -->
     <FilterCategoryButton
       v-if="options?.categories?.length"
+      :type="productType"
       :categories="options.categories"
       :category-id="categoryId"
       :is-mobile="isMobile"

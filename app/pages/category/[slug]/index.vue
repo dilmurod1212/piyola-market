@@ -8,7 +8,9 @@ const commonStore = useCommonStore()
 const slug = computed(() => route.params.slug as string)
 
 definePageMeta({
-  layout: 'mobile'
+  layoutProps: {
+    showMobileHeader: false
+  }
 })
 
 const { data: category } = await useAsyncData(`category-${slug.value}`, () =>
@@ -24,9 +26,9 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
 </script>
 
 <template>
-  <div class="">
+  <div class="min-h-[calc(100dvh-64px)] bg-gray-50 flex flex-col">
     <MobilePageHeader :title="category?.name[locale]" />
-    <UContainer class="pt-6 pb-10 bg-white rounded-t-2xl">
+    <UContainer class="py-6 bg-white rounded-t-2xl grow">
       <div class="max-md:hidden">
         <AppBreadcrumbs
           :items="breadcrumbs"

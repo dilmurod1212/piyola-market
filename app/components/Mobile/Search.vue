@@ -1,12 +1,22 @@
 <script setup lang="ts">
 import type { IGlobalSearchResult } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 
+const breakpoints = useBreakpoints(breakpointsTailwind)
+const isSmaller = breakpoints.smallerOrEqual('md')
 const { t } = useI18n()
 const isOpenSearch = ref(false)
 const searchQuery = ref('')
 const loading = ref(false)
 const results = ref<IGlobalSearchResult | null>(null)
+
+defineShortcuts({
+  escape: {
+    usingInput: true,
+    handler: () => close()
+  }
+})
 
 watch(() => isOpenSearch.value, async (val) => {
   if (val) {
@@ -15,6 +25,10 @@ watch(() => isOpenSearch.value, async (val) => {
     document.body.style.overflow = ''
   }
 }, { flush: 'post' })
+
+watch(() => isSmaller.value, (val) => {
+  if (!val) close()
+})
 
 const handleSearch = async () => {
   if (!searchQuery.value || searchQuery.value.length < 3) {
@@ -66,7 +80,7 @@ provide('search', { results, close, searchQuery, loading })
     <Transition name="search-overlay">
       <div
         v-if="isOpenSearch"
-        class="flex flex-col gap-2 fixed inset-0 z-50 h-dvh size-full bg-gray-50"
+        class="flex flex-col gap-2 fixed inset-0 z-[100] h-dvh size-full bg-gray-50"
       >
         <UContainer class="flex-y-center gap-4 py-3 bg-white rounded-b-2xl search-content">
           <div class="flex-1">

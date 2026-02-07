@@ -180,6 +180,7 @@
     "view_details": "View details"
   },
   "profile": {
+    "upload_or_choose_avatar": "Upload an image or choose an avatar",
     "login_to_account": "Log in to your account",
     "login_description": "To place orders, use installment payments, and save products",
     "login_button": "Log in",
@@ -255,7 +256,7 @@
     "start_shopping": "Start shopping"
   },
   "filters": {
-    "clothes_type": "Clothes type",
+    "clothes_type": "{product} type",
     "categories": "Categories",
     "brands": "Brands",
     "price": "Price",
