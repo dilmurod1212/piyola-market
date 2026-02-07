@@ -377,7 +377,7 @@ const handleApplyPrice = (min, max) => {
         content: ' max-h-[70vh] p-0',
         container: 'p-0',
         header: 'px-4 pt-2 pb-4',
-        body: 'px-4 pb-4 overflow-y-auto',
+        body: 'px-4 pb-4',
         footer: 'px-4 pb-6 pt-2',
         overlay: 'bg-black/50'
       }"

@@ -86,7 +86,6 @@ const price = computed(() => currentPriceData.value.price)
 const oldPrice = computed(() => currentPriceData.value.oldPrice)
 const discountLabel = computed(() => currentPriceData.value.discountLabel)
 const isOriginal = computed((): boolean => props.product?.is_original)
-const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
 
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
@@ -147,19 +146,6 @@ watch(() => price.value, () => {
       >
         {{ 'Original' }}
       </UBadge>
-      <div class="flex gap-2">
-        <UBadge
-          v-for="badge in badges"
-          :key="badge.id"
-          class="rounded-2xl"
-          size="lg"
-          :ui="{ base: ` bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
-          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
-          :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
-        >
-          {{ badge.name[locale] }}
-        </UBadge>
-      </div>
     </div>
     <div class="flex flex-col gap-6">
       <!-- Header -->

@@ -123,7 +123,7 @@ watch(() => price.value, () => {
 <template>
   <div class="flex flex-col gap-6">
     <div>
-      <h1 class="text-xl md:text-2xl font-medium text-neutral-900 leading-tight mt-3 mb-2">
+      <h1 class="text-xl md:text-2xl font-medium text-neutral-900 leading-tight mb-2">
         {{ getLoc(props.product.name) }}
       </h1>
       <div>

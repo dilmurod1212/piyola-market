@@ -132,49 +132,66 @@ const openDrawer = (isAbout?: boolean) => {
       v-if="product"
       class="md:hidden pb-16 space-y-2"
     >
-      <UContainer class="bg-white py-4 sm:pt-6 rounded-b-2xl">
+      <div class="bg-white p-4 sm:p-6 rounded-b-2xl sticky top-0 z-10">
         <MobileProductGallery
           :product="product"
           :active-sku="currentSku"
         />
-        <MobileProductInfo
-          :product="product"
-          :current-sku="currentSku"
-        />
-      </UContainer>
-      <div ref="installmentRef">
-        <ProductInstallmentCalculation
-          v-model:period="installmentPeriod"
-          v-model:calculations="calculations"
-          :show-fixed-header="showHeader"
-          v-bind="{ selectedSku: currentSku }"
-        />
+      </div>
+      <div class="relative z-20 bg-gray-50 space-y-2">
+        <div class="relative z-20">
+          <UContainer class="bg-white py-4 rounded-2xl">
+            <MobileProductInfo
+              :product="product"
+              :current-sku="currentSku"
+            />
+          </UContainer>
+        </div>
+        <div
+          ref="installmentRef"
+          class="relative z-20"
+        >
+          <ProductInstallmentCalculation
+            v-model:period="installmentPeriod"
+            v-model:calculations="calculations"
+            :show-fixed-header="showHeader"
+            v-bind="{ selectedSku: currentSku }"
+          />
+        </div>
+
+        <div class="relative z-20">
+          <MobileProductVariants
+            v-model="currentSku"
+            :product="product"
+          />
+        </div>
+        <div class="relative z-20">
+          <MobileProductReview :product="product" />
+        </div>
+        <div class="relative z-20">
+          <MobileProductSpecifications
+            v-if="product.short_description[locale]"
+            :title="t('product.about_product')"
+            :short-description="product.short_description[locale]"
+            @read-more="openDrawer(true)"
+          />
+        </div>
+        <div class="relative z-20">
+          <MobileProductSpecifications
+            v-if="getLoc(product.description) || product.characteristics?.length"
+            :description="getLoc(product.description)"
+            @read-more="openDrawer"
+          />
+        </div>
+        <UContainer class="bg-white pt-4 rounded-t-2xl overflow-hidden relative z-20">
+          <SectionsSimilarProducts
+            v-if="product"
+            :product-id="product.id"
+          />
+        </UContainer>
       </div>
 
-      <MobileProductVariants
-        v-model="currentSku"
-        :product="product"
-      />
-      <MobileProductReview :product="product" />
-      <MobileProductSpecifications
-        v-if="product.short_description[locale]"
-        :title="t('product.about_product')"
-        :short-description="product.short_description[locale]"
-        @read-more="openDrawer(true)"
-      />
-      <MobileProductSpecifications
-        v-if="getLoc(product.description) || product.characteristics?.length"
-        :description="getLoc(product.description)"
-        @read-more="openDrawer"
-      />
-
       <!-- Similar Products -->
-      <UContainer class="bg-white pt-4 rounded-t-2xl overflow-hidden">
-        <SectionsSimilarProducts
-          v-if="product"
-          :product-id="product.id"
-        />
-      </UContainer>
     </div>
     <div class="md:hidden w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
       <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
@@ -236,7 +253,7 @@ const openDrawer = (isAbout?: boolean) => {
           v-else
           class="text-center py-20"
         >
-          Product not found
+          {{ t('product.product_not_found') }}
         </div>
       </UContainer>
       <UDrawer
@@ -244,11 +261,11 @@ const openDrawer = (isAbout?: boolean) => {
         :direction="mdAndLarger ? 'right' : 'bottom'"
         :handle="!mdAndLarger"
         :ui="{
-          content: 'md:max-w-[600px] w-full h-full flex flex-col',
-          container: 'p-0 m-0 h-full gap-2 bg-[#F6F6F9]!',
-          header: 'bg-white rounded-b-[24px] md:px-8 md:py-6 p-4',
-          body: 'bg-white rounded-[24px]  flex-1 grow overflow-y-auto md:px-8 md:py-6 p-4',
-          footer: 'bg-white rounded-t-[24px] md:px-8 md:py-6 p-4',
+          content: 'md:max-w-[600px] w-full min-h-[60dvh] md:h-[85dvh] md:h-full flex flex-col',
+          container: 'p-0 m-0 h-full gap-2 bg-[#F6F6F9]! ',
+          header: 'bg-white rounded-b-[24px] md:px-8 md:py-6 p-4 sticky top-0 z-10',
+          body: 'bg-white rounded-[24px] flex-1 md:px-8 md:py-6 p-4',
+          footer: 'bg-white rounded-t-[24px] md:px-8 md:py-6 p-4 sticky bottom-0 z-10',
           overlay: 'bg-black/50'
         }"
       >

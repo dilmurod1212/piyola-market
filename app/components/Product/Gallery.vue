@@ -12,6 +12,7 @@ const { locale, t } = useI18n()
 const carousel = ref()
 const activeIndex = ref(0)
 // Combine main image + product images
+const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
 const images = computed(() => {
   const imgs: string[] = []
 
@@ -115,6 +116,19 @@ const selectImage = (index: number) => {
           draggable="false"
         />
       </UCarousel>
+      <div class="absolute top-2 left-2 flex gap-2">
+        <UBadge
+          v-for="badge in badges"
+          :key="badge.id"
+          class="rounded-xl"
+          size="lg"
+          :ui="{ base: ` bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
+          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
+          :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
+        >
+          {{ badge.name[locale] }}
+        </UBadge>
+      </div>
     </div>
   </div>
 </template>
