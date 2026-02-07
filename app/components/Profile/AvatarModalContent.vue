@@ -169,7 +169,7 @@ onMounted(() => {
     :label="t('common.save')"
     :loading="loading"
     color="neutral"
-    class="h-14 font-base rounded-2xl disabled:cursor-not-allowed! mb-2"
+    class="h-14 font-base rounded-2xl disabled:cursor-not-allowed! my-2"
     block
     @click="updateAvatar"
   />
