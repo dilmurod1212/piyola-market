@@ -91,13 +91,13 @@ defineExpose({ open })
       handle
     >
       <template #content>
-        <div class="w-full max-h-[80vh] flex flex-col p-4 sm:p-6">
+        <div class="w-full max-h-[900vh] flex flex-col p-4 sm:p-6">
           <div class="">
             <h3 class="text-lg font-bold text-neutral-900 mb-3">
               {{ title }}
             </h3>
           </div>
-          <div class="grow overflow-y-auto w-full">
+          <div class="grow w-full">
             <div
               v-if="filteredItems.length === 0"
               class="py-4 text-center text-neutral-400"
