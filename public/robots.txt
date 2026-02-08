@@ -1,0 +1,36 @@
+# robots.txt for timauzbekistan.uz
+
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /checkout/*
+Disallow: /profile
+Disallow: /profile/*
+Disallow: /auth
+Disallow: /auth/*
+Disallow: /api/
+Disallow: /_nuxt/
+Disallow: /search?*
+
+# Block AI crawlers
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+# Sitemap
+Sitemap: https://tima.kids/sitemap.xml

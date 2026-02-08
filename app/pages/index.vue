@@ -2,12 +2,6 @@
 const commonStore = useCommonStore()
 const { locale } = useI18n()
 
-// onMounted(async () => {
-//   await Promise.all([
-//     commonStore.fetchBanners(),
-//     commonStore.fetchCategories()
-//   ])
-// })
 useAsyncData('banners', () => Promise.all([
   commonStore.fetchBanners(),
   commonStore.fetchCategories()
@@ -31,12 +25,12 @@ useAsyncData('banners', () => Promise.all([
       :key="'section__' + index"
     >
       <LazySectionsProducts
+        hydrate-on-visible
         :title="category.name[locale]"
         :category-id="category.id"
         :slug="category.slug"
       />
 
-      <!-- Show Banner after second section if it exists -->
       <LazySectionsBanner
         v-if="index === 1 && commonStore.separateBanners?.image"
         :image="commonStore.separateBanners?.image"
