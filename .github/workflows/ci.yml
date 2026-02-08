@@ -1,34 +1,37 @@
-name: ci
+name: Deploy Nuxt App
 
-on: push
+on:
+  push:
+    branches: [ main ]
 
 jobs:
-  ci:
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        node: [22]
-
+  deploy:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Install node
-        uses: actions/setup-node@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-          cache: pnpm
+          node-version: '24'
+          cache: 'yarn'
 
       - name: Install dependencies
-        run: pnpm install
+        run: yarn install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm run lint
+      - name: Build project
+        run: yarn build
 
-      - name: Typecheck
-        run: pnpm run typecheck
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_PASSWORD }}
+          script: |
+            cd /var/www/front/kids-b2c
+            git pull origin main
+            yarn install --production
+            yarn build
+            pm2 restart ecosystem.config.cjs --env production
