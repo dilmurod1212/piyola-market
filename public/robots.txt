@@ -1,5 +1,6 @@
 # robots.txt for timauzbekistan.uz
 
+# Standart qidiruv botlari uchun
 User-agent: *
 Allow: /
 Disallow: /cart
@@ -13,7 +14,7 @@ Disallow: /api/
 Disallow: /_nuxt/
 Disallow: /search?*
 
-# Block AI crawlers
+# AI Crawlerlarini bloklash (Bularni alohida yozish shart)
 User-agent: GPTBot
 Disallow: /
 
@@ -32,5 +33,5 @@ Disallow: /
 User-agent: Google-Extended
 Disallow: /
 
-# Sitemap
-Sitemap: https://tima.kids/sitemap.xml
+# Sitemap - Sayt domeningizga mos ekanligini tekshiring
+Sitemap: https://timauzbekistan.uz/sitemap.xml
