@@ -61,7 +61,6 @@ const getOrders = async ({ params, isLoadMore }: { params?: any, isLoadMore?: bo
     total.value = totalItems
     lastPage.value = last_page
   } catch (e) {
-    console.error(e)
   } finally {
     isLoading.value = false
   }

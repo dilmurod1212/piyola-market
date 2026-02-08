@@ -27,7 +27,6 @@ export const useCartStore = defineStore('cart', {
         const res = await CartService.updateCart(sku.id, newQuantity)
         this.items = res?.items || []
       } catch (err) {
-        console.error('Failed to add item to cart:', err)
       } finally {
         this.addLoading = false
       }
@@ -41,7 +40,6 @@ export const useCartStore = defineStore('cart', {
         await CartService.deleteItem(item.id)
         await this.fetchCart()
       } catch (err) {
-        console.error('Failed to remove item from cart:', err)
       }
     },
 
@@ -58,7 +56,6 @@ export const useCartStore = defineStore('cart', {
         const res = await CartService.updateCart(skuId, quantity)
         this.items = res?.items || []
       } catch (err) {
-        console.error('Failed to update quantity:', err)
       } finally {
         if (loadingUrl)
           common.loadingUrl.delete(loadingUrl)
@@ -71,7 +68,6 @@ export const useCartStore = defineStore('cart', {
         const res = await CartService.getCart() as CartResponse
         this.items = res?.items || []
       } catch (err) {
-        console.error('Failed to fetch cart:', err)
         this.items = []
       } finally {
         this.isLoading = false

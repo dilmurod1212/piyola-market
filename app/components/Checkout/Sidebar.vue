@@ -63,7 +63,6 @@ const checkPromoCode = async () => {
     }
     promoData.value = await OrderService.checkPromoCode(payload)
   } catch (e) {
-    console.error(e)
   } finally {
     loadingPromoCode.value = false
   }

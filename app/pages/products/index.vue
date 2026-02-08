@@ -111,7 +111,6 @@ const fetchProducts = async (isLoadMore = false) => {
     total.value = res.total
     lastPage.value = res.last_page
   } catch (error) {
-    console.error('Failed to fetch products:', error)
   } finally {
     loading.value = false
   }
@@ -133,7 +132,6 @@ onMounted(async () => {
   try {
     filterOptions.value = await ProductService.getFilterOptions()
   } catch (e) {
-    console.error(e)
   } finally {
     filterLoading.value = false
   }

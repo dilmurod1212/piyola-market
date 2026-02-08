@@ -33,7 +33,6 @@ const fetchProducts = async () => {
     const res = await ProductService.getRandomProducts(props.categoryId)
     products.value = res.data || []
   } catch (error) {
-    console.error('Failed to fetch products for category:', props.categoryId, error)
   } finally {
     loading.value = false
   }

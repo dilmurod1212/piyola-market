@@ -109,7 +109,6 @@ const fetchCalculations = async () => {
     try {
       calculations.value = await ProductService.calculateProduct(price.value)
     } catch (err) {
-      console.error('Failed to fetch calculations:', err)
     }
   }
 }

@@ -103,7 +103,6 @@ watch(() => state.region, async (newRegionId) => {
         state.district = undefined
       }
     } catch (error) {
-      console.error('Failed to fetch districts', error)
     }
   } else {
     districts.value = []
@@ -137,7 +136,6 @@ onMounted(async () => {
     const res = await CommonService.getRegions()
     regions.value = res
   } catch (e) {
-    console.error('Failed to fetch regions', e)
   }
 
   const user = authStore.user
@@ -153,7 +151,7 @@ onMounted(async () => {
         if (user.district_id) {
           state.district = user.district_id
         }
-      } catch (e) { console.error(e) }
+      } catch (e) { }
     }
   }
   promoCode.value = data.promoCode as string
@@ -205,7 +203,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       await navigateTo(localePath(`/checkout/success`))
     }
   } catch (error) {
-    console.error(error)
     // toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })
   } finally {
     loading.value = false

@@ -16,7 +16,6 @@ export default defineNuxtRouteMiddleware(async () => {
         authStore.logout()
       }
     } catch (error) {
-      console.error('Failed to fetch user:', error)
       authStore.logout()
     }
   }

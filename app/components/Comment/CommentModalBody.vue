@@ -46,7 +46,6 @@ const submitComment = async () => {
     }
 
     if (images.length !== files.value.length) {
-      console.error('Ba\'zi fayllar yuklanmadi')
       return
     }
   }
@@ -65,7 +64,6 @@ const submitComment = async () => {
       color: 'success' })
     navigateTo({ path: localePath('/profile/comments'), query: { status: 'rated' } })
   } catch (e) {
-    console.error(e)
   } finally {
     isLoading.value = false
   }

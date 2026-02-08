@@ -13,7 +13,6 @@ export const useCheckout = () => {
     try {
       return JSON.parse(data) as CheckoutPayload
     } catch (e) {
-      console.error('Failed to parse checkout payload', e)
       return null
     }
   }

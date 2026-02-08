@@ -17,7 +17,6 @@ const fetchSimilarProducts = async () => {
     const res = await ProductService.getSimilarProducts(props.productId)
     products.value = res.data || []
   } catch (error) {
-    console.error('Failed to fetch similar products:', error)
   } finally {
     loading.value = false
   }

@@ -51,7 +51,6 @@ const getComments = async (params: any = {}) => {
       content.value = data
     }
   } catch (e) {
-    console.error(e)
   } finally {
     isLoading.value = false
   }

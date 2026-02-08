@@ -40,7 +40,6 @@ async function fetchOrder() {
 
     // await processOrder(res)
   } catch (error) {
-    console.error(error)
   } finally {
     loading.value = false
   }

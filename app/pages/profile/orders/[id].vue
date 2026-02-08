@@ -66,7 +66,6 @@ async function fetchOrder() {
     order.value = res
     await processOrder(res)
   } catch (error) {
-    console.error(error)
   } finally {
     loading.value = false
   }
@@ -82,7 +81,6 @@ async function processOrder(data: IOrderDetail) {
       order.value = res
       data = res
     } catch (e) {
-      console.error('Update contract error', e)
     }
   }
 

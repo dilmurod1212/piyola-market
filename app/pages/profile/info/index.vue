@@ -142,7 +142,6 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     })
     authStore.setUser(res.user)
   } catch (e) {
-    console.error(e)
     toast.add({ title: e?.message || t('common.error'), color: 'error' })
   } finally {
     isLoading.value = false

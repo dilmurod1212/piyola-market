@@ -107,7 +107,6 @@ const calculateInstallments = async () => {
     const res = await ProductService.calculateProduct(totalPrice.value)
     calculationResult.value = res
   } catch (err) {
-    console.error('Failed to calculate installments:', err)
   } finally {
     isCalculating.value = false
   }
@@ -130,7 +129,6 @@ const fetchCart = async () => {
     items.value = res?.items || []
     selectedIds.value = items.value.map(i => i.product_sku_id)
   } catch (err) {
-    console.error('Failed to fetch cart:', err)
     items.value = []
   } finally {
     isLoading.value = false
@@ -146,7 +144,6 @@ const updateQuantity = async (skuId: number, quantity: number) => {
     const res = await CartService.updateCart(skuId, quantity)
     items.value = res?.items || []
   } catch (err) {
-    console.error('Failed to update quantity:', err)
   }
 }
 
@@ -158,7 +155,6 @@ const removeItem = async (skuId: number) => {
     selectedIds.value = selectedIds.value.filter(id => id !== skuId)
     await fetchCart()
   } catch (err) {
-    console.error('Failed to remove item:', err)
   }
 }
 
@@ -199,7 +195,6 @@ const clearCart = async () => {
     clearCheckoutPayload()
     items.value = []
   } catch (e) {
-    console.error(e)
   } finally {
     clearBtnLoading.value = false
   }

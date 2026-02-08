@@ -84,7 +84,6 @@ const handleBuyNow = async () => {
 
     router.push(localePath('/checkout'))
   } catch (err) {
-    console.error('Failed to process buy now:', err)
   }
 }
 

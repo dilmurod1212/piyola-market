@@ -44,7 +44,6 @@ const handleSearch = async () => {
     const res = await ProductService.search(searchQuery.value)
     results.value = res
   } catch (error) {
-    console.error('Search failed', error)
     results.value = null
   } finally {
     loading.value = false

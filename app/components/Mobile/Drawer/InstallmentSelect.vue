@@ -30,7 +30,6 @@ const fetchPlans = async () => {
     const res = await ProductService.calculateProduct(props.amount)
     plans.value = res.calculations
   } catch (error) {
-    console.error('Failed to calculate installment plans', error)
   } finally {
     loading.value = false
   }

@@ -79,7 +79,6 @@ const fetchCalculations = async () => {
         installmentPeriod.value = calculations.value.calculations[0]?.period
       }
     } catch (err) {
-      console.error('Failed to fetch calculations:', err)
     }
   }
 }

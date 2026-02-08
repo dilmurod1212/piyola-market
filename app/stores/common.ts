@@ -43,7 +43,6 @@ export const useCommonStore = defineStore('common', () => {
         banners.value = data
       }
     } catch (error) {
-      console.error('Failed to fetch banners:', error)
     } finally {
       bannersLoading.value = false
     }
@@ -61,7 +60,6 @@ export const useCommonStore = defineStore('common', () => {
         categories.value = data
       }
     } catch (error) {
-      console.error('Failed to fetch categories:', error)
     } finally {
       categoriesLoading.value = false
     }
@@ -75,7 +73,6 @@ export const useCommonStore = defineStore('common', () => {
         brands.value = data
       }
     } catch (error) {
-      console.error('Failed to fetch brands:', error)
     }
   }
 
@@ -84,7 +81,6 @@ export const useCommonStore = defineStore('common', () => {
       const data = await ProductService.getProducts(params)
       return data?.data || []
     } catch (error) {
-      console.error('Failed to fetch products:', error)
       return []
     }
   }
@@ -104,7 +100,6 @@ export const useCommonStore = defineStore('common', () => {
       // I will follow that.
       favorites.value = res?.data || res || []
     } catch (error) {
-      console.error('Failed to fetch favorites:', error)
     } finally {
       favoritesLoading.value = false
     }
@@ -121,7 +116,6 @@ export const useCommonStore = defineStore('common', () => {
     try {
       await CommonService.addFavorite(product.id)
     } catch (e) {
-      console.error(e)
       if (isFav) favorites.value.push(product)
       else favorites.value = favorites.value.filter(p => p.id !== product.id)
     }
