@@ -32,6 +32,6 @@ jobs:
           script: |
             cd /var/www/front/kids-b2c
             git pull origin main
-            yarn install --production
-            yarn build
-            pm2 restart ecosystem.config.cjs --env production
+            /root/.nvm/versions/node/v22.21.1/bin/yarn install
+            /root/.nvm/versions/node/v22.21.1/bin/yarn build
+            /root/.nvm/versions/node/v22.21.1/bin/pm2 restart ecosystem.config.cjs
