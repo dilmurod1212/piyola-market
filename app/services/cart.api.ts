@@ -23,6 +23,15 @@ export const CartService = {
       }
     })
   },
+  clearCart() {
+    const { getOrGenerateSessionId } = useSession()
+    return useApi<any>(`/v1/_c/cart`, {
+      method: 'DELETE',
+      headers: {
+        'X-Session-Id': getOrGenerateSessionId()
+      }
+    })
+  },
   getCart() {
     const { getOrGenerateSessionId } = useSession()
     return useApi<any>('/v1/_c/cart', {

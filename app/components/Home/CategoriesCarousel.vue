@@ -80,7 +80,8 @@ onMounted(() => {
             <NuxtImg
               :src="item.image"
               :alt="item.name[locale]"
-              class="w-full h-full object-cover transform transition-transform duration-500 group-hover/item:scale-110"
+              :placeholder="placeholderImg"
+              class="w-full h-full aspect-square object-cover transform transition-transform duration-500 group-hover/item:scale-110"
               draggable="false"
             />
           </div>

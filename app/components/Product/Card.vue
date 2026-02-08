@@ -1,14 +1,41 @@
 <script setup lang="ts">
-import type { Product } from '~/types/product.types'
+import type { Product, ProductSku } from '~/types/product.types'
 import { useCommonStore } from '~/stores/common'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 const props = defineProps<{
   product: Product
 }>()
 
 const commonStore = useCommonStore()
+
+const isOriginal = computed((): boolean => props.product?.is_original)
+const badges = computed(() => props.product?.badges?.filter(badge => badge.id !== 4))
+
+const discount = computed(() => {
+  const skus = props.product.skus
+  if (!skus?.length) return null
+
+  let maxDiscount = 0
+  let maxDiscountSku: ProductSku | null = null
+
+  skus.forEach((sku) => {
+    const discountValue = Number(sku.discount) || 0
+    if (discountValue > maxDiscount) {
+      maxDiscount = discountValue
+      maxDiscountSku = sku
+    }
+  })
+
+  if (!maxDiscountSku || maxDiscount === 0) return null
+
+  if (maxDiscountSku?.discount_type === 'percent') {
+    return `-${maxDiscount}%`
+  } else {
+    return `-${formatAmount(maxDiscount)} ${t('common.sum')}`
+  }
+})
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -29,6 +56,13 @@ const price = computed(() => {
   }
   return 0
 })
+const loadedImages = ref<Set<string>>(new Set())
+
+const onImageLoad = (src: string) => {
+  loadedImages.value = new Set([...loadedImages.value, src])
+}
+
+const isLoaded = (src: string) => loadedImages.value.has(src)
 
 const formatPrice = (value: number) => {
   return value.toLocaleString('uz-UZ')
@@ -60,17 +94,26 @@ const formatPrice = (value: number) => {
         class="h-full relative z-0"
       >
         <div class="w-full h-full rounded-xl overflow-hidden">
-          <NuxtImg
-            :src="item as string"
-            :alt="(props.product?.name as any)[locale]"
-            :placeholder="placeholderImg"
-            class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-            loading="lazy"
-            decoding="async"
-            width="232"
-            height="309"
-            sizes="160px md:200px lg:232px"
-          />
+          <div class="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100">
+            <!-- Placeholder -->
+            <img
+              v-if="!isLoaded(item as string)"
+              :src="placeholderImg"
+              alt="Loading..."
+              class="absolute inset-0 w-full h-full object-cover"
+            >
+
+            <!-- Actual Image -->
+            <img
+              :src="item as string"
+              :alt="(props.product?.name as any)[locale]"
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              loading="lazy"
+              width="232"
+              height="309"
+              @load="onImageLoad(item as string)"
+            >
+          </div>
           <!--          <img -->
           <!--            :src="item as string" -->
           <!--            :alt="(props.product?.name as any)[locale]" -->
@@ -83,6 +126,33 @@ const formatPrice = (value: number) => {
           <!--          > -->
         </div>
       </UCarousel>
+      <UBadge
+        v-if="isOriginal"
+        class="absolute top-1 left-1 z-20 "
+        icon="i-heroicons-solid-check-badge"
+        :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
+      >
+        {{ 'Original' }}
+      </UBadge>
+      <div class="absolute bottom-1 left-1 z-20 inline-flex items-start flex-col gap-1">
+        <UBadge
+          v-for="badge in badges"
+          :key="badge.id"
+          class=""
+          :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
+          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
+          :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
+        >
+          {{ badge.name[locale] }}
+        </UBadge>
+        <UBadge
+          v-if="discount"
+          class=""
+          :ui="{ base: 'px-1 py-0.5 bg-[#ED3131]' }"
+        >
+          {{ discount }}
+        </UBadge>
+      </div>
       <button
         type="button"
         class="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"

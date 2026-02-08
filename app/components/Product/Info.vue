@@ -85,6 +85,7 @@ const currentPriceData = computed(() => {
 const price = computed(() => currentPriceData.value.price)
 const oldPrice = computed(() => currentPriceData.value.oldPrice)
 const discountLabel = computed(() => currentPriceData.value.discountLabel)
+const isOriginal = computed((): boolean => props.product?.is_original)
 
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
@@ -134,96 +135,112 @@ watch(() => price.value, () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <!-- Header -->
-    <div>
-      <h1 class="text-2xl font-medium text-neutral-900 dark:text-white leading-tight my-3">
-        {{ getLoc(props.product.name) }}
-      </h1>
-
-      <div
-        v-if=" product.reviews_count"
-        class="flex items-center gap-4 text-sm"
+  <div>
+    <div class=" w-full flex gap-2">
+      <UBadge
+        v-if="isOriginal"
+        size="lg"
+        icon="i-heroicons-solid-check-badge"
+        class="rounded-2xl"
+        :ui="{ base: ' bg-[#3A7CFF] gap-0.5' }"
       >
-        <div class="flex items-center text-gray-400">
-          <UIcon
-            name="i-heroicons-star-solid"
-            class="w-5 h-5 text-yellow-500"
-          />
-          <span class="ml-1 text-neutral-900 dark:text-white">5.0</span>
-          <span class="mx-1 text-neutral-400">•</span>
-          <span class="text-neutral-900 dark:text-white cursor-pointer">{{ product.reviews_count || 0 }} reviews</span>
-        </div>
-      </div>
+        {{ 'Original' }}
+      </UBadge>
     </div>
-    <!-- Variant Selector -->
-    <ProductVariantSelector
-      v-model="selectedSku"
-      :product="product"
-    />
+    <div class="flex flex-col gap-6">
+      <!-- Header -->
+      <div>
+        <h1
+          class="text-2xl font-medium text-neutral-900 dark:text-white leading-tight mt-3"
+          :class="{ 'mb-3': product.reviews_count }"
+        >
+          {{ getLoc(props.product.name) }}
+        </h1>
 
-    <!-- Description & Specs Trigger -->
-    <div v-if="getLoc(product.description) || product.characteristics?.length">
-      <div
-        class="w-full bg-[#F7F7F7] cursor-pointer dark:bg-neutral-800/50 rounded-2xl p-4 flex items-center justify-between text-neutral-900 dark:text-white transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
-        @click="emit('open-specs')"
-      >
-        <div class="flex items-center gap-3">
-          <UIcon
-            name="i-heroicons-information-circle"
-            class="w-6 h-6 text-black"
-          />
-          <span class="font-medium text-black">{{ t('product.specifications') }}</span>
+        <div
+          v-if=" product.reviews_count"
+          class="flex items-center gap-4 text-sm"
+        >
+          <div class="flex items-center text-gray-400">
+            <UIcon
+              name="i-heroicons-star-solid"
+              class="w-5 h-5 text-yellow-500"
+            />
+            <span class="ml-1 text-neutral-900 dark:text-white">5.0</span>
+            <span class="mx-1 text-neutral-400">•</span>
+            <span class="text-neutral-900 dark:text-white cursor-pointer">{{ product.reviews_count || 0 }} reviews</span>
+          </div>
         </div>
-        <UIcon
-          name="i-heroicons-chevron-right"
-          class="w-5 h-5 text-black"
-        />
       </div>
+      <!-- Variant Selector -->
+      <ProductVariantSelector
+        v-model="selectedSku"
+        :product="product"
+      />
+
+      <!-- Description & Specs Trigger -->
+      <div v-if="getLoc(product.description) || product.characteristics?.length">
+        <div
+          class="w-full bg-[#F7F7F7] cursor-pointer dark:bg-neutral-800/50 rounded-2xl p-4 flex items-center justify-between text-neutral-900 dark:text-white transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          @click="emit('open-specs')"
+        >
+          <div class="flex items-center gap-3">
+            <UIcon
+              name="i-heroicons-information-circle"
+              class="w-6 h-6 text-black"
+            />
+            <span class="font-medium text-black">{{ t('product.specifications') }}</span>
+          </div>
+          <UIcon
+            name="i-heroicons-chevron-right"
+            class="w-5 h-5 text-black"
+          />
+        </div>
 
       <!-- Specs Drawer -->
-    </div>
-
-    <!-- Price Card -->
-    <div class="p-6 rounded-3xl bg-[#F7F7F7] dark:bg-neutral-800/50 space-y-6">
-      <div>
-        <p class="text-sm text-neutral-500 mb-1">
-          {{ t('checkout.price') }}
-        </p>
-        <div class="flex items-center gap-3">
-          <div class="flex items-end gap-3">
-            <span class="text-2xl font-bold text-neutral-900 dark:text-white">
-              {{ formatPrice(price) }} so'm
-            </span>
-            <span
-              v-if="oldPrice"
-              class="text-xl text-neutral-400 line-through"
-            >
-              {{ formatPrice(oldPrice) }} so'm
-            </span>
-          </div>
-
-          <span
-            v-if="discountLabel"
-            class="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded-lg"
-          >
-            {{ discountLabel }}
-          </span>
-        </div>
       </div>
 
-      <!-- Installment -->
-      <ProductInstallmentCalculation
-        v-model="installmentPeriod"
-        v-bind="{ selectedSku }"
-      />
+      <!-- Price Card -->
+      <div class="p-6 rounded-3xl bg-[#F7F7F7] dark:bg-neutral-800/50 space-y-6">
+        <div>
+          <p class="text-sm text-neutral-500 mb-1">
+            {{ t('checkout.price') }}
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="flex items-end gap-3">
+              <span class="text-2xl font-bold text-neutral-900 dark:text-white">
+                {{ formatPrice(price) }} so'm
+              </span>
+              <span
+                v-if="oldPrice"
+                class="text-xl text-neutral-400 line-through"
+              >
+                {{ formatPrice(oldPrice) }} so'm
+              </span>
+            </div>
 
-      <!-- Actions -->
-      <ProductAddToCart
-        :product="product"
-        :sku="selectedSku"
-        :installment="{ active: !!calculations?.calculations?.length, duration: installmentPeriod }"
-      />
+            <span
+              v-if="discountLabel"
+              class="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded-lg"
+            >
+              {{ discountLabel }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Installment -->
+        <ProductInstallmentCalculation
+          v-model="installmentPeriod"
+          v-bind="{ selectedSku }"
+        />
+
+        <!-- Actions -->
+        <ProductAddToCart
+          :product="product"
+          :sku="selectedSku"
+          :installment="{ active: !!calculations?.calculations?.length, duration: installmentPeriod }"
+        />
+      </div>
     </div>
   </div>
 </template>

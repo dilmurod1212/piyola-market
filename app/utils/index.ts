@@ -14,7 +14,11 @@ export function cleanHTMLContent(htmlString: string) {
 }
 
 export function formatAmount(number: number | string) {
-  return number && number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  if (!number) return ''
+
+  const cleanNumber = Math.floor(Number(number))
+
+  return cleanNumber.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 }
 
 export function formatPhone(phone: string | number): string {
@@ -38,7 +42,7 @@ export function createObjectUrl(file: File): string {
   return URL.createObjectURL(file)
 }
 
-export const formatAmountInput = (value: string | number) => {
+export const formatAmountInput = (value: string | number | undefined) => {
   if (value) {
     const parts = value?.toString().split('.').slice(0, 2)
 
@@ -58,7 +62,8 @@ export const formatAmountInput = (value: string | number) => {
     return `${value}`
   }
 }
-export const parseAmount = (formattedNum: string) => {
+export const parseAmount = (formattedNum: string | undefined) => {
+  if (!formattedNum) return 0
   formattedNum = formattedNum?.toString()
   const numStr = formattedNum?.replace(/\s/g, '')
   return parseFloat(numStr)

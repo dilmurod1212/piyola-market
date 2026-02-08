@@ -7,10 +7,17 @@ interface Props {
   order: IOrderCreateResponse
 }
 
+const { t } = useI18n()
 const authStore = useAuthStore()
+const localePath = useLocalePath()
 const user = computed(() => authStore.user)
 
 defineProps<Props>()
+
+const paymentTypes = computed(() => ({
+  online_payment: t('checkout.online_payment'),
+  installment: t('checkout.installment')
+}))
 </script>
 
 <template>
@@ -27,16 +34,21 @@ defineProps<Props>()
         <div
           class="my-4 flex gap-3"
         >
-          <NuxtImg
+          <NuxtLinkLocale
             v-for="item in order.items"
             :key="`order-item-${item.product_id}`"
-            :src="item.product?.product_images[0]"
-            class="w-14 h-[75px] rounded-xl border border-[#8F8FA1] object-cover size-full"
-          />
+            :to="`/products/${item.product?.slug}`"
+            class="w-14 h-[75px] rounded-xl border border-gray overflow-hidden"
+          >
+            <NuxtImg
+              :src="item.product?.product_images[0]"
+              class=" object-cover size-full hover:scale-105 transition-transform duration-300"
+            />
+          </NuxtLinkLocale>
         </div>
         <div class="flex items-center gap-2 ">
           <span class="text-sm font-normal leading-5 ">{{ $t('order.productCount', { count: order.items.length }) }} </span>
-          <span class="w-1 h-1 rounded-full bg-[#8F8FA1] inline-block" />
+          <span class="w-1 h-1 rounded-full bg-gray inline-block" />
           <span class="text-sm font-normal leading-5 ">{{ formatAmount(order.total_amount) }} {{ $t('common.sum') }}</span>
         </div>
       </div>
@@ -89,7 +101,7 @@ defineProps<Props>()
             <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
               {{ $t('order.paymentMethod') }}:
             </span>
-            <span> {{ order.payment_type }}</span>
+            <span> {{ Object.hasOwn(paymentTypes, order.payment_type) ? paymentTypes[order.payment_type] : order.payment_type }}</span>
           </div>
 
           <div

@@ -3,23 +3,24 @@ import type { Product, ProductCalculation, ProductSku } from '~/types/product.ty
 import { cleanHTMLContent } from '~/utils'
 import { useCartStore } from '~/stores/cart'
 import { MobileProductGallery } from '#components'
-import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
-import AddToCart from '~/components/Product/AddToCart.vue'
+import { breakpointsTailwind, useBreakpoints, useElementBounding } from '@vueuse/core'
 
+const installmentRef = useTemplateRef('installmentRef')
+const { top } = useElementBounding(installmentRef)
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const route = useRoute()
 const config = useRuntimeConfig()
 const { locale, t } = useI18n()
 const slug = route.params.slug as string
 const mdAndLarger = breakpoints.greaterOrEqual('md')
+const cartStore = useCartStore()
 
 const product = ref<Product | null>(null)
 const currentSku = ref<ProductSku | undefined>(undefined)
 const isDrawerOpen = ref(false)
 const installmentPeriod = ref<number>(6)
 const calculations = ref<ProductCalculation | null>(null)
-
-const cartStore = useCartStore()
+const isAboutDrawer = ref(false)
 
 const { data, status } = await useAsyncData<Product>(
   `product_${slug}`,
@@ -62,6 +63,8 @@ const breadcrumbs = computed(() => {
   ]
 })
 
+const showHeader = computed(() => top.value <= 50)
+
 definePageMeta({
   layout: 'default',
   layoutProps: {
@@ -91,12 +94,22 @@ const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 onMounted(() => {
   cartStore.fetchCart()
 })
+
+watch(() => isDrawerOpen.value, (value) => {
+  if (!value)isAboutDrawer.value = false
+})
+
+const openDrawer = (isAbout?: boolean) => {
+  isDrawerOpen.value = true
+  if (isAbout)isAboutDrawer.value = true
+}
 </script>
 
 <template>
   <div class="relative">
     <MobilePageHeader
-      class=" border-b border-neutral-200 bg-transparent!"
+      class="border-b border-neutral-200 bg-transparent!"
+      :show-fixed-header="showHeader"
       fixed
     >
       <template #center>
@@ -117,51 +130,68 @@ onMounted(() => {
     <!--    mobile -->
     <div
       v-if="product"
-      class="md:hidden pb-16"
+      class="md:hidden pb-16 space-y-2"
     >
-      <UContainer class="bg-white py-4 sm:pt-6 rounded-b-2xl">
+      <div class="bg-white p-4 sm:p-6 rounded-b-2xl sticky top-0 z-10">
         <MobileProductGallery
           :product="product"
           :active-sku="currentSku"
         />
-        <MobileProductInfo
-          :product="product"
-          :current-sku="currentSku"
-        />
-      </UContainer>
-      <UContainer class="bg-white py-4 rounded-2xl mt-2">
-        <ProductInstallmentCalculation
-          v-model:period="installmentPeriod"
-          v-model:calculations="calculations"
-          v-bind="{ selectedSku: currentSku }"
-        />
-      </UContainer>
-      <MobileProductVariants
-        v-model="currentSku"
-        class="mt-2"
-        :product="product"
-      />
-      <MobileProductReview />
-      <UContainer class="bg-white py-4 rounded-2xl my-2">
-        <ProductDetails
-          :product="product"
-          @open-specs="isDrawerOpen = true"
-        />
-      </UContainer>
-      <MobileProductSpecifications
-        v-if="getLoc(product.description) || product.characteristics?.length"
-        class="mb-2"
-        :description="getLoc(product.description)"
-        @read-more="isDrawerOpen = true"
-      />
+      </div>
+      <div class="relative z-20 bg-gray-50 space-y-2">
+        <div class="relative z-20">
+          <UContainer class="bg-white py-4 rounded-2xl">
+            <MobileProductInfo
+              :product="product"
+              :current-sku="currentSku"
+            />
+          </UContainer>
+        </div>
+        <div
+          ref="installmentRef"
+          class="relative z-20"
+        >
+          <ProductInstallmentCalculation
+            v-model:period="installmentPeriod"
+            v-model:calculations="calculations"
+            :show-fixed-header="showHeader"
+            v-bind="{ selectedSku: currentSku }"
+          />
+        </div>
+
+        <div class="relative z-20">
+          <MobileProductVariants
+            v-model="currentSku"
+            :product="product"
+          />
+        </div>
+        <div class="relative z-20">
+          <MobileProductReview :product="product" />
+        </div>
+        <div class="relative z-20">
+          <MobileProductSpecifications
+            v-if="product.short_description[locale]"
+            :title="t('product.about_product')"
+            :short-description="product.short_description[locale]"
+            @read-more="openDrawer(true)"
+          />
+        </div>
+        <div class="relative z-20">
+          <MobileProductSpecifications
+            v-if="getLoc(product.description) || product.characteristics?.length"
+            :description="getLoc(product.description)"
+            @read-more="openDrawer"
+          />
+        </div>
+        <UContainer class="bg-white pt-4 rounded-t-2xl overflow-hidden relative z-20">
+          <SectionsSimilarProducts
+            v-if="product"
+            :product-id="product.id"
+          />
+        </UContainer>
+      </div>
 
       <!-- Similar Products -->
-      <UContainer class="bg-white pt-4 rounded-t-2xl overflow-hidden">
-        <SectionsSimilarProducts
-          v-if="product"
-          :product-id="product.id"
-        />
-      </UContainer>
     </div>
     <div class="md:hidden w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
       <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
@@ -210,7 +240,7 @@ onMounted(() => {
           <!-- Middle: Reviews & Specs -->
           <ProductDetails
             :product="product"
-            @open-specs="isDrawerOpen = true"
+            @open-specs="openDrawer(true)"
           />
 
           <!-- Similar Products -->
@@ -223,93 +253,90 @@ onMounted(() => {
           v-else
           class="text-center py-20"
         >
-          Product not found
+          {{ t('product.product_not_found') }}
         </div>
       </UContainer>
       <UDrawer
         v-model:open="isDrawerOpen"
         :direction="mdAndLarger ? 'right' : 'bottom'"
-        :handle="false"
-        :ui="{
-          content: 'md:max-w-[600px] w-full h-full bg-[#F6F6F9]! flex flex-col',
-          container: 'p-0 m-0 h-full gap-2',
-          header: 'bg-white rounded-b-[24px] md:px-8 md:py-6 p-4',
-          body: 'bg-white rounded-[24px] flex-1 grow overflow-y-auto md:px-8 md:py-6 p-4',
-          footer: 'bg-white rounded-t-[24px] md:px-8 md:py-6 p-4',
-          overlay: 'bg-black/50'
-        }"
+        :handle="!mdAndLarger"
       >
-        <template #header>
-          <div class="flex items-center justify-between w-full">
-            <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
-              {{ $t('product.specifications') }}
-            </h2>
-            <UButton
-              color="neutral"
-              variant="ghost"
-              icon="i-heroicons-x-mark-20-solid"
-              class="rounded-full"
-              @click="isDrawerOpen = false"
-            />
-          </div>
-        </template>
-
-        <template #body>
-          <div
-            v-if="product"
-            class="space-y-8"
-          >
-            <!-- Asosiy Ma'lumotlar (Main Specs) -->
-            <div v-if="product.characteristics?.length">
-              <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
-                {{ $t('product.characteristics') }}
-              </h3>
-              <div class="flex flex-col gap-4">
-                <div
-                  v-for="(spec, i) in product.characteristics"
-                  :key="i"
-                  class="flex items-start justify-between gap-3 py-1"
-                >
-                  <div class="text-[#8F8FA1] text-sm whitespace-nowrap shrink-0">
-                    {{ spec.label[locale] }}
+        <template #content>
+          <div class="flex flex-col md:gap-2 md:bg-gray-50 md:max-w-150 max-md:max-h-[85dvh] max-md:min-h-[50dvh]">
+            <div class="flex items-center justify-between w-full bg-white rounded-b-2xl p-4 sm:p-6">
+              <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
+                {{ isAboutDrawer ? t('product.about_product') : t('product.specifications') }}
+              </h2>
+              <UButton
+                v-if="mdAndLarger"
+                color="neutral"
+                variant="ghost"
+                icon="i-heroicons-x-mark-20-solid"
+                class="rounded-full"
+                @click="isDrawerOpen = false"
+              />
+            </div>
+            <div
+              v-if="product"
+              class="space-y-8 bg-white p-4 sm:p-6 grow rounded-2xl overflow-y-auto"
+            >
+              <div v-if="isAboutDrawer">
+                <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
+                  {{ $t('product.characteristics') }}
+                </h3>
+                <p>{{ product.short_description[locale] }}</p>
+              </div>
+              <div v-else>
+                <!-- Asosiy Ma'lumotlar (Main Specs) -->
+                <div v-if="product.characteristics?.length">
+                  <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
+                    {{ $t('product.characteristics') }}
+                  </h3>
+                  <div class="flex flex-col gap-4">
+                    <div
+                      v-for="(spec, i) in product.characteristics"
+                      :key="i"
+                      class="flex items-start justify-between gap-3 py-1"
+                    >
+                      <div class="text-[#8F8FA1] text-sm whitespace-nowrap shrink-0">
+                        {{ spec.label[locale] }}
+                      </div>
+                      <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mt-[14px] min-w-[20px]" />
+                      <div class="text-neutral-900 dark:text-white font-medium text-sm text-right wrap-break-word min-w-0">
+                        {{ spec.title[locale] }}
+                      </div>
+                    </div>
                   </div>
-                  <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mt-[14px] min-w-[20px]" />
-                  <div class="text-neutral-900 dark:text-white font-medium text-sm text-right wrap-break-word min-w-0">
-                    {{ spec.title[locale] }}
-                  </div>
+                </div>
+                <!-- Tavsif (Description) -->
+                <div v-if="getLoc(product.description)">
+                  <h3 class="text-base font-bold mb-3 text-neutral-900 dark:text-white">
+                    {{ $t('product.description') }}
+                  </h3>
+                  <div
+                    class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none wrap-break-word"
+                    v-html="cleanHTMLContent(getLoc(product.description))"
+                  />
                 </div>
               </div>
             </div>
-            <!-- Tavsif (Description) -->
-            <div v-if="getLoc(product.description)">
-              <h3 class="text-base font-bold mb-3 text-neutral-900 dark:text-white">
-                {{ $t('product.description') }}
-              </h3>
-              <div
-                class="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm prose dark:prose-invert max-w-none wrap-break-word"
-                v-html="cleanHTMLContent(getLoc(product.description))"
-              />
-            </div>
-          </div>
-        </template>
-
-        <template
-          v-if="mdAndLarger"
-          #footer
-        >
-          <div class="flex items-center justify-between w-full gap-4">
-            <div class="text-2xl font-semibold text-neutral-900 dark:text-white whitespace-nowrap">
-              {{ formatPrice(price) }} so'm
-            </div>
-            <div class="">
-              <ProductAddToCart
-                v-if="product && currentSku"
-                :product="product"
-                :sku="currentSku"
-                layout="grid"
-                size="md"
-                class="w-fit"
-              />
+            <div
+              v-if="mdAndLarger"
+              class="flex items-center justify-between w-full gap-4 bg-white rounded-t-2xl p-4 sm:p-6"
+            >
+              <div class="text-2xl font-semibold text-neutral-900 whitespace-nowrap">
+                {{ formatPrice(price) }} {{ t('common.sum') }}
+              </div>
+              <div class="">
+                <ProductAddToCart
+                  v-if="product && currentSku"
+                  :product="product"
+                  :sku="currentSku"
+                  layout="grid"
+                  size="md"
+                  class="w-fit"
+                />
+              </div>
             </div>
           </div>
         </template>

@@ -1,11 +1,17 @@
 
 {
   "main": {
+    "no_subcategories_found": "Subkategoriyalar topilmadi",
     "best_for_categories": "Sizning kategoriyalaringiz uchun eng yaxshisi",
     "title": "Tima Kids - Bolalar uchun zamonaviy kiyimlar",
     "description": "Tima Kids - bolalar va o'smirlar uchun yuqori sifatli, zamonaviy va qulay kiyimlar do'koni. O'zbekiston bo'ylab yetkazib berish xizmati mavjud."
   },
   "common": {
+    "per_month": "oyiga",
+    "cancel": "Bekor qilish",
+    "reviews": "Sharhlar",
+    "uploading_files": "Fayllar yuklanmoqda",
+    "sending_data": "Ma'lumotlar jo'natilmoqda",
     "add_to_favorites_hint": "Tovarlarni sevimli qilish uchun mahsulotlarni yuqori qismidagi ❤️ belgisini bosing",
     "go_to_catalog": "Katalogga o‘tish",
     "write_review": "Sharh yozish",
@@ -80,6 +86,16 @@
     "checkout_proceed": "Rasmiylashtirishga o'tish"
   },
   "checkout": {
+    "online_payment": "Onlayn to‘lov",
+    "installment": "Muddatli to‘lov",
+    "select_payment_period": "To‘lov muddatini tanlang",
+    "installment_from_amount": "{amount} so'mdan x {month} oyga bo‘lib to‘lash",
+    "payment_information": "To‘lov ma’lumotlari",
+    "payment_method": "To‘lov usuli",
+    "total_amount": "Jami to‘lanadigan summa",
+    "order_issue_help": "Buyurtma bilan bog‘liq muammoga duch keldingizmi? U holda qo‘llab-quvvatlash bo‘limi bilan bog‘laning",
+    "support": "Qo‘llab-quvvatlash",
+    "quantity_with_count": "Soni: {count} ta",
     "price": "Narxi",
     "order_price": "Buyurtma narxi",
     "installment_plans": "Muddatli to‘lov rejalari",
@@ -167,6 +183,7 @@
     "view_details": "Batafsil ko‘rish"
   },
   "profile": {
+    "upload_or_choose_avatar": "Rasm yuklang yoki avatar tanlang",
     "login_to_account": "Akkauntga kiring",
     "login_description": "Buyurtmalarni rasmiylashtirish, bo‘lib to‘lash imkoniyatidan foydalanish va mahsulotlarni saqlab qo‘yish uchun",
     "login_button": "Akkauntga kirish",
@@ -243,7 +260,8 @@
     "start_shopping": "Xaridni boshlash"
   },
   "filters": {
-    "clothes_type": "Kiyim turi",
+    "clear": "Tozalash",
+    "clothes_type": "{product} turi",
     "categories": "Kategoriyalar",
     "brands": "Brendlar",
     "price": "Narx",

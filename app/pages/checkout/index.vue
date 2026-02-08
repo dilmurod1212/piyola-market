@@ -7,10 +7,13 @@ import { useAuthStore } from '~/stores/auth'
 import { OrderService } from '~/services/order.api'
 import type { OrderPayload } from '~/types/order.types'
 import type { CheckoutPayload } from '~/types/cart.types'
-
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { CommonService } from '~/services/common.api'
 import type { Region, District, PaymentProvider } from '~/types/common.types'
+import CheckoutSelectDrawer from '~/components/Checkout/SelectDrawer.vue'
 
+const breakpoints = useBreakpoints(breakpointsTailwind)
+const isMobile = breakpoints.smaller('md')
 const { t } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
@@ -48,7 +51,11 @@ const schema = z.object({
   })
 })
 
+const regionDrawerRef = ref<InstanceType<typeof CheckoutSelectDrawer> | null>(null)
+const districtDrawerRef = ref<InstanceType<typeof CheckoutSelectDrawer> | null>(null)
 const checkoutForm = ref<Form<Schema> | null>(null)
+const regionError = ref('')
+const districtError = ref('')
 
 const items = computed(() => [
   { label: t('header.home'), to: localePath('/') },
@@ -66,6 +73,7 @@ const state = reactive<Partial<Schema>>({
 const regions = ref<Region[]>([])
 const districts = ref<District[]>([])
 const payload = ref<CheckoutPayload | null>(null)
+const promoCode = ref<string | null>(null)
 
 const totalItems = computed(() => payload.value?.items.reduce((acc, item) => acc + item.quantity, 0) || 0)
 const totalPrice = computed(() => payload.value?.items.reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0) || 0)
@@ -77,6 +85,12 @@ const discount = computed(() => subtotal.value - totalPrice.value)
 
 const loading = ref(false)
 
+watch(() => state.region, (val) => {
+  if (val) regionError.value = ''
+})
+watch(() => state.district, (val) => {
+  if (val) districtError.value = ''
+})
 // Fetch districts when region is selected
 watch(() => state.region, async (newRegionId) => {
   if (newRegionId) {
@@ -99,11 +113,15 @@ watch(() => state.region, async (newRegionId) => {
 
 definePageMeta({
   middleware: ['checker'],
-  layout: 'default',
   layoutProps: {
     showMobileNavigation: false,
     showMobileHeader: false
   }
+})
+
+const title = computed(() => t('checkout.title'))
+useHead({
+  title: title
 })
 
 onMounted(async () => {
@@ -125,6 +143,7 @@ onMounted(async () => {
   const user = authStore.user
   if (user) {
     state.fullName = user.name || ''
+    state.address = user.address
 
     if (user.region_id) {
       state.region = user.region_id
@@ -137,8 +156,8 @@ onMounted(async () => {
       } catch (e) { console.error(e) }
     }
   }
-
-  if (data.installment.active) {
+  promoCode.value = data.promoCode as string
+  if (data?.installment?.active) {
     state.paymentType = 'uzum'
   }
   try {
@@ -164,9 +183,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       payment_type: selectedPayment?.type || 'installment',
       payment_provider_id: selectedPayment?.id || 1,
       delivery_price: 0,
+      promo_code: promoCode.value,
       installment_months: selectedPayment?.type === 'installment' ? (payload.value.installment.duration || 0) : undefined,
       products: payload.value.items.map(i => ({
-        product_id: i.product_sku.product_id,
+        product_id: i?.product_sku?.product_id || i.product_id,
         product_sku_id: i.product_sku_id,
         quantity: i.quantity
       }))
@@ -180,16 +200,42 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       clearCheckoutPayload()
       window.location.href = res.uzum_contract_confirm_client_url
     } else {
-      toast.add({ title: t('common.success'), description: t('checkout.order_success'), color: 'success' })
+      toast.add({ title: t('checkout.order_success'), color: 'success', icon: 'i-heroicons-solid-check-circle' })
       clearCheckoutPayload()
       await navigateTo(localePath(`/checkout/success`))
     }
   } catch (error) {
     console.error(error)
-    toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })
+    // toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })
   } finally {
     loading.value = false
   }
+}
+const onFormError = (event: { errors: { id: string, name: string }[] }) => {
+  const firstError = event.errors?.[0]
+  if (!firstError?.id) return
+
+  if (isMobile.value) {
+    if (firstError.name === 'region') {
+      regionError.value = t('checkout.errors.region_required')
+      // Avval elementga scroll qilamiz, keyin drawer ochamiz
+      const el = document.getElementById(firstError.name)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setTimeout(() => regionDrawerRef.value?.open(), 300)
+      return
+    }
+    if (firstError.name === 'district') {
+      districtError.value = t('checkout.errors.district_required')
+      const el = document.getElementById(firstError.name)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setTimeout(() => districtDrawerRef.value?.open(), 300)
+      return
+    }
+  }
+
+  const el = document.getElementById(firstError.id)
+  el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  el?.focus({ preventScroll: true })
 }
 </script>
 
@@ -213,6 +259,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             :schema="schema"
             :state="state"
             @submit="onSubmit"
+            @error="onFormError"
           >
             <div
               class="p-4 sm:p-6 rounded-3xl bg-secondary-50 w-full"
@@ -235,14 +282,16 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
                 {{ $t('checkout.delivery_address') }}
               </h2>
               <div class="grid grid-cols-2 gap-4 md:gap-5 mt-4">
-                <!-- Region Select -->
+                <!-- Region -->
                 <UFormField
                   name="region"
                   :label="$t('checkout.region')"
                   class="max-md:col-span-2"
                   :ui="{ label: 'text-base' }"
                 >
+                  <!-- Desktop: USelectMenu -->
                   <USelectMenu
+                    v-if="!isMobile"
                     v-model="state.region"
                     :search-input="{
                       placeholder: $t('common.search')
@@ -255,16 +304,31 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
                     variant="none"
                     :ui="{ base: 'rounded-2xl p-3 md:p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
                   />
+
+                  <!-- Mobile: CheckoutSelectDrawer -->
+                  <CheckoutSelectDrawer
+                    v-else
+                    ref="regionDrawerRef"
+                    v-model="state.region"
+                    name="region"
+                    :items="regions"
+                    :title="$t('checkout.region')"
+                    :placeholder="$t('checkout.region_placeholder')"
+                    :search-placeholder="$t('common.search')"
+                    :error="regionError"
+                  />
                 </UFormField>
 
-                <!-- District Select -->
+                <!-- District -->
                 <UFormField
                   name="district"
                   :label="$t('checkout.district')"
                   class="max-md:col-span-2"
                   :ui="{ label: 'text-base' }"
                 >
+                  <!-- Desktop: USelectMenu -->
                   <USelectMenu
+                    v-if="!isMobile"
                     v-model="state.district"
                     :items="districts"
                     :search-input="{
@@ -277,6 +341,20 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
                     :disabled="!state.region"
                     variant="none"
                     :ui="{ base: 'rounded-2xl p-3 md:p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+                  />
+
+                  <!-- Mobile: CheckoutSelectDrawer -->
+                  <CheckoutSelectDrawer
+                    v-else
+                    ref="districtDrawerRef"
+                    v-model="state.district"
+                    name="district"
+                    :items="districts"
+                    :title="$t('checkout.district')"
+                    :placeholder="$t('checkout.district_placeholder')"
+                    :search-placeholder="$t('common.search')"
+                    :disabled="!state.region"
+                    :error="districtError"
                   />
                 </UFormField>
 
@@ -298,6 +376,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             />
           </UForm>
           <CheckoutSidebar
+            v-model:promo-code="promoCode"
             :count="totalItems"
             :subtotal="subtotal"
             :discount="discount"

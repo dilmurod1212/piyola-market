@@ -33,17 +33,23 @@ const selectDuration = (val: number) => {
 </script>
 
 <template>
-  <div class="p-6 rounded-[20px] bg-white space-y-4">
-    <div class="flex justify-between items-start">
-      <h3 class="text-xl font-semibold leading-6 max-w-[200px]">
+  <div class="p-4 sm:p-6 rounded-t-2xl md:rounded-2xl bg-white md:space-y-4">
+    <div class="flex-center-between">
+      <h3 class="md:text-xl font-semibold leading-6 md:max-w-[200px]">
         {{ t('checkout.installment_submit') }}
       </h3>
       <AppGlassToggle v-model="isActive" />
     </div>
+    <div
+      v-if="$slots.content"
+      class=""
+    >
+      <slot name="content" />
+    </div>
 
     <div
       v-if="isActive"
-      class="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300"
+      class="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300 max-md:hidden"
     >
       <div class="flex justify-between items-center">
         <span class="text-gray">
@@ -89,7 +95,7 @@ const selectDuration = (val: number) => {
 
     <div
       v-else
-      class="text-gray text-sm"
+      class="text-gray text-sm max-md:hidden"
     >
       {{ t('checkout.installment_desc') }}
     </div>

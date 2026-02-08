@@ -1,10 +1,16 @@
 {
   "main": {
+    "no_subcategories_found": "Подкатегории не найдены",
     "best_for_categories": "Лучшее для ваших категорий",
     "title": "Tima Kids - Современная одежда для детей",
     "description": "Tima Kids — магазин качественной, современной и удобной одежды для детей и подростков. Доступна доставка по всей Узбекистану."
   },
   "common": {
+    "per_month": "в месяц",
+    "cancel": "Отмена",
+    "reviews": "Отзывы",
+    "uploading_files": "Загрузка файлов",
+    "sending_data": "Отправка данных",
     "add_to_favorites_hint": "Чтобы добавить товар в избранное, нажмите на значок ❤️ в верхней части товара",
     "go_to_catalog": "Перейти в каталог",
     "write_review": "Написать отзыв",
@@ -79,6 +85,16 @@
     "checkout_proceed": "Перейти к оформлению"
   },
   "checkout": {
+    "online_payment": "Онлайн-оплата",
+    "installment": "Рассрочка",
+    "select_payment_period": "Выберите срок оплаты",
+    "installment_from_amount": "В рассрочку от {amount} сум x {month} мес.",
+    "payment_information": "Платёжная информация",
+    "payment_method": "Способ оплаты",
+    "total_amount": "Итого к оплате",
+    "order_issue_help": "Возникли проблемы с заказом? Тогда свяжитесь со службой поддержки",
+    "support": "Поддержка",
+    "quantity_with_count": "Количество: {count} шт.",
     "price": "Цена",
     "order_price": "Стоимость заказа",
     "installment_plans": "Планы рассрочки",
@@ -166,6 +182,7 @@
     "view_details": "Подробнее"
   },
   "profile": {
+    "upload_or_choose_avatar": "Загрузите изображение или выберите аватар",
     "login_to_account": "Войти в аккаунт",
     "login_description": "Для оформления заказов, использования рассрочки и сохранения товаров",
     "login_button": "Войти в аккаунт",
@@ -242,7 +259,7 @@
     "start_shopping": "Начать покупки"
   },
   "filters": {
-    "clothes_type": "Тип одежды",
+    "clothes_type": "Тип {product}",
     "categories": "Категории",
     "brands": "Бренды",
     "price": "Цена",

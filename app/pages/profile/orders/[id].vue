@@ -46,6 +46,11 @@ definePageMeta({
   }
 })
 
+const paymentTypes = computed(() => ({
+  online_payment: t('checkout.online_payment'),
+  installment: t('checkout.installment')
+}))
+
 watch(() => isSmaller.value, (value) => {
   if (!value)navigateTo(localePath('/profile/orders'))
 })
@@ -86,6 +91,18 @@ async function processOrder(data: IOrderDetail) {
     window.location.href = data.uzum_contract_confirm_client_url
   }
 }
+const handleReorder = () => {
+  const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
+  clearCheckoutPayload()
+  saveCheckoutPayload({
+    items: order.value.items,
+    installment: {
+      active: false,
+      duration: null
+    }
+  })
+  navigateTo(localePath('/checkout'))
+}
 </script>
 
 <template>
@@ -93,7 +110,17 @@ async function processOrder(data: IOrderDetail) {
     class="min-h-dvh w-full md:hidden "
     :class="{ 'pb-20': isFinished }"
   >
-    <MobilePageHeader title="№123456 buyurtma" />
+    <MobilePageHeader :title="`№123456 ${t('common.order')}`">
+      <template #left>
+        <UButton
+          icon="i-lucide-arrow-left"
+          size="xl"
+          class="rounded-full bg-muted"
+          variant="ghost"
+          @click="navigateTo({ path: localePath('/profile/orders'), query: { status: isFinished ? 'finished' : undefined } })"
+        />
+      </template>
+    </MobilePageHeader>
     <UContainer class="bg-white rounded-2xl py-4 sm:py-6">
       <h2 class="text-xl font-bold">
         {{ t('order.orderContent') }} {{ orderCount ? `(${orderCount})` : '' }}
@@ -102,6 +129,7 @@ async function processOrder(data: IOrderDetail) {
         <MobileOrderDetailCard
           v-for="item in order.items"
           :key="`order-item-${item.id}`"
+          :is-finished="isFinished"
           :item="item"
           class="py-3 last:pb-0 not-last:border-b border-muted"
         />
@@ -159,7 +187,7 @@ async function processOrder(data: IOrderDetail) {
     </UContainer>
     <UContainer class="bg-white rounded-2xl py-4 sm:py-6 mb-2">
       <h2 class="text-xl font-bold">
-        {{ t('To’lov malumotlari') }}
+        {{ t('common.payment_information') }}
       </h2>
       <div
         v-if="loading"
@@ -191,10 +219,10 @@ async function processOrder(data: IOrderDetail) {
         <div
           class="flex-center-between gap-2"
         >
-          <span class="text-gray font-normal">To’lov usuli:</span>
+          <span class="text-gray font-normal">{{ t('checkout.payment_method') }}:</span>
 
           <p class="text-base font-normal leading-relaxed">
-            {{ order?.payment_type }}
+            {{ Object.hasOwn(paymentTypes, order?.payment_type) ? paymentTypes[order.payment_type] : order?.payment_type }}
           </p>
         </div>
         <div
@@ -218,7 +246,7 @@ async function processOrder(data: IOrderDetail) {
         <div
           class="flex-center-between gap-2"
         >
-          <span class="text-gray font-normal">{{ t('Jami to’lanadigan summa') }}:</span>
+          <span class="text-gray font-normal">{{ t('common.total_amount') }}:</span>
 
           <p class="text-base font-normal leading-relaxed">
             {{ formatAmount(order?.total_amount || 0) }} {{ t('common.sum') }}
@@ -231,10 +259,10 @@ async function processOrder(data: IOrderDetail) {
       class="bg-white rounded-2xl py-4 sm:py-6 mb-2"
     >
       <p class="font-medium">
-        Buyurtma bilan bog’liq muammoga duch keldizmi? U holda qo’llab-quvvatlash bo’limi bilan bog’laning
+        {{ t('checkout.order_issue_help') }}
       </p>
       <AppButton
-        label="Qo’llab-quvvatlash"
+        :label="t('checkout.support')"
         :icon="IconMicrophone"
         color="gray"
         class="mt-3"
@@ -245,15 +273,16 @@ async function processOrder(data: IOrderDetail) {
       v-else
       class="fixed bottom-0 left-0 z-40 p-4 flex gap-4 rounded-t-2xl bg-white shadow-[0_-6px_18px_rgba(0,0,0,0.1)]"
     >
-      <AppButton
-        :label="t('common.leave_review')"
-        :to="`/profile/comments/${order?.id}`"
-        color="gray"
-        block
-      />
+      <!--      <AppButton -->
+      <!--        :label="t('common.leave_review')" -->
+      <!--        :to="`/profile/comments/${order?.id}`" -->
+      <!--        color="gray" -->
+      <!--        block -->
+      <!--      /> -->
       <AppButton
         :label="t('common.reorder')"
         block
+        @click="handleReorder"
       />
     </UContainer>
   </div>

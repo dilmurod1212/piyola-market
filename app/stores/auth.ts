@@ -1,12 +1,15 @@
 import { defineStore } from 'pinia'
 import type { User } from '~/types/auth.types'
-import { AppAuthModal } from '#components'
+import { AppAuthModal, MobileDrawerAuth } from '#components'
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 30 }) // 30 days
   const user = ref<User | null>(null)
 
   const overlay = useOverlay()
+  const breakpoints = useBreakpoints(breakpointsTailwind)
+  const isSmaller = breakpoints.smallerOrEqual('md')
 
   const isAuthModalOpen = ref(false)
   const authPhone = ref('')
@@ -14,7 +17,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   const openModal = () => {
     // isAuthModalOpen.value = true
-    overlay.create(AppAuthModal).open()
+    if (isSmaller.value)overlay.create(MobileDrawerAuth).open()
+    else overlay.create(AppAuthModal).open()
   }
 
   const closeModal = () => {

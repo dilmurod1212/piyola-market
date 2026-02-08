@@ -1,4 +1,5 @@
-import type { ReviewPayload } from '~/types/review.types'
+import type { ReviewPayload, ReviewResponse } from '~/types/review.types'
+import type { IApiResponse } from '~/types/common.types'
 
 export const ReviewService = {
   createReview(id: number, payload: ReviewPayload) {
@@ -8,12 +9,12 @@ export const ReviewService = {
     })
   },
   getPendingReviews(params: any = {}) {
-    return useApi<any[]>(`v1/_c/reviews/pending`, {
+    return useApi<IApiResponse<ReviewResponse>>(`v1/_c/reviews/pending`, {
       query: params
     })
   },
   getMyReviews(params: any = {}) {
-    return useApi<any>(`v1/_c/reviews/my`, {
+    return useApi<IApiResponse<ReviewResponse>>(`v1/_c/reviews/my`, {
       query: params
     })
   }

@@ -1,10 +1,16 @@
 {
   "main": {
+    "no_subcategories_found": "No subcategories found",
     "best_for_categories": "Best for your categories",
     "title": "Tima Kids - Modern clothing for children",
     "description": "Tima Kids is a store of high-quality, modern, and comfortable clothing for children and teenagers. Delivery service is available throughout Uzbekistan."
   },
   "common": {
+    "per_month": "per month",
+    "cancel": "Cancel",
+    "reviews": "Reviews",
+    "uploading_files": "Uploading files",
+    "sending_data": "Sending data",
     "add_to_favorites_hint": "To add products to favorites, tap the ❤️ icon at the top of the product",
     "go_to_catalog": "Go to catalog",
     "write_review": "Write a review",
@@ -79,6 +85,16 @@
     "checkout_proceed": "Proceed to checkout"
   },
   "checkout": {
+    "online_payment": "Online payment",
+    "installment": "Installment",
+    "select_payment_period": "Select payment period",
+    "installment_from_amount": "Installment from {amount} UZS x {month} months",
+    "payment_information": "Payment information",
+    "payment_method": "Payment method",
+    "total_amount": "Total amount to pay",
+    "order_issue_help": "Having issues with your order? Please contact support",
+    "support": "Support",
+    "quantity_with_count": "Quantity: {count}",
     "price": "Price",
     "order_price": "Order price",
     "installment_plans": "Installment plans",
@@ -166,6 +182,7 @@
     "view_details": "View details"
   },
   "profile": {
+    "upload_or_choose_avatar": "Upload an image or choose an avatar",
     "login_to_account": "Log in to your account",
     "login_description": "To place orders, use installment payments, and save products",
     "login_button": "Log in",
@@ -241,7 +258,7 @@
     "start_shopping": "Start shopping"
   },
   "filters": {
-    "clothes_type": "Clothes type",
+    "clothes_type": "{product} type",
     "categories": "Categories",
     "brands": "Brands",
     "price": "Price",

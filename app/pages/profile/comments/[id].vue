@@ -2,6 +2,8 @@
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { OrderService } from '~/services/order.api'
 import type { IOrderCreateResponse } from '~/types/order.types'
+import { ProductService } from '~/services/product.api'
+import type { Product } from '~/types/product.types'
 
 const route = useRoute()
 const overlay = useOverlay()
@@ -11,7 +13,7 @@ const { t } = useI18n()
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isSmaller = breakpoints.smallerOrEqual('md')
 
-const order = ref<IOrderCreateResponse | null>(null)
+const product = ref<Product | null>(null)
 const loading = ref(false)
 const selectedRating = ref(0)
 
@@ -34,8 +36,8 @@ onMounted(() => {
 async function fetchOrder() {
   loading.value = true
   try {
-    const res = await OrderService.getMyOrder(String(route.params.id))
-    order.value = res
+    product.value = await ProductService.getProduct(route.params.id as string)
+
     // await processOrder(res)
   } catch (error) {
     console.error(error)
@@ -67,7 +69,7 @@ watch(() => isSmaller.value, (value) => {
     <UContainer class="py-4 sm:py-6 rounded-2xl bg-white">
       <CommentModalBody
         v-model="selectedRating"
-        :order="order"
+        :product="product"
         :loading="loading"
       />
     </UContainer>

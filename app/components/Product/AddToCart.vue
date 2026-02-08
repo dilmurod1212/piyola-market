@@ -130,7 +130,7 @@ const decrement = () => {
     </div>
     <div
       v-else
-      class="flex items-center justify-between bg-[#EAEAEA] rounded-2xl px-2 max-md:order-2"
+      class="flex items-center justify-between bg-[#EAEAEA] h-max rounded-2xl px-2 max-md:order-2"
       :class="[layout === 'flex' ? 'flex-1' : '', heightClass]"
     >
       <UButton
