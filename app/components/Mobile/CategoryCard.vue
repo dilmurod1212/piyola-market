@@ -15,16 +15,16 @@ const localePath = useLocalePath()
     :to="localePath(`/category/${slug}`)"
     class="group block"
   >
-    <div class="">
+    <div class="w-full overflow-hidden rounded-xl">
       <NuxtImg
         :src="image"
         :alt="name"
-        class="size-full object-contain bg-gray-50 rounded-xl transition-transform duration-300 group-hover:scale-110"
+        class="w-full object-contain bg-gray-50  transition-transform duration-300 group-hover:scale-110"
         loading="lazy"
       />
-      <h3 class="text-sm md:text-base lg:text-xl mt-0.5 text-center md:p-4 lg:p-6 font-medium ">
-        {{ name }}
-      </h3>
     </div>
+    <h3 class="text-sm md:text-base lg:text-xl mt-0.5 text-center md:p-4 lg:p-6 font-medium ">
+      {{ name }}
+    </h3>
   </NuxtLinkLocale>
 </template>
