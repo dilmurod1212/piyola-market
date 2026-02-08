@@ -83,6 +83,8 @@ onMounted(() => {
               :placeholder="placeholderImg"
               class="w-full h-full aspect-square object-cover transform transition-transform duration-500 group-hover/item:scale-110"
               draggable="false"
+              preload
+              fetchpriority="high"
             />
           </div>
 

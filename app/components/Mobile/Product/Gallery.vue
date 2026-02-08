@@ -77,7 +77,7 @@ const goBack = () => {
   <div class="relative">
     <UCarousel
       ref="carousel"
-      v-slot="{ item }"
+      v-slot="{ item, index }"
       :items="images"
       :ui="{
         item: 'basis-full',
@@ -91,6 +91,15 @@ const goBack = () => {
         :alt="(product.name as any)[locale]"
         class="w-full h-full object-cover"
         draggable="false"
+        format="webp"
+        quality="80"
+        width="600"
+        height="800"
+        sizes="100vw sm:600px"
+        :loading="index === 0 ? undefined : 'lazy'"
+        :fetchpriority="index === 0 ? 'high' : undefined"
+        :preload="index === 0"
+        placeholder
       />
     </UCarousel>
 

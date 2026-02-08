@@ -69,6 +69,7 @@ onMounted(() => {
             :alt="'Slider Image ' + (index + 1)"
             class="absolute inset-0 w-full h-full object-cover transform transition-transform duration-700 group-hover/item:scale-105"
             draggable="false"
+            preload
             fetchpriority="high"
             loading="eager"
           />

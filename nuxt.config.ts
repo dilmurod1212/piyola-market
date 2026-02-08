@@ -32,20 +32,50 @@ export default defineNuxtConfig({
       apiBase: import.meta.env.VITE_APP_BASE_URL
     }
   },
-
   routeRules: {
     // '/': { prerender: true },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.svg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.png': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.jpg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
-    '/**/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }
+    '/**/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/': { isr: 3600 },
+    '/category/**': { isr: 1800 },
+    '/product/**': { isr: 3600 },
+    '/api/**': {
+      cors: true,
+      headers: { 'cache-control': 'max-age=60' }
+    },
+    '/_nuxt/**': {
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' }
+    }
+  },
+  sourcemap: {
+    server: false,
+    client: false
   },
   compatibilityDate: '2025-01-15',
-
+  nitro: {
+    compressPublicAssets: { gzip: true, brotli: true },
+    minify: true,
+    prerender: {
+      routes: ['/'],
+      crawlLinks: false
+    }
+  },
   vite: {
-    server: {
-      allowedHosts: true
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('@vueuse')) return 'vueuse'
+            if (id.includes('zod')) return 'zod'
+          }
+        }
+      }
+    },
+    css: {
+      devSourcemap: false
     }
   },
   dayjs: {
@@ -76,6 +106,14 @@ export default defineNuxtConfig({
   },
 
   image: {
-    format: ['avif', 'webp']
+    quality: 80,
+    format: ['webp', 'avif'],
+    screens: {
+      xs: 320,
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1280
+    }
   }
 })
