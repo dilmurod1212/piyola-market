@@ -24,6 +24,7 @@ export const useCommonStore = defineStore('common', () => {
     fire: '/avatars/Fire.png'
   })
 
+  const reviewImages = ref<Map<string, string>>(new Map())
   const bannersLoading = ref(true)
   const categoriesLoading = ref(true)
   const favoritesLoading = ref(false)
@@ -149,6 +150,7 @@ export const useCommonStore = defineStore('common', () => {
     favorites,
     favoritesLoading,
     favoriteIds,
+    reviewImages,
     fetchFavorites,
     toggleFavorite
   }

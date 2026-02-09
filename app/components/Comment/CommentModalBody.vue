@@ -71,6 +71,7 @@ const submitComment = async () => {
     else
       navigateTo({ path: localePath('/profile/comments'), query: { status: 'rated' } })
   } catch (e) {
+    console.error(e)
   } finally {
     isLoading.value = false
   }
@@ -130,7 +131,10 @@ defineExpose({
 
       <!-- Rating -->
       <div class="flex flex-col items-center mb-2 md:mb-4">
-        <RateIcons v-model="selectedRating" />
+        <RateIcons
+          v-model="selectedRating"
+          v-model:hovered="hoveredRating"
+        />
 
         <div>
           <span

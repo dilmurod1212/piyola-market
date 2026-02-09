@@ -6,7 +6,9 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const hoveredRating = ref<number>(0)
+const hoveredRating = defineModel<number>('hovered', {
+  default: 0
+})
 const selectedRating = defineModel<number>({ default: 0 })
 
 const emit = defineEmits<{
@@ -34,6 +36,7 @@ const handleHover = (rating: number) => {
   >
     <IconStar
       v-for="(item) in 5"
+      v-bind="$attrs"
       :key="`comment-rating-${item}`"
       class="text-4xl lg:text-[48px] text-[#D1D1D1] transition-colors"
       :class="[
