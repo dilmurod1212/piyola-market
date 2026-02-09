@@ -11,6 +11,7 @@ import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { CommonService } from '~/services/common.api'
 import type { Region, District, PaymentProvider } from '~/types/common.types'
 import CheckoutSelectDrawer from '~/components/Checkout/SelectDrawer.vue'
+import { CartService } from '~/services/cart.api'
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isMobile = breakpoints.smaller('md')
@@ -201,6 +202,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       toast.add({ title: t('checkout.order_success'), color: 'success', icon: 'i-heroicons-solid-check-circle' })
       clearCheckoutPayload()
       await navigateTo(localePath(`/checkout/success`))
+      CartService.clearCart()
     }
   } catch (error) {
     // toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })

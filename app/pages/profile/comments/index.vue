@@ -3,11 +3,10 @@ import type { TabsItem } from '@nuxt/ui'
 import CommentModal from '~/components/Comment/CommentModal.vue'
 import { ReviewService } from '~/services/review.api'
 import type { IReviewProduct, IReviewResponse } from '~/types/review.types'
-import { useIntersectionObserver, breakpointsTailwind, useBreakpoints, useWindowSize } from '@vueuse/core'
+import { useIntersectionObserver, useWindowSize } from '@vueuse/core'
 
 type Tabs = 'pending' | 'rated'
 
-const breakpoints = useBreakpoints(breakpointsTailwind)
 const { width } = useWindowSize({ initialWidth: 400 })
 const route = useRoute()
 const router = useRouter()

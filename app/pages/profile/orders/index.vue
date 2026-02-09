@@ -2,20 +2,23 @@
 import type { TabsItem } from '@nuxt/ui'
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { OrderService } from '~/services/order.api'
-import { useIntersectionObserver } from '@vueuse/core'
+import { useIntersectionObserver, useWindowSize } from '@vueuse/core'
 import { ProfileIconOrder } from '#components'
+
+type Tabs = TabsItem | 'active' | 'finished'
 
 const localePath = useLocalePath()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { width } = useWindowSize({ initialWidth: 400 })
 
-const activeTab = ref<string>(route.query?.status as string || 'active')
+const activeTab = ref<Tabs>(route.query?.status as Tabs || 'active')
 const loadMoreTarget = ref<HTMLElement | null>(null)
 const total = ref(0)
 const lastPage = ref(1)
 const page = ref(1)
-
+const isMobile = computed(() => width.value < 768)
 const isLoading = ref<boolean>(false)
 const orders = ref<IOrderCreateResponse[]>([])
 
@@ -95,7 +98,7 @@ useIntersectionObserver(
 
 <template>
   <div>
-    <div class="md:hidden">
+    <template v-if="isMobile">
       <MobilePageHeader :title="t('profile.orders') ">
         <template #left>
           <UButton
@@ -147,8 +150,8 @@ useIntersectionObserver(
           />
         </div>
       </div>
-    </div>
-    <div class="max-md:hidden">
+    </template>
+    <template v-else>
       <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
         <div class="flex justify-between items-center mb-4">
           <h2 class="text-black text-xl font-semibold ">
@@ -186,7 +189,7 @@ useIntersectionObserver(
           </div>
         </div>
       </div>
-    </div>
+    </template>
     <div
       ref="loadMoreTarget"
       class="h-4 md:h-8"
