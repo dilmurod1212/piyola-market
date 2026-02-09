@@ -10,7 +10,11 @@ const toast = useToast()
 const { uploadMultipleFiles, isUploading } = useFileUploader()
 const localePath = useLocalePath()
 
+const emits = defineEmits<{
+  (e: 'close'): void
+}>()
 const props = defineProps<{
+  isModal?: boolean
   product: Product
   loading: boolean
 }>()
@@ -59,15 +63,23 @@ const submitComment = async () => {
     }
     const res = await ReviewService.createReview(props.product.id, payload)
     toast.add({
-      title: t('common.success'),
-      description: res?.message,
-      color: 'success' })
-    navigateTo({ path: localePath('/profile/comments'), query: { status: 'rated' } })
+      title: res?.message || t('common.success'),
+      color: 'success',
+      icon: 'i-heroicons-solid-check-circle'
+    })
+    if (props.isModal) emits('close')
+    else
+      navigateTo({ path: localePath('/profile/comments'), query: { status: 'rated' } })
   } catch (e) {
   } finally {
     isLoading.value = false
   }
 }
+defineExpose({
+  submitComment,
+  isLoading,
+  isUploading
+})
 </script>
 
 <template>
@@ -97,7 +109,6 @@ const submitComment = async () => {
     </div>
     <div
       v-else
-      class=""
     >
       <!-- Product Info -->
       <div class="flex gap-4 mb-6">
@@ -110,10 +121,10 @@ const submitComment = async () => {
           <p class="text-sm  mb-2">
             {{ product?.name[locale] }}
           </p>
-          <div class="flex items-center gap-3 text-sm text-gray">
-            <span class="">{{ t('product.color') }}: Jigarrang</span>
-            <span>{{ t('product.color') }}: 43</span>
-          </div>
+          <!--          <div class="flex items-center gap-3 text-sm text-gray"> -->
+          <!--            <span class="">{{ t('product.color') }}: Jigarrang</span> -->
+          <!--            <span>{{ t('product.color') }}: 43</span> -->
+          <!--          </div> -->
         </div>
       </div>
 
@@ -160,13 +171,13 @@ const submitComment = async () => {
             block
           />
         </CommentFIleUploder>
-        <div class="max-md:mt-4">
-          <UCheckbox
-            :label="t('profile.leave_anonymous_review')"
-          />
-        </div>
+        <!--        <div class="max-md:mt-4"> -->
+        <!--          <UCheckbox -->
+        <!--            :label="t('profile.leave_anonymous_review')" -->
+        <!--          /> -->
+        <!--        </div> -->
         <AppButton
-
+          v-if="!isModal"
           :loading="isUploading || isLoading"
           :disabled="!selectedRating"
           class="mt-4 md:hidden"

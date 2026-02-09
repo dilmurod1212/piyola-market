@@ -22,7 +22,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="md:hidden w-full">
+  <div
+    v-if="!isSmaller"
+    class=" w-full"
+  >
     <MobileProfilePage />
   </div>
 </template>

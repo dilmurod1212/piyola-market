@@ -23,7 +23,6 @@ useSeoMeta({
 
 definePageMeta({
   middleware: ['checker'],
-  layout: 'default',
   layoutProps: {
     showMobileNavigation: false,
     showMobileHeader: false

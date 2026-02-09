@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { locale } = useI18n()
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   isRated: false
 })
 </script>

@@ -5,9 +5,9 @@ import { useCartStore } from '~/stores/cart'
 import { MobileProductGallery } from '#components'
 import { breakpointsTailwind, useBreakpoints, useElementBounding } from '@vueuse/core'
 
+const breakpoints = useBreakpoints(breakpointsTailwind)
 const installmentRef = useTemplateRef('installmentRef')
 const { top } = useElementBounding(installmentRef)
-const breakpoints = useBreakpoints(breakpointsTailwind)
 const route = useRoute()
 const config = useRuntimeConfig()
 const { locale, t } = useI18n()

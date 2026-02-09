@@ -43,7 +43,7 @@ const handleHover = (rating: number) => {
       ]"
       @mouseenter="handleHover(item)"
       @mouseleave="hoveredRating = 0"
-      @click.stop="handleSelect(item)"
+      @click.stop.prevent="handleSelect(item)"
     />
   </div>
 </template>

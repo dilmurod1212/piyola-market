@@ -1,7 +1,7 @@
 export interface ReviewPayload {
   score: number
-  comment: string
-  images: string[]
+  comment?: string
+  images?: string[]
 }
 
 export interface IReviewProduct {

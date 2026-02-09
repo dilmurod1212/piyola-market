@@ -11,24 +11,23 @@ const searchQuery = ref('')
 const loading = ref(false)
 const results = ref<IGlobalSearchResult | null>(null)
 
-defineShortcuts({
-  escape: {
-    usingInput: true,
-    handler: () => close()
-  }
-})
-
 watch(() => isOpenSearch.value, async (val) => {
   if (val) {
     document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onEsc)
   } else {
     document.body.style.overflow = ''
+    window.removeEventListener('keydown', onEsc)
   }
 }, { flush: 'post' })
 
 watch(() => isSmaller.value, (val) => {
   if (!val) close()
 })
+
+const onEsc = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') close()
+}
 
 const handleSearch = async () => {
   if (!searchQuery.value || searchQuery.value.length < 3) {

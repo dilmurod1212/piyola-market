@@ -1,7 +1,20 @@
 <script setup lang="ts">
-const { t } = useI18n()
+import type { IReviewProduct } from '~/types/review.types'
 
+const { t } = useI18n()
+defineProps<{
+  review: IReviewProduct
+}>()
+const emits = defineEmits<{
+  (e: 'close', val: boolean): void
+}>()
+
+const commentRef = useTemplateRef('commentRef')
 const selectedRating = ref(0)
+
+const handleClose = () => {
+  emits('close', true)
+}
 </script>
 
 <template>
@@ -13,19 +26,28 @@ const selectedRating = ref(0)
       variant: 'ghost',
       class: 'rounded-full border-none bg-[#F4F4F4]'
     }"
-    :ui="{ title: 'text-2xl font-semibold', header: 'border-none', footer: 'border-none' }"
+    :ui="{ title: 'text-2xl font-semibold', header: 'border-none', footer: 'border-none', body: 'pb-0!' }"
   >
     <template #body>
-      <CommentModalBody v-model="selectedRating" />
+      <CommentModalBody
+        ref="commentRef"
+        v-model="selectedRating"
+        :is-modal="true"
+        :product="review"
+        @close="handleClose"
+      />
     </template>
     <template #footer>
-      <UButton
-        :label="t('common.submit')"
-        color="neutral"
-        class="h-14 font-base rounded-2xl disabled:cursor-not-allowed!"
+      <AppButton
+        :loading="commentRef?.isUploading || commentRef?.isLoading"
         :disabled="!selectedRating"
         block
-      />
+        @click="commentRef?.submitComment"
+      >
+        <span v-if="commentRef?.isUploading">{{ t('common.uploading_files') }}</span>
+        <span v-else-if="commentRef?.isLoading">{{ t('common.sending_data') }}</span>
+        <span v-else>{{ t('common.submit') }}</span>
+      </AppButton>
     </template>
   </UModal>
 </template>

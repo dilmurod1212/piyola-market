@@ -1,38 +1,67 @@
 <script setup lang="ts">
-// Component logic here if needed
+import type { IReviewProduct } from '~/types/review.types'
+import RateIcons from '~/components/Common/RateIcons.vue'
+import { ReviewService } from '~/services/review.api'
+
+const { t, locale } = useI18n()
+const toast = useToast()
+
+const emit = defineEmits<{
+  (e: 'rated'): void
+}>()
+
+const props = defineProps<{
+  review: IReviewProduct
+}>()
+
+const currentRate = ref<number>(0)
+
+const handleRating = async (rate: number) => {
+  const payload = {
+    score: rate
+  }
+  try {
+    const res = await ReviewService.createReview(props.review.id, payload)
+    toast.add({
+      title: res.message || t('common.success'),
+      color: 'success',
+      icon: 'i-heroicons-solid-check-circle'
+    })
+    emit('rated')
+  } catch (err) {
+    currentRate.value = 0
+  }
+}
 </script>
 
 <template>
   <div class="p-4 bg-tima-50 rounded-[20px] w-full flex gap-4 cursor-pointer">
-    <div class="flex-shrink-0">
-      <NuxtImg
+    <div class="shrink-0">
+      <AppImg
+        :src="review.main_image"
         class="w-[100px] h-full object-cover rounded-xl"
-        src="https://api.timauzbekistan.uz/storage/2026/01/14/71ZGcsLLmMmRlYUi6zpm9Kv6268cyF0GNuyOjqCd.avif"
         alt="product-image"
       />
     </div>
     <div>
       <h2 class="text-base font-semibold  mb-1">
-        Mahsulot sizga yoqdimi?
+        {{ t('product.did_you_like') }}
       </h2>
 
       <p class="text-sm font-normal mb-2 line-clamp-2">
-        Silikon shippaklar, hammom, sauna, basseyn, SPA uchun, erkaklar va a...
+        {{ review.name[locale] }}
       </p>
 
-      <div class="flex items-center gap-3 mb-2 text-gray text-sm">
-        <span class=" ">Rangi: Jigarrang</span>
-        <span class=" ">O'lchami: 43</span>
-      </div>
-
-      <div class="flex gap-0.5">
-        <UIcon
-          v-for="item in 5"
-          :key="`star-${item}`"
-          name="i-lucide-star"
-          class="text-[#D1D1D1]"
-        />
-      </div>
+      <!--      <div class="flex items-center gap-3 mb-2 text-gray text-sm"> -->
+      <!--        <span class=" ">Rangi: Jigarrang</span> -->
+      <!--        <span class=" ">O'lchami: 43</span> -->
+      <!--      </div> -->
+      <RateIcons
+        v-model="currentRate"
+        class="gap-1!"
+        icon-class="text-3xl!"
+        @select="handleRating"
+      />
     </div>
   </div>
 </template>
