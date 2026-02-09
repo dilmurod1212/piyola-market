@@ -11,7 +11,6 @@ const props = defineProps<{
 const { locale, t } = useI18n()
 const router = useRouter()
 
-const isOriginal = computed((): boolean => props.product?.is_original)
 const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
 const discounts = computed((): Map<number, string> => {
   const skus = props.product.skus
@@ -141,13 +140,6 @@ const goBack = () => {
           @click="selectImage(idx)"
         />
       </div>
-      <UBadge
-        v-if="isOriginal"
-        icon="i-heroicons-solid-check-badge"
-        :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
-      >
-        {{ 'Original' }}
-      </UBadge>
     </div>
     <button
       class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center bg-white rounded-full active:scale-95 transition-transform"

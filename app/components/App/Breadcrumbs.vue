@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const localePath = useLocalePath()
+const router = useRouter()
+
 defineProps<{
   items: {
     label: string
@@ -13,9 +14,9 @@ defineProps<{
   <div class="flex items-center gap-2">
     <UButton
       variant="link"
-      :to="localePath('/')"
+      @click="router.back()"
     >
-      <i class="icon-up-arrow text-xl -rotate-[135deg]" />
+      <i class="icon-up-arrow text-xl -rotate-135" />
     </UButton>
     <UBreadcrumb
       v-bind="$attrs"
@@ -27,7 +28,7 @@ defineProps<{
       }"
     >
       <template #separator>
-        <span class="text-[#8F8FA1] text-xs">
+        <span class="text-gray text-xs">
           /
         </span>
       </template>

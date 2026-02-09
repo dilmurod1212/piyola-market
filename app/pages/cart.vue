@@ -452,7 +452,7 @@ const clearCart = async () => {
           <div class="w-full flex-center">
             <NuxtImg
               src="/shape/empty-cart.svg"
-              class="w-1/3 max-w-[300px] ml-4"
+              class="w-full max-w-[250px] ml-4"
             />
           </div>
           <h2 class="text-2xl font-bold mb-2 mt-4">

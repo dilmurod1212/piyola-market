@@ -13,9 +13,9 @@ const config = useRuntimeConfig()
 const { locale, t } = useI18n()
 const slug = route.params.slug as string
 const mdAndLarger = breakpoints.greaterOrEqual('md')
-const isMobile = ref(true)
 const cartStore = useCartStore()
 
+const isMobile = ref(true)
 const product = ref<Product | null>(null)
 const currentSku = ref<ProductSku | undefined>(undefined)
 const isDrawerOpen = ref(false)

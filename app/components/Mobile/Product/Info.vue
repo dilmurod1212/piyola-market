@@ -26,6 +26,7 @@ const selectedSku = computed({
 
 // Current quantity in cart for the selected SKU
 const calculations = ref<any>(null)
+const isOriginal = computed((): boolean => props.product?.is_original)
 
 const currentQuantity = computed(() => {
   if (!selectedSku.value) return 1
@@ -120,32 +121,37 @@ watch(() => price.value, () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
+  <div>
+    <UBadge
+      v-if="isOriginal"
+      icon="i-heroicons-solid-check-badge"
+      :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
+    >
+      {{ 'Original' }}
+    </UBadge>
+    <h1 class="text-xl md:text-2xl font-medium text-neutral-900 leading-tight mb-2">
+      {{ getLoc(props.product.name) }}
+    </h1>
     <div>
-      <h1 class="text-xl md:text-2xl font-medium text-neutral-900 leading-tight mb-2">
-        {{ getLoc(props.product.name) }}
-      </h1>
-      <div>
-        <div class="flex items-center gap-3">
-          <div class="flex items-end gap-3">
-            <span class="text-xl md:text-2xl font-bold text-neutral-900 dark:text-white">
-              {{ formatPrice(price) }} {{ $t('common.sum') }}
-            </span>
-            <span
-              v-if="oldPrice"
-              class="md:text-xl text-neutral-400 line-through"
-            >
-              {{ formatPrice(oldPrice) }} {{ $t('common.sum') }}
-            </span>
-          </div>
-
+      <div class="flex items-center gap-3">
+        <div class="flex items-end gap-3">
+          <span class="text-xl md:text-2xl font-bold text-neutral-900 dark:text-white">
+            {{ formatPrice(price) }} {{ $t('common.sum') }}
+          </span>
           <span
-            v-if="discountLabel"
-            class="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded-lg"
+            v-if="oldPrice"
+            class="md:text-xl text-neutral-400 line-through"
           >
-            {{ discountLabel }}
+            {{ formatPrice(oldPrice) }} {{ $t('common.sum') }}
           </span>
         </div>
+
+        <span
+          v-if="discountLabel"
+          class="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded-lg"
+        >
+          {{ discountLabel }}
+        </span>
       </div>
     </div>
   </div>

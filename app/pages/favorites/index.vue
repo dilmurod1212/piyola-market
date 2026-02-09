@@ -59,11 +59,11 @@ definePageMeta({
         class="py-10 text-center"
       >
         <div class="w-full">
-          <img
-            class="mx-auto mb-4"
+          <NuxtImg
+            class="w-full max-w-[250px] mx-auto mb-4"
             src="/shape/empty-favorites.svg"
             alt="Empty favorites"
-          >
+          />
         </div>
         <h2 class="text-xl font-bold dark:text-white mb-2">
           {{ $t('favorites.no_favorites') }}

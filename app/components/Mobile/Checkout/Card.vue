@@ -31,7 +31,15 @@ const dropdownItems = computed<DropdownMenuItem[][]>(
     [
       {
         label: t('common.share'),
-        icon: 'i-heroicons-share'
+        icon: 'i-heroicons-share',
+        onSelect: async () => {
+          if (navigator.share) {
+            await navigator.share({
+              title: props.item.product_sku.product.name[locale.value],
+              url: `${window.location.origin}/products/${props.item.product_sku.product.slug}`
+            })
+          }
+        }
       },
       {
         label: t('common.delete'),
@@ -73,9 +81,12 @@ const handleRemove = () => {
       <div class="flex flex-col justify-between flex-1 min-w-0">
         <div class="space-y-2">
           <div class="flex justify-between items-start gap-4">
-            <h2 class="text-sm leading-5 font-normal line-clamp-2">
+            <NuxtLinkLocale
+              :to="`/products/${item.product_sku.product.slug}`"
+              class="text-sm leading-5 font-normal line-clamp-2"
+            >
               {{ getLoc(item.product_sku.product?.name) }}
-            </h2>
+            </NuxtLinkLocale>
             <div class="flex shrink-0">
               <UDropdownMenu :items="dropdownItems">
                 <UButton

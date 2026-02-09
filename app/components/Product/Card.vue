@@ -153,17 +153,11 @@ const formatPrice = (value: number) => {
           {{ discount }}
         </UBadge>
       </div>
-      <button
-        type="button"
-        class="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-neutral-900 shadow-sm transition-all duration-300 hover:bg-white hover:scale-110 active:scale-95"
-        @click.stop.prevent="commonStore.toggleFavorite(product)"
+      <div
+        class="absolute top-3 right-3 z-20"
       >
-        <UIcon
-          :name="commonStore.favoriteIds.has(product.id) ? 'i-heroicons-heart-solid' : 'i-heroicons-heart'"
-          class="w-5 h-5 transition-colors duration-300"
-          :class="{ 'text-red-500': commonStore.favoriteIds.has(product.id), 'text-neutral-400 group-hover:text-neutral-900': !commonStore.favoriteIds.has(product.id) }"
-        />
-      </button>
+        <AppFavoriteButton :product="product" />
+      </div>
     </div>
 
     <!-- Product Details -->
