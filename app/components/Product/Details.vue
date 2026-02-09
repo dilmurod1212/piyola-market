@@ -22,7 +22,7 @@ onMounted(() => {
     v-if="commonStore.separateBanners"
     class="relative"
   >
-    <h2 class="text-[20px] font-bold mb-4 dark:text-white">
+    <h2 class="text-2xl font-semibold mb-4">
       {{ $t('product.about_product') }}
     </h2>
 

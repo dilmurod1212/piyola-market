@@ -254,6 +254,7 @@ const openDrawer = (isAbout?: boolean) => {
               </div>
 
               <!-- Middle: Reviews & Specs -->
+              <ProductReviews :product="product" />
               <ProductDetails
                 :product="product"
                 @open-specs="openDrawer(true)"

@@ -1,6 +1,9 @@
 import type { ProductsResponse, Product, ProductCalculation, IFilterOptions, IGlobalSearchItem, IGlobalSearchResult } from '~/types/product.types'
 
 export const ProductService = {
+  getReview(id: number) {
+    return useApi<ProductsResponse>(`/v1/_c/products/${id}/reviews`)
+  },
   getProducts(params: any = {}) {
     return useApi<ProductsResponse>('/v1/_c/products', {
       query: params
