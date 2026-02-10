@@ -150,7 +150,7 @@ watch(() => price.value, () => {
       <!-- Header -->
       <div>
         <h1
-          class="text-2xl font-medium text-neutral-900 dark:text-white leading-tight mt-3"
+          class="text-2xl font-medium leading-tight mt-3"
           :class="{ 'mb-3': product.reviews_count }"
         >
           {{ getLoc(props.product.name) }}
@@ -160,10 +160,10 @@ watch(() => price.value, () => {
           v-if=" product.reviews_count"
           class="flex items-center gap-4 text-sm"
         >
-          <div class="flex items-center text-gray-400">
+          <div class="flex items-center ">
             <UIcon
               name="i-heroicons-star-solid"
-              class="w-5 h-5 text-yellow-500"
+              class="w-5 h-5 "
             />
             <span class="ml-1 text-neutral-900 dark:text-white">5.0</span>
             <span class="mx-1 text-neutral-400">•</span>

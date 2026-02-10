@@ -42,8 +42,12 @@ onMounted(() => {
 
 const getReview = async (isLoadMore?: boolean | undefined) => {
   try {
+    const param = {
+      page: page.value,
+      limit: 10
+    }
     isLoading.value = true
-    const { data, total: totalItems, last_page } = await ProductService.getReview(Number(route.params.id))
+    const { data, total: totalItems, last_page } = await ProductService.getReview(Number(route.params.id), param)
     if (isLoadMore) {
       reviews.value = [...reviews.value, ...data]
     } else {
@@ -138,7 +142,7 @@ useIntersectionObserver(
           v-slot="{ item }"
           :items="images"
           :arrows="!isMobile"
-          :prev="{ icon: 'i-heroicons-arrow-left', size: 'lg', ui: { base: 'border-none! shadow-sm' } }"
+          :prev="{ icon: 'i-heroicons-arrow-left', size: 'lg' }"
           :next="{ icon: 'i-heroicons-arrow-right', size: 'lg' }"
           :ui="{
             item: 'basis-auto ps-2 md:ps-2.5 first:ps-0',
