@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref, onMounted, nextTick } from 'vue'
+
 defineProps<{
   description?: string
   shortDescription?: string
@@ -10,30 +12,47 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const descriptionRef = ref<HTMLElement | null>(null)
+const shortDescriptionRef = ref<HTMLElement | null>(null)
+const isOverflowing = ref(false)
+
+const checkOverflow = () => {
+  const el = descriptionRef.value || shortDescriptionRef.value
+  if (el) {
+    isOverflowing.value = el.scrollHeight > el.clientHeight
+  }
+}
+
+onMounted(() => {
+  nextTick(() => {
+    checkOverflow()
+  })
+})
 </script>
 
 <template>
-  <UContainer class="bg-white rounded-2xl py-4 ">
-    <!-- Title -->
+  <UContainer class="bg-white rounded-2xl py-4">
     <h3 class="text-lg font-semibold mb-2">
       {{ title || t('product.specifications') }}
     </h3>
 
-    <!-- Description -->
     <div
       v-if="description"
+      ref="descriptionRef"
       class="text-sm font-normal text-gray line-clamp-3 leading-relaxed mb-2"
       v-html="cleanHTMLContent(description)"
     />
     <p
       v-if="shortDescription"
+      ref="shortDescriptionRef"
       class="text-sm font-normal text-gray line-clamp-3 leading-relaxed mb-2"
     >
       {{ shortDescription }}
     </p>
 
-    <!-- Read More -->
     <button
+      v-if="isOverflowing"
       class="inline-flex items-center gap-1 text-sm font-medium text-neutral-900"
       @click="emit('read-more')"
     >

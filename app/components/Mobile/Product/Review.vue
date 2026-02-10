@@ -1,28 +1,36 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product.types'
+import { ProductService } from '~/services/product.api'
+import type { IProductReview } from '~/types/review.types'
 
 const { t } = useI18n()
 
-// Props - real projectda API'dan keladi
-defineProps<{
+const props = defineProps<{
   product: Product
 }>()
 
-// Mock data - dynamic
-const reviewSummary = ref({
-  rating: 4.8,
-  totalReviews: 15,
-  images: [
-    'https://picsum.photos/seed/rev1/100/100',
-    'https://picsum.photos/seed/rev2/100/100',
-    'https://picsum.photos/seed/rev3/100/100'
-  ]
+const isLoading = ref<boolean>(false)
+const reviews = ref<IProductReview[]>([])
+const images = ref<string[]>([])
+
+onMounted(() => {
+  getReview()
 })
 
-// Truncate text
-const truncateText = (text: string, maxLength: number = 150) => {
-  if (text.length <= maxLength) return text
-  return text.slice(0, maxLength) + '...'
+const getReview = async () => {
+  try {
+    isLoading.value = true
+    const { data } = await ProductService.getReview(props.product.id, { limit: 4 })
+    reviews.value = data
+
+    data.forEach((review) => {
+      images.value = [...images.value, ...review.images]
+    })
+  } catch (e) {
+
+  } finally {
+    isLoading.value = false
+  }
 }
 </script>
 
@@ -45,11 +53,12 @@ const truncateText = (text: string, maxLength: number = 150) => {
 
       <!-- Review Images -->
       <NuxtLinkLocale
+        v-if="images.length"
         :to="`/products/${product.id}/review`"
         class="flex items-center"
       >
         <NuxtImg
-          v-for="(img, idx) in reviewSummary.images.slice(0, 3)"
+          v-for="(img, idx) in images.slice(0, 3)"
           :key="idx"
           :src="img"
           alt="Review image"
@@ -57,43 +66,5 @@ const truncateText = (text: string, maxLength: number = 150) => {
         />
       </NuxtLinkLocale>
     </UContainer>
-
-    <!-- Reviews Carousel -->
-    <!--    <UCarousel -->
-    <!--      v-slot="{ item }" -->
-    <!--      :items="reviews" -->
-    <!--      :options="{ -->
-    <!--        align: 'start', -->
-    <!--        containScroll: false, -->
-    <!--        dragFree: true -->
-    <!--      }" -->
-    <!--      :ui="{ -->
-    <!--        container: 'px-4 sm:px-6 gap-2', -->
-    <!--        viewport: 'pr-1', -->
-    <!--        item: 'basis-[80%] sm:basis-[60%] md:sm:basis-[40%] ps:0 p-0' -->
-    <!--      }" -->
-    <!--    > -->
-    <!--      <div class="bg-white border border-neutral-100 rounded-2xl p-4 h-full"> -->
-    <!--        &lt;!&ndash; Header: Name & Rating &ndash;&gt; -->
-    <!--        <div class="flex items-center justify-between mb-3"> -->
-    <!--          <span class="text-base font-semibold text-neutral-900"> -->
-    <!--            {{ item.userName }} -->
-    <!--          </span> -->
-    <!--          <div class="flex items-center gap-0.5"> -->
-    <!--            <UIcon -->
-    <!--              v-for="star in item.rating" -->
-    <!--              :key="star" -->
-    <!--              name="i-heroicons-star-solid" -->
-    <!--              class="w-4 h-4 text-neutral-900" -->
-    <!--            /> -->
-    <!--          </div> -->
-    <!--        </div> -->
-
-    <!--        &lt;!&ndash; Comment &ndash;&gt; -->
-    <!--        <p class="text-sm text-neutral-600 leading-relaxed line-clamp-4"> -->
-    <!--          {{ truncateText(item.comment) }} -->
-    <!--        </p> -->
-    <!--      </div> -->
-    <!--    </UCarousel> -->
   </div>
 </template>
