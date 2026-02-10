@@ -4,7 +4,9 @@ import { cleanHTMLContent } from '~/utils'
 import { useCartStore } from '~/stores/cart'
 import { MobileProductGallery } from '#components'
 import { breakpointsTailwind, useBreakpoints, useElementBounding } from '@vueuse/core'
+import { useProductStore } from '~/stores/product'
 
+const productStore = useProductStore()
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const installmentRef = useTemplateRef('installmentRef')
 const { top } = useElementBounding(installmentRef)
@@ -107,6 +109,10 @@ onMounted(() => {
 watch(() => isDrawerOpen.value, (value) => {
   if (!value)isAboutDrawer.value = false
 })
+watch(() => currentSku.value, (value) => {
+  productStore.setProductSku(value)
+  productStore.setProduct(product.value as Product)
+}, { immediate: true, deep: true })
 
 const openDrawer = (isAbout?: boolean) => {
   isDrawerOpen.value = true

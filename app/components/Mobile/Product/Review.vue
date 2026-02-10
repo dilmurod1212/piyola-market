@@ -5,7 +5,6 @@ const { t } = useI18n()
 
 // Props - real projectda API'dan keladi
 defineProps<{
-  productId?: number | string
   product: Product
 }>()
 
@@ -45,7 +44,10 @@ const truncateText = (text: string, maxLength: number = 150) => {
       </div>
 
       <!-- Review Images -->
-      <div class="flex items-center">
+      <NuxtLinkLocale
+        :to="`/products/${product.id}/review`"
+        class="flex items-center"
+      >
         <NuxtImg
           v-for="(img, idx) in reviewSummary.images.slice(0, 3)"
           :key="idx"
@@ -53,7 +55,7 @@ const truncateText = (text: string, maxLength: number = 150) => {
           alt="Review image"
           class="w-9 h-12 rounded-lg object-cover not-first:-ml-4 border-2 border-white"
         />
-      </div>
+      </NuxtLinkLocale>
     </UContainer>
 
     <!-- Reviews Carousel -->

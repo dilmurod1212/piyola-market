@@ -1,8 +1,10 @@
-import type { ProductsResponse, Product, ProductCalculation, IFilterOptions, IGlobalSearchItem, IGlobalSearchResult } from '~/types/product.types'
+import type { ProductsResponse, Product, ProductCalculation, IFilterOptions, IGlobalSearchResult } from '~/types/product.types'
+import type { IProductReview } from '~/types/review.types'
+import type { IApiResponse } from '~/types/common.types'
 
 export const ProductService = {
   getReview(id: number) {
-    return useApi<ProductsResponse>(`/v1/_c/products/${id}/reviews`)
+    return useApi<IApiResponse<IProductReview>>(`/v1/_c/products/${id}/reviews`)
   },
   getProducts(params: any = {}) {
     return useApi<ProductsResponse>('/v1/_c/products', {

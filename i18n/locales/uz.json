@@ -7,6 +7,11 @@
     "description": "Tima Kids - bolalar va o'smirlar uchun yuqori sifatli, zamonaviy va qulay kiyimlar do'koni. O'zbekiston bo'ylab yetkazib berish xizmati mavjud."
   },
   "common": {
+    "product_not_found": "Mahsulot topilmadi",
+    "no_data_yet": "Ushbu bo’limda hozircha ma’lumot yo’q, ammo tez orada qo’shiladi",
+    "today": "Bugun",
+    "rating_and_reviews": "Baho va sharhlar",
+    "images": "Rasmlar",
     "per_month": "oyiga",
     "cancel": "Bekor qilish",
     "reviews": "Sharhlar",
@@ -150,6 +155,7 @@
     "success_login": "Tizimga kirdingiz"
   },
   "product": {
+    "reviews_not_found": "Sharhlar topilmadi",
     "installment_payment": "Muddatli to'lov",
     "similar_products": "O'xshash mahsulotlar",
     "buy_now": "Hozir sotib olish",

@@ -19,7 +19,7 @@ export interface IReviewProduct {
   }
 }
 
-export interface IReviewResponse {
+interface IReviewBase {
   id: number
   user_id: number
   product_id: number
@@ -27,8 +27,20 @@ export interface IReviewResponse {
   score: number
   comment: string
   images: string[]
-  is_active: false
+  is_active: boolean
   created_at: string
   updated_at: string
+}
+
+export interface IReviewResponse extends IReviewBase {
   product: IReviewProduct
+}
+
+export interface IProductReview extends IReviewBase {
+  user: {
+    id: number
+    name: string
+    phone: string
+    avatar: string | null
+  }
 }
