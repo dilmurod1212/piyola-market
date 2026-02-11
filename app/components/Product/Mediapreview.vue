@@ -1,0 +1,288 @@
+<script setup lang="ts">
+import type { Product } from '~/types/product.types'
+import { useWindowSize } from '@vueuse/core'
+
+interface MediaFile {
+  type: 'image' | 'video'
+  url: string
+  thumbnail?: string
+}
+
+const props = withDefaults(defineProps<{
+  product: Product
+  initialIndex?: number
+}>(), {
+  initialIndex: 0
+})
+
+const isOpen = defineModel<boolean>('open', { default: false })
+const { width } = useWindowSize({ initialWidth: 400 })
+
+const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv', '.m4v']
+
+const files = computed<MediaFile[]>(() => {
+  const mediaFiles: MediaFile[] = []
+
+  if (props.product?.main_image) {
+    mediaFiles.push({
+      type: 'image',
+      url: props.product.main_image
+    })
+  }
+
+  props.product?.product_images?.forEach((url) => {
+    mediaFiles.push({
+      type: 'image',
+      url
+    })
+  })
+
+  props.product?.videos?.forEach((video: any) => {
+    mediaFiles.push({
+      type: 'video',
+      url: typeof video === 'string' ? video : video.url,
+      thumbnail: typeof video === 'object' ? video.thumbnail : undefined
+    })
+  })
+
+  return mediaFiles
+})
+
+const isMobile = computed(() => width.value < 768)
+
+const currentIndex = defineModel<number>('index', { default: 0 })
+const carousel = ref()
+
+watch(isOpen, (val) => {
+  if (val) {
+    nextTick(() => {
+      carousel.value?.emblaApi?.scrollTo(currentIndex.value)
+    })
+  }
+})
+
+const onSelect = (index: number) => {
+  currentIndex.value = index
+  // Video yopish - boshqa slidega o'tganda
+  if (playingVideo.value !== null && playingVideo.value !== index) {
+    playingVideo.value = null
+  }
+}
+
+const close = () => {
+  playingVideo.value = null
+  isOpen.value = false
+}
+
+const playingVideo = ref<number | null>(null)
+
+const toggleVideo = (index: number) => {
+  playingVideo.value = playingVideo.value === index ? null : index
+}
+
+// Faqat ko'rinadigan slide va uning yonidagilarni renderlaymiz
+const isNearActive = (index: number): boolean => {
+  return Math.abs(index - currentIndex.value) <= 1
+}
+</script>
+
+<template>
+  <!-- Mobile Drawer -->
+  <USlideover
+    v-if="isMobile"
+    v-model:open="isOpen"
+    side="bottom"
+    :ui="{
+      content: 'h-[90vh] rounded-t-2xl bg-white',
+      body: 'p-0'
+    }"
+  >
+    <template #content>
+      <div class="flex flex-col h-full relative">
+        <div class="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 bg-neutral-300 rounded-full" />
+        <div class="flex items-center justify-center py-3 relative mt-3">
+          <span class="text-base font-medium text-neutral-900">
+            {{ currentIndex + 1 }}/{{ files.length }}
+          </span>
+          <button
+            class="absolute right-4 w-8 h-8 flex items-center justify-center"
+            @click="close"
+          >
+            <UIcon
+              name="i-heroicons-x-mark"
+              class="w-6 h-6 text-neutral-600"
+            />
+          </button>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center p-1 overflow-hidden">
+          <UCarousel
+            ref="carousel"
+            v-slot="{ item, index }"
+            :items="files"
+            :ui="{
+              item: 'basis-full',
+              container: 'rounded-2xl'
+            }"
+            @select="onSelect"
+          >
+            <div class="w-full h-full flex items-center justify-center will-change-transform">
+              <template v-if="item.type === 'image'">
+                <img
+                  :src="item.url"
+                  :loading="isNearActive(index) ? 'eager' : 'lazy'"
+                  decoding="async"
+                  alt="Preview"
+                  class="max-w-full max-h-[80vh] object-contain rounded-2xl"
+                >
+              </template>
+
+              <template v-else-if="item.type === 'video'">
+                <div class="relative w-full h-full flex items-center justify-center">
+                  <video
+                    v-if="playingVideo === index"
+                    :src="item.url"
+                    class="max-w-full max-h-[80vh] object-contain rounded-2xl"
+                    controls
+                    autoplay
+                  />
+                  <template v-else>
+                    <img
+                      :src="item.thumbnail || item.url"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Video thumbnail"
+                      class="max-w-full max-h-[80vh] object-contain rounded-2xl"
+                    >
+                    <button
+                      class="absolute inset-0 flex items-center justify-center"
+                      @click="toggleVideo(index)"
+                    >
+                      <div class="w-16 h-16 bg-black/50 rounded-full flex items-center justify-center">
+                        <UIcon
+                          name="i-heroicons-play-solid"
+                          class="w-8 h-8 text-white ml-1"
+                        />
+                      </div>
+                    </button>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </UCarousel>
+        </div>
+      </div>
+    </template>
+  </USlideover>
+
+  <!-- Desktop Modal -->
+  <UModal
+    v-else
+    v-model:open="isOpen"
+    fullscreen
+    :ui="{
+      content: 'bg-transparent shadow-none overflow-visible p-0',
+      overlay: 'bg-black/80'
+    }"
+  >
+    <template #content>
+      <div class="h-full w-full relative flex items-center justify-center">
+        <!-- Close button -->
+        <button
+          class="absolute top-6 right-6 w-9 h-9 flex items-center justify-center bg-white rounded-full z-10 hover:bg-neutral-100 transition-colors shadow-lg"
+          @click="close"
+        >
+          <UIcon
+            name="i-heroicons-x-mark"
+            class="w-6 h-6 text-neutral-900"
+          />
+        </button>
+
+        <!-- Navigation arrows -->
+        <button
+          class="absolute left-6 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-lg hover:bg-neutral-50 transition-colors z-10"
+          @click="carousel?.emblaApi?.scrollPrev()"
+        >
+          <UIcon
+            name="i-heroicons-chevron-left"
+            class="w-6 h-6 text-neutral-900"
+          />
+        </button>
+
+        <button
+          class="absolute right-6 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-lg hover:bg-neutral-50 transition-colors z-10"
+          @click="carousel?.emblaApi?.scrollNext()"
+        >
+          <UIcon
+            name="i-heroicons-chevron-right"
+            class="w-6 h-6 text-neutral-900"
+          />
+        </button>
+
+        <!-- Media Carousel - fixed container -->
+        <div class="w-[80vw] lg:w-[60vw] h-[95vh] flex items-center justify-center">
+          <UCarousel
+            ref="carousel"
+            v-slot="{ item, index }"
+            :items="files"
+            :ui="{
+              item: 'basis-full flex items-center justify-center'
+            }"
+            class="h-full w-full"
+            @select="onSelect"
+          >
+            <!-- GPU-accelerated slide wrapper -->
+            <div
+              class="w-full h-full flex items-center justify-center transform-gpu backface-hidden"
+            >
+              <!-- Image -->
+              <template v-if="item.type === 'image'">
+                <img
+                  :src="item.url"
+                  :loading="isNearActive(index) ? 'eager' : 'lazy'"
+                  decoding="async"
+                  alt="Preview"
+                  class="max-h-[95vh] max-w-full w-auto object-contain rounded-2xl bg-white shadow-2xl"
+                >
+              </template>
+
+              <!-- Video -->
+              <template v-else-if="item.type === 'video'">
+                <div class="relative flex items-center justify-center rounded-2xl overflow-hidden bg-white shadow-2xl max-h-[95vh]">
+                  <template v-if="playingVideo === index">
+                    <video
+                      :src="item.url"
+                      class="max-w-full max-h-[95vh] object-contain"
+                      controls
+                      autoplay
+                    />
+                  </template>
+                  <template v-else>
+                    <img
+                      :src="item.thumbnail || item.url"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Video thumbnail"
+                      class="max-w-full max-h-[95vh] object-contain"
+                    >
+                    <button
+                      class="absolute inset-0 flex items-center justify-center"
+                      @click="toggleVideo(index)"
+                    >
+                      <div class="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors">
+                        <UIcon
+                          name="i-heroicons-play-solid"
+                          class="w-10 h-10 text-white ml-1"
+                        />
+                      </div>
+                    </button>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </UCarousel>
+        </div>
+      </div>
+    </template>
+  </UModal>
+</template>

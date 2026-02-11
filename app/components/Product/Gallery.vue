@@ -11,6 +11,8 @@ const props = defineProps<{
 const { locale, t } = useI18n()
 const carousel = ref()
 const activeIndex = ref(0)
+const previewIndex = ref(0)
+const previewOpen = ref(false)
 // Combine main image + product images
 const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
 const images = computed(() => {
@@ -70,6 +72,29 @@ const selectImage = (index: number) => {
     }
   }
 }
+const mediaFiles = computed(() => {
+  const files: { type: 'image' | 'video', url: string, thumbnail?: string }[] = []
+  const { product } = toRefs(props)
+  // Rasmlar
+  if (product.value.main_image) {
+    files.push({ type: 'image', url: product.value.main_image })
+  }
+  product.value.product_images?.forEach((img) => {
+    files.push({ type: 'image', url: img })
+  })
+
+  // Videolar (agar bo'lsa)
+  if (product.value?.videos?.length)
+    product.value?.videos?.forEach((video) => {
+      files.push({ type: 'video', url: video.url, thumbnail: video.thumbnail })
+    })
+
+  return files
+})
+const openPreview = (index: number) => {
+  previewIndex.value = index
+  previewOpen.value = true
+}
 </script>
 
 <template>
@@ -95,7 +120,7 @@ const selectImage = (index: number) => {
     <div class="flex-1 relative rounded-2xl bg-white dark:bg-neutral-800 group">
       <UCarousel
         ref="carousel"
-        v-slot="{ item }"
+        v-slot="{ item, index }"
         :items="images"
         :ui="{
           item: 'basis-full',
@@ -114,6 +139,7 @@ const selectImage = (index: number) => {
           :alt="(props.product.name as any)[locale]"
           class="object-cover rounded-2xl"
           draggable="false"
+          @click="openPreview(index)"
         />
       </UCarousel>
       <div class="absolute top-2 left-2 flex gap-2">
@@ -130,6 +156,12 @@ const selectImage = (index: number) => {
         </UBadge>
       </div>
     </div>
+    <!-- Media Preview -->
+    <LazyProductMediapreview
+      v-model:index="previewIndex"
+      v-model:open="previewOpen"
+      :product="product"
+    />
   </div>
 </template>
 

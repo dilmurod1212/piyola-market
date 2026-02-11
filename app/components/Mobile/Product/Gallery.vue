@@ -11,6 +11,9 @@ const props = defineProps<{
 const { locale, t } = useI18n()
 const router = useRouter()
 
+const previewIndex = ref(0)
+const previewOpen = ref(false)
+
 const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
 const discounts = computed((): Map<number, string> => {
   const skus = props.product.skus
@@ -70,6 +73,10 @@ const selectImage = (index: number) => {
 const goBack = () => {
   router.back()
 }
+const openPreview = (index: number) => {
+  previewIndex.value = index
+  previewOpen.value = true
+}
 </script>
 
 <template>
@@ -99,6 +106,7 @@ const goBack = () => {
         :fetchpriority="index === 0 ? 'high' : undefined"
         :preload="index === 0"
         placeholder
+        @click="openPreview(index)"
       />
     </UCarousel>
 
@@ -106,7 +114,6 @@ const goBack = () => {
 
     <div
       class="absolute w-full bottom-0 rigt-0 p-2 z-20 flex justify-between items-end"
-      :class="[{ 'flex-row-reverse!': !isOriginal }]"
     >
       <div
         class="flex items-start flex-col gap-1"
@@ -153,7 +160,11 @@ const goBack = () => {
 
     <!-- Actions (Favorite & Share) -->
     <MobileProductActions :product="product" />
-
+    <ProductMediapreview
+      v-model:index="previewIndex"
+      v-model:open="previewOpen"
+      :product="product"
+    />
     <!-- Indicators -->
   </div>
 </template>
