@@ -50,10 +50,6 @@ export default defineNuxtConfig({
       headers: { 'cache-control': 'public, max-age=31536000, immutable' }
     }
   },
-  sourcemap: {
-    server: false,
-    client: false
-  },
   compatibilityDate: '2025-01-15',
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },

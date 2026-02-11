@@ -104,6 +104,7 @@ const openLogOutModal = () => {
 
     <!-- Menu Items -->
     <div class="space-y-2">
+      <LazyMobileOrderActive hydrate-on-visible />
       <UContainer
         v-if="user"
         class="py-1 sm:py-2 bg-white rounded-2xl "

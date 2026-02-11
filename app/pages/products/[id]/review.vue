@@ -36,6 +36,10 @@ definePageMeta({
     showMobileNavigation: false
   }
 })
+useSeoMeta({
+  title: t('common.reviews')
+
+})
 onMounted(() => {
   getReview()
 })

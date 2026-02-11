@@ -45,7 +45,7 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
               v-for="item in subCategories"
               :key="item.id"
               :to="`/category/${slug}/${item.slug}`"
-              class="block text-neutral-600 leading-6 py-3 dark:text-neutral-400 hover:text-primary-500 font-medium"
+              class="block text-neutral-600 leading-6 py-3 hover:text-primary-500 hover:underline font-medium transition-all duration-200t"
               :class="{ 'text-primary-500 font-bold': String(item.id) === String(slug) }"
             >
               {{ item.name[locale] }}

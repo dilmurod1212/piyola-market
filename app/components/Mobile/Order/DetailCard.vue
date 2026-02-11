@@ -27,23 +27,20 @@ const props = defineProps<Props>()
           <p class="font-normal text-sm line-clamp-1">
             {{ item.product?.name[locale] }}
           </p>
-          <div class="flex items-center gap-4">
-            <p class="font-normal text-sm text-gray flex items-center gap-1">
-              <UIcon
-                name="i-heroicons-solid-swatch"
-                class="h-[16px] w-[16px]"
-              />
-              <span class="inline-block mt-0.5">Jigarrang</span>
-            </p>
-            <p class="font-normal text-sm text-gray flex items-center gap-1">
-              <IconSize class="text-base" />
-              <span class="inline-block mt-0.5">
-                43
-              </span>
-            </p>
-          </div>
+
           <p class="font-normal text-sm text-gray">
             {{ t('checkout.quantity_with_count', { count: item.quantity }) }}
+          </p>
+        </div>
+        <div
+          v-if="item.product?.characteristics.length"
+          class="flex flex-wrap gap-4 text-gray text-sm font-normal leading-5"
+        >
+          <p
+            v-for="attr in item.product?.characteristics"
+            :key="attr.id"
+          >
+            {{ attr.attribute?.name[locale] }}: {{ attr.item?.name[locale] }}
           </p>
         </div>
         <h2 class="text-lg font-semibold">
