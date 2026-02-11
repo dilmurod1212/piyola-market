@@ -143,7 +143,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         <div
           v-for="item in addressList"
           :key="item.id"
-          class="flex-center-between gap-2 rounded-2xl bg-gray-50 p-3 md:p-4 md:py-2.5"
+          class="flex justify-between items-start gap-2 rounded-2xl bg-gray-50 p-3 md:p-4 md:py-2.5"
         >
           <p class="">
             {{ item.name }}

@@ -96,11 +96,11 @@ const information = computed(() => ([
   {
     label: t('profile.gender'),
     value: genders.value[user.value?.gender || 'male']
-  },
-  {
-    label: t('checkout.address'),
-    value: user.value?.address
   }
+  // {
+  //   label: t('checkout.address'),
+  //   value: user.value?.address
+  // }
 ]))
 
 const activeTab = computed({
