@@ -188,6 +188,10 @@
     "view_details": "Подробнее"
   },
   "profile": {
+    "no_saved_addresses": "Сохранённых адресов нет",
+    "saved_addresses": "Сохранённые адреса",
+    "add_new_address": "Добавить новый адрес",
+    "edit_address": "Изменить адрес",
     "upload_or_choose_avatar": "Загрузите изображение или выберите аватар",
     "login_to_account": "Войти в аккаунт",
     "login_description": "Для оформления заказов, использования рассрочки и сохранения товаров",

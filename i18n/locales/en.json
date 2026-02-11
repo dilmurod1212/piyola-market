@@ -188,6 +188,10 @@
     "view_details": "View details"
   },
   "profile": {
+    "no_saved_addresses": "No saved addresses",
+    "saved_addresses": "Saved addresses",
+    "add_new_address": "Add new address",
+    "edit_address": "Edit address",
     "upload_or_choose_avatar": "Upload an image or choose an avatar",
     "login_to_account": "Log in to your account",
     "login_description": "To place orders, use installment payments, and save products",

@@ -189,6 +189,10 @@
     "view_details": "Batafsil ko‘rish"
   },
   "profile": {
+    "no_saved_addresses": "Saqlangan manzillar mavjud emas",
+    "saved_addresses": "Saqlangan manzillar",
+    "add_new_address": "Yangi manzil qo‘shish",
+    "edit_address": "Manzilni o‘zgartirish",
     "upload_or_choose_avatar": "Rasm yuklang yoki avatar tanlang",
     "login_to_account": "Akkauntga kiring",
     "login_description": "Buyurtmalarni rasmiylashtirish, bo‘lib to‘lash imkoniyatidan foydalanish va mahsulotlarni saqlab qo‘yish uchun",

@@ -86,7 +86,7 @@ const isNearActive = (index: number): boolean => {
 
 <template>
   <!-- Mobile Drawer -->
-  <UDrawer
+  <USlideover
     v-if="isMobile"
     v-model:open="isOpen"
     side="bottom"
@@ -170,7 +170,7 @@ const isNearActive = (index: number): boolean => {
         </div>
       </div>
     </template>
-  </UDrawer>
+  </USlideover>
 
   <!-- Desktop Modal -->
   <UModal

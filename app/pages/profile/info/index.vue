@@ -184,7 +184,7 @@ onMounted(() => {
         />
       </template>
     </MobilePageHeader>
-    <div class="md:hidden ">
+    <div class="md:hidden">
       <MobileProfileUserHeader
         orientation="vertical"
         class="rounded-2xl py-4 sm:py-6"
@@ -216,6 +216,9 @@ onMounted(() => {
             </span>
           </div>
         </div>
+      </UContainer>
+      <UContainer class="rounded-2xl py-4 sm:py-6 bg-white mt-2">
+        <ProfileInfoAddress />
       </UContainer>
     </div>
     <div class="max-md:hidden p-4 md:p-6 rounded-3xl bg-secondary-50">
@@ -277,7 +280,7 @@ onMounted(() => {
                 type="tel"
                 variant="none"
                 class="w-full"
-                :ui="{ leading: 'pointer-events-none', base: 'rounded-2xl p-3 md:p-4 pl-32! bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+                :ui="{ leading: 'pointer-events-none', base: 'text-base rounded-2xl p-3 md:p-4 md:py-3.5 pl-32! bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
               >
                 <template #leading>
                   <div class="flex items-center gap-2 shrink-0 cursor-pointer group pl-2">
@@ -295,24 +298,17 @@ onMounted(() => {
                     orientation="vertical"
                     class="h-6 mx-2.5 "
                   />
-                  <p>+998</p>
+                  <p class="text-base">
+                    +998
+                  </p>
                 </template>
               </UInput>
             </UFormField>
-            <UFormField
-              :label="$t('profile.address_name')"
-              name="address"
-              :ui="{ label: 'text-base' }"
-            >
-              <UInput
-                v-model="state.address"
-                class="w-full"
-                variant="none"
-                :placeholder="$t('profile.address_name')"
-                :ui="{ base: 'rounded-2xl p-3 md:p-4 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
-              />
-            </UFormField>
           </div>
+          <ProfileInfoAddress
+            v-model="state.address"
+            class="mt-6"
+          />
         </div>
       </UForm>
       <div class="flex justify-end mt-4 w-full">
