@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const props = defineProps<{ product: any }>()
+import type { Product } from '~/types/product.types'
+
+const props = defineProps<{ product: Product }>()
 const commonStore = useCommonStore()
 
 const animating = ref(false)

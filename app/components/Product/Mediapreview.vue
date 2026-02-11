@@ -63,7 +63,6 @@ watch(isOpen, (val) => {
 
 const onSelect = (index: number) => {
   currentIndex.value = index
-  // Video yopish - boshqa slidega o'tganda
   if (playingVideo.value !== null && playingVideo.value !== index) {
     playingVideo.value = null
   }
@@ -80,7 +79,6 @@ const toggleVideo = (index: number) => {
   playingVideo.value = playingVideo.value === index ? null : index
 }
 
-// Faqat ko'rinadigan slide va uning yonidagilarni renderlaymiz
 const isNearActive = (index: number): boolean => {
   return Math.abs(index - currentIndex.value) <= 1
 }
@@ -88,18 +86,17 @@ const isNearActive = (index: number): boolean => {
 
 <template>
   <!-- Mobile Drawer -->
-  <USlideover
+  <UDrawer
     v-if="isMobile"
     v-model:open="isOpen"
     side="bottom"
     :ui="{
-      content: 'h-[90vh] rounded-t-2xl bg-white',
+      content: 'h-[90dvh] rounded-t-2xl bg-white',
       body: 'p-0'
     }"
   >
     <template #content>
       <div class="flex flex-col h-full relative">
-        <div class="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 bg-neutral-300 rounded-full" />
         <div class="flex items-center justify-center py-3 relative mt-3">
           <span class="text-base font-medium text-neutral-900">
             {{ currentIndex + 1 }}/{{ files.length }}
@@ -133,7 +130,7 @@ const isNearActive = (index: number): boolean => {
                   :loading="isNearActive(index) ? 'eager' : 'lazy'"
                   decoding="async"
                   alt="Preview"
-                  class="max-w-full max-h-[80vh] object-contain rounded-2xl"
+                  class="max-w-full max-h-[80dvh] object-contain rounded-2xl"
                 >
               </template>
 
@@ -142,7 +139,7 @@ const isNearActive = (index: number): boolean => {
                   <video
                     v-if="playingVideo === index"
                     :src="item.url"
-                    class="max-w-full max-h-[80vh] object-contain rounded-2xl"
+                    class="max-w-full max-h-[80dvh] object-contain rounded-2xl"
                     controls
                     autoplay
                   />
@@ -152,7 +149,7 @@ const isNearActive = (index: number): boolean => {
                       loading="lazy"
                       decoding="async"
                       alt="Video thumbnail"
-                      class="max-w-full max-h-[80vh] object-contain rounded-2xl"
+                      class="max-w-full max-h-[80dvh] object-contain rounded-2xl"
                     >
                     <button
                       class="absolute inset-0 flex items-center justify-center"
@@ -173,7 +170,7 @@ const isNearActive = (index: number): boolean => {
         </div>
       </div>
     </template>
-  </USlideover>
+  </UDrawer>
 
   <!-- Desktop Modal -->
   <UModal
@@ -204,7 +201,7 @@ const isNearActive = (index: number): boolean => {
           @click="carousel?.emblaApi?.scrollPrev()"
         >
           <UIcon
-            name="i-heroicons-chevron-left"
+            name="i-heroicons-arrow-left"
             class="w-6 h-6 text-neutral-900"
           />
         </button>
@@ -214,13 +211,13 @@ const isNearActive = (index: number): boolean => {
           @click="carousel?.emblaApi?.scrollNext()"
         >
           <UIcon
-            name="i-heroicons-chevron-right"
+            name="i-heroicons-arrow-right"
             class="w-6 h-6 text-neutral-900"
           />
         </button>
 
         <!-- Media Carousel - fixed container -->
-        <div class="w-[80vw] lg:w-[60vw] h-[95vh] flex items-center justify-center">
+        <div class="w-[80vw] lg:w-[60vw] h-[95dvh] flex items-center justify-center">
           <UCarousel
             ref="carousel"
             v-slot="{ item, index }"
@@ -242,17 +239,17 @@ const isNearActive = (index: number): boolean => {
                   :loading="isNearActive(index) ? 'eager' : 'lazy'"
                   decoding="async"
                   alt="Preview"
-                  class="max-h-[95vh] max-w-full w-auto object-contain rounded-2xl bg-white shadow-2xl"
+                  class="max-h-[95dvh] max-w-full w-auto object-contain rounded-2xl bg-white shadow-2xl"
                 >
               </template>
 
               <!-- Video -->
               <template v-else-if="item.type === 'video'">
-                <div class="relative flex items-center justify-center rounded-2xl overflow-hidden bg-white shadow-2xl max-h-[95vh]">
+                <div class="relative flex items-center justify-center rounded-2xl overflow-hidden bg-white shadow-2xl max-h-[95dvh]">
                   <template v-if="playingVideo === index">
                     <video
                       :src="item.url"
-                      class="max-w-full max-h-[95vh] object-contain"
+                      class="max-w-full max-h-[95dvh] object-contain"
                       controls
                       autoplay
                     />
@@ -263,7 +260,7 @@ const isNearActive = (index: number): boolean => {
                       loading="lazy"
                       decoding="async"
                       alt="Video thumbnail"
-                      class="max-w-full max-h-[95vh] object-contain"
+                      class="max-w-full max-h-[95dvh] object-contain"
                     >
                     <button
                       class="absolute inset-0 flex items-center justify-center"

@@ -89,7 +89,7 @@ onMounted(() => {
           </div>
 
           <!-- Name -->
-          <span class="font-semibold md:font-semibold text-sm md:text-base leading-6 text-center text-neutral-900 dark:text-white group-hover/item:text-primary-500 transition-colors">
+          <span class="font-medium md:font-semibold group-hover/item:font-bold group-hover/item:underline  text-sm md:text-base leading-6 text-center text-neutral-900 dark:text-white group-hover/item:text-primary-500 transition-all duration-300">
             {{ item.name[locale] }}
           </span>
         </NuxtLinkLocale>

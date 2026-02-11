@@ -57,7 +57,7 @@ const handleProfileClick = () => {
             v-for="item in leftMenu"
             :key="item.label"
             :to="item.to"
-            class="font-medium text-base leading-6 text-neutral-900 dark:text-white hover:text-green-500 transition-colors"
+            class="relative font-medium text-base leading-6 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-black after:transition-all after:duration-300 hover:after:w-full"
           >
             {{ item.label }}
           </NuxtLinkLocale>

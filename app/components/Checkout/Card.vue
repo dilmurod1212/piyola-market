@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CartItem } from '~/types/cart.types'
 
+const { t } = useI18n()
 const props = defineProps<{
   item: CartItem
   selectable?: boolean
@@ -23,6 +24,7 @@ const quantity = computed({
   }
 })
 
+const totalAmount = computed(() => quantity.value * Number(props.item.price))
 const handleRemove = () => {
   emit('remove')
 }
@@ -49,11 +51,7 @@ const handleRemove = () => {
               {{ getLoc(item.product_sku.product?.name) }}
             </h2>
             <div class="flex shrink-0">
-              <UButton
-                variant="link"
-                icon="i-lucide-heart"
-                color="neutral"
-              />
+              <AppFavoriteButton :product="item.product_sku.product" />
               <UButton
                 variant="link"
                 color="neutral"
@@ -76,7 +74,7 @@ const handleRemove = () => {
         </div>
         <div class="flex items-center justify-between md:justify-end gap-6 pt-2">
           <h2 class="text-lg font-bold shrink-0">
-            {{ formatPrice(item.price) }} so‘m
+            {{ formatPrice(totalAmount) }} {{ t('common.sum') }}
           </h2>
           <UInputNumber
             v-model="quantity"

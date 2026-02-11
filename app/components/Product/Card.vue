@@ -72,11 +72,11 @@ const formatPrice = (value: number) => {
 <template>
   <NuxtLinkLocale
     :to="`/products/${product.slug}`"
-    class="group relative flex flex-col transition-all duration-500 rounded-xl bg-white dark:bg-neutral-900 border border-transparent dark:hover:border-neutral-700"
+    class="group relative flex flex-col transition-all duration-500 rounded-xl bg-white  border border-transparent hover:shadow-md transition-all duration-200"
   >
     <!-- Image Container with Magic -->
     <div
-      class="relative w-full rounded-xl bg-white dark:bg-neutral-900"
+      class="relative w-full rounded-xl bg-white "
       style="aspect-ratio: 232/309;"
     >
       <!-- Main Carousel (Base Layer) -->

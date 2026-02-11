@@ -91,9 +91,12 @@ onMounted(() => {
           :to="localePath(`${link}/${slug}`)"
           variant="ghost"
           :label="t('common.see_more_products')"
-          class="rounded-2xl max-md:w-full flex justify-center lg:rounded-full font-semibold px-8 py-2 md:py-3 ring-1 ring-neutral-900 text-neutral-900 dark:ring-white dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          class="group relative rounded-2xl max-md:w-full flex justify-center lg:rounded-full font-semibold px-8 py-2 md:py-3 ring-1 ring-neutral-900 overflow-hidden bg-transparent transition-all duration-500 hover:ring-black hover:text-white hover:shadow-lg hover:shadow-black/20 before:content-[''] before:absolute before:inset-0 before:bg-black before:translate-y-full before:transition-transform before:duration-500 before:ease-out hover:before:translate-y-0 [&>*]:relative [&>*]:z-10"
           size="xl"
           trailing-icon="i-heroicons-arrow-up-right-20-solid"
+          :ui="{
+            trailingIcon: 'transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+          }"
         />
       </div>
     </UContainer>
