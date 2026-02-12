@@ -25,17 +25,19 @@ const installmentPeriod = ref<number>(6)
 const calculations = ref<ProductCalculation | null>(null)
 const isAboutDrawer = ref(false)
 
-const { data, status } = await useAsyncData<Product>(
+const { data: productData, status } = await useAsyncData<Product>(
   `product_${slug}`,
-  (_nuxtApp, { signal }) => $fetch(`${config.public.apiBase}/v1/_c/products/${slug}`, { signal })
+  (_nuxtApp, { signal }) => $fetch(`${config.public.apiBase}/v1/_c/products/${slug}`, { signal, lazy: true, server: true })
 )
 
-if (data.value && data.value) {
-  product.value = data.value
-  if (data.value.skus.length) {
-    currentSku.value = data.value.skus?.[0]
+watch(() => productData.value, (newData) => {
+  if (newData) {
+    product.value = newData
+    if (newData.skus?.length) {
+      currentSku.value = newData.skus[0]
+    }
   }
-}
+}, { immediate: true })
 
 const currentQuantity = computed(() => {
   const skuId = currentSku.value?.id || product.value?.skus?.[0]?.id
@@ -124,7 +126,8 @@ const openDrawer = (isAbout?: boolean) => {
   <div class="">
     <template v-if="isMobile">
       <div class="relative">
-        <MobilePageHeader
+        <LazyMobilePageHeader
+          hydrate-on-visible
           class="border-b border-neutral-200 bg-transparent!"
           :show-fixed-header="showHeader"
           fixed
@@ -143,14 +146,15 @@ const openDrawer = (isAbout?: boolean) => {
               class="static!"
             />
           </template>
-        </MobilePageHeader>
+        </LazyMobilePageHeader>
         <!--    mobile -->
         <div
           v-if="product"
           class="pb-16 space-y-2"
         >
           <div class="bg-white p-4 sm:p-6 rounded-b-2xl sticky top-0 z-10">
-            <MobileProductGallery
+            <LazyMobileProductGallery
+              hydrate-on-visible
               :product="product"
               :active-sku="currentSku"
             />
@@ -168,9 +172,10 @@ const openDrawer = (isAbout?: boolean) => {
               ref="installmentRef"
               class="relative z-20"
             >
-              <ProductInstallmentCalculation
+              <LazyProductInstallmentCalculation
                 v-model:period="installmentPeriod"
                 v-model:calculations="calculations"
+                hydrate-on-visible
                 :show-fixed-header="showHeader"
                 v-bind="{ selectedSku: currentSku }"
               />
@@ -186,16 +191,18 @@ const openDrawer = (isAbout?: boolean) => {
               <MobileProductReview :product="product" />
             </div>
             <div class="relative z-20">
-              <MobileProductSpecifications
+              <LazyMobileProductSpecifications
                 v-if="product.short_description[locale]"
+                hydrate-on-visible
                 :title="t('product.about_product')"
                 :short-description="product.short_description[locale]"
                 @read-more="openDrawer(true)"
               />
             </div>
             <div class="relative z-20">
-              <MobileProductSpecifications
+              <LazyMobileProductSpecifications
                 v-if="getLoc(product.description) || product.characteristics?.length"
+                hydrate-on-visible
                 :description="getLoc(product.description)"
                 @read-more="openDrawer"
               />
@@ -214,7 +221,8 @@ const openDrawer = (isAbout?: boolean) => {
         <div class=" w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
           <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
           <UContainer class="py-3 md:py-4">
-            <ProductAddToCart
+            <LazyProductAddToCart
+              hydrate-on-visible
               size="lg"
               :product="product"
               :sku="currentSku"
@@ -248,7 +256,8 @@ const openDrawer = (isAbout?: boolean) => {
             >
               <!-- Top Section: Gallery + Info -->
               <div class="grid grid-cols-1 lg:grid-cols-[610px_1fr] gap-5">
-                <ProductGallery
+                <LazyProductGallery
+                  hydrate-on-visible
                   :product="product"
                   :active-sku="currentSku"
                 />
@@ -260,15 +269,20 @@ const openDrawer = (isAbout?: boolean) => {
               </div>
 
               <!-- Middle: Reviews & Specs -->
-              <ProductReviews :product="product" />
-              <ProductDetails
+              <LazyProductReviews
+                hydrate-on-visible
+                :product="product"
+              />
+              <LazyProductDetails
+                hydrate-on-visible
                 :product="product"
                 @open-specs="openDrawer(true)"
               />
 
               <!-- Similar Products -->
-              <SectionsSimilarProducts
+              <LazySectionsSimilarProducts
                 v-if="product"
+                hydrate-on-visible
                 :product-id="product.id"
               />
             </div>

@@ -67,6 +67,9 @@ export default defineNuxtConfig({
       headers: { 'cache-control': 'max-age=60' }
     }
   },
+  features: {
+    inlineStyles: true
+  },
   compatibilityDate: '2025-01-15',
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
@@ -129,7 +132,6 @@ export default defineNuxtConfig({
       xl: 1280
     }
   },
-
   sitemap: {
     sources: ['/api/__sitemap__/urls']
   }
