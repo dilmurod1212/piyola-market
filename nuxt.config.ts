@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@pinia/nuxt', 'dayjs-nuxt', '@formkit/auto-animate/nuxt'],
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@pinia/nuxt', 'dayjs-nuxt', '@formkit/auto-animate/nuxt', '@nuxtjs/sitemap'],
 
   devtools: {
     enabled: true
@@ -21,7 +21,9 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
-
+  site: {
+    url: 'https://tima.kids'
+  },
   colorMode: {
     preference: 'light',
     fallback: 'light'
@@ -33,21 +35,36 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
-    // '/': { prerender: true },
+    // Cache
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+
+    // Static assets
     '/**/*.svg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.png': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.jpg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+
+    // ISR (Incremental Static Regeneration)
     '/': { isr: 3600 },
+    '/about': { isr: 86400 },
+    '/contacts': { isr: 86400 },
+    '/faq': { isr: 86400 },
+    '/privacy': { isr: 86400 },
     '/category/**': { isr: 1800 },
-    '/product/**': { isr: 3600 },
+    '/products/**': { isr: 1800 },
+    '/catalog/**': { isr: 1800 },
+
+    // No cache - dynamic
+    '/profile/**': { ssr: true },
+    '/checkout/**': { ssr: true },
+    '/cart': { ssr: true },
+    '/favorites': { ssr: true },
+
+    // API
     '/api/**': {
       cors: true,
       headers: { 'cache-control': 'max-age=60' }
-    },
-    '/_nuxt/**': {
-      headers: { 'cache-control': 'public, max-age=31536000, immutable' }
     }
   },
   compatibilityDate: '2025-01-15',
@@ -111,5 +128,9 @@ export default defineNuxtConfig({
       lg: 1024,
       xl: 1280
     }
+  },
+
+  sitemap: {
+    sources: ['/api/__sitemap__/urls']
   }
 })

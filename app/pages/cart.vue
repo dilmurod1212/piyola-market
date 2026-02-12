@@ -59,7 +59,6 @@ const availableDurations = computed(() => {
 })
 
 definePageMeta({
-  middleware: ['checker'],
   layoutProps: {
     showMobileHeader: false
   }

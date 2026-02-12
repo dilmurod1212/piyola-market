@@ -7,7 +7,6 @@ import {
   MobileDrawerContact,
   MobileDrawerLanguageSwitcher,
   ProfileIconComment,
-  ProfileIconLogout,
   ProfileIconOrder,
   ProfileIconProfileCard
 } from '#components'
@@ -104,7 +103,7 @@ const openLogOutModal = () => {
 
     <!-- Menu Items -->
     <div class="space-y-2">
-      <LazyMobileOrderActive hydrate-on-visible />
+      <MobileOrderActive v-if="user" />
       <UContainer
         v-if="user"
         class="py-1 sm:py-2 bg-white rounded-2xl "
