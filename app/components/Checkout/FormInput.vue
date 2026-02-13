@@ -21,7 +21,7 @@ const value = defineModel()
       class="w-full"
       variant="none"
       :placeholder="placeholder || label"
-      :ui="{ base: 'text-base rounded-2xl p-3 md:p-4 md:py-3.5 bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+      :ui="{ base: 'text-base rounded-2xl max-md:h-12 p-3 md:p-4 md:py-3.5 bg-gray-50 border border-transparent focus:border-gray transition-all' }"
     >
       <slot :name="slotName" />
     </UInput>

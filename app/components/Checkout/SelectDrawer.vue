@@ -11,7 +11,7 @@ const props = defineProps<{
   placeholder: string
   searchPlaceholder?: string
   disabled?: boolean
-  error?: string
+  error?: boolean
   name?: string
 }>()
 
@@ -55,11 +55,10 @@ defineExpose({ open })
 
 <template>
   <div>
-    <!-- Mobile Button -->
     <button
       :id="name"
       type="button"
-      class="w-full flex items-center justify-between rounded-2xl p-3 md:p-4 bg-[#F1F2F7] border transition-all text-left"
+      class="w-full flex items-center justify-between rounded-2xl p-3 md:p-4 h-12 bg-gray-50 border transition-all text-left"
       :class="[
         error ? 'border-red-500!' : 'border-transparent',
         disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
@@ -77,21 +76,16 @@ defineExpose({ open })
         class="text-neutral-400 shrink-0 size-5"
       />
     </button>
-    <!--    <p -->
-    <!--      v-if="error" -->
-    <!--      class="text-red-500 text-sm mt-1" -->
-    <!--    > -->
-    <!--      {{ error }} -->
-    <!--    </p> -->
-
-    <!-- Drawer -->
     <UDrawer
       v-model:open="isOpen"
       direction="bottom"
       handle
     >
       <template #content>
-        <div class="w-full max-h-[900vh] flex flex-col p-4 sm:p-6">
+        <div
+          class="w-full max-h-[900vh] flex flex-col p-4 sm:p-6"
+          :class="{ 'overflow-y-auto': filteredItems.length > 15 }"
+        >
           <div class="">
             <h3 class="text-lg font-bold text-neutral-900 mb-3">
               {{ title }}

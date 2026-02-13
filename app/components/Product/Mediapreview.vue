@@ -9,8 +9,9 @@ interface MediaFile {
 }
 
 const props = withDefaults(defineProps<{
-  product: Product
+  product?: Product
   initialIndex?: number
+  images?: string[]
 }>(), {
   initialIndex: 0
 })
@@ -22,6 +23,12 @@ const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv', '.m4v']
 
 const files = computed<MediaFile[]>(() => {
   const mediaFiles: MediaFile[] = []
+  if (props.images?.length) {
+    props.images.forEach((image) => {
+      mediaFiles.push({ type: 'image', url: image })
+    })
+    return mediaFiles
+  }
 
   if (props.product?.main_image) {
     mediaFiles.push({
@@ -128,7 +135,6 @@ const isNearActive = (index: number): boolean => {
                 <img
                   :src="item.url"
                   :loading="isNearActive(index) ? 'eager' : 'lazy'"
-                  decoding="async"
                   alt="Preview"
                   class="max-w-full max-h-[80dvh] object-contain rounded-2xl"
                 >
@@ -147,7 +153,6 @@ const isNearActive = (index: number): boolean => {
                     <img
                       :src="item.thumbnail || item.url"
                       loading="lazy"
-                      decoding="async"
                       alt="Video thumbnail"
                       class="max-w-full max-h-[80dvh] object-contain rounded-2xl"
                     >
@@ -237,7 +242,6 @@ const isNearActive = (index: number): boolean => {
                 <img
                   :src="item.url"
                   :loading="isNearActive(index) ? 'eager' : 'lazy'"
-                  decoding="async"
                   alt="Preview"
                   class="max-h-[95dvh] max-w-full w-auto object-contain rounded-2xl bg-white shadow-2xl"
                 >
@@ -258,7 +262,6 @@ const isNearActive = (index: number): boolean => {
                     <img
                       :src="item.thumbnail || item.url"
                       loading="lazy"
-                      decoding="async"
                       alt="Video thumbnail"
                       class="max-w-full max-h-[95dvh] object-contain"
                     >

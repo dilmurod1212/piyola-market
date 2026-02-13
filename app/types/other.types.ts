@@ -31,3 +31,12 @@ export interface Brand {
   is_active: boolean
   order: number
 }
+export interface IAddress {
+  id: number
+  user_id: number
+  name: string
+  created_at: string
+  updated_at: string
+  district_id: number
+  region_id: number
+}

@@ -17,7 +17,6 @@ type Schema = z.output<typeof schema>
 
 definePageMeta({
   middleware: ['checker'],
-  layout: 'default',
   layoutProps: {
     showMobileNavigation: false,
     showMobileHeader: false
@@ -127,6 +126,9 @@ useSeoMeta({
 watch(() => state.birthDate, (value) => {
   state.birthDate = formatDateInput(value)
 }, { flush: 'sync' })
+watch(() => isSmaller.value, (value) => {
+  if (!value) navigateTo(localePath('/profile/info'))
+})
 
 onMounted(() => {
   if (user.value) {
@@ -141,10 +143,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="max-md:bg-secondary-50 max-md:min-h-dvh flex flex-col max-md:pb-2">
+  <div class="bg-gray-50 max-md:min-h-dvh flex flex-col">
     <MobilePageHeader
       :title="t('common.edit_information')"
-      class="md:hidden"
     >
       <template #left>
         <UButton
@@ -156,8 +157,8 @@ onMounted(() => {
         />
       </template>
     </MobilePageHeader>
-    <div class="p-4 md:p-6 rounded-3xl bg-secondary-50 h-full grow max-md:flex flex-col justify-between">
-      <div class="mb-4 max-md:hidden">
+    <div class="p-4 rounded-3xl bg-secondary-50 h-full grow flex flex-col justify-between">
+      <div class="mb-4">
         <h2 class="text-black text-xl font-bold">
           {{ $t('profile.info_title') }}
         </h2>
@@ -187,7 +188,7 @@ onMounted(() => {
             <UFormField
               :label="$t('profile.gender')"
               :ui="{ label: 'text-base' }"
-              class="max-md:order-last"
+              class="order-last"
             >
               <UTabs
                 v-model="activeTab"

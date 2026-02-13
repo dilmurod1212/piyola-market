@@ -18,7 +18,7 @@ dayjs.extend(isToday)
 const breadcrumbs = computed(() => {
   return [
     { label: t('header.home'), to: localePath('/'), icon: '' },
-    { label: 'product-slug' },
+    // { label: 'product-slug' },
     { label: t('common.reviews') }
   ]
 })
@@ -29,6 +29,9 @@ const loadMoreTarget = ref<HTMLElement | null>(null)
 const total = ref(0)
 const lastPage = ref(1)
 const page = ref(1)
+const carousel = useTemplateRef('carouselRef')
+
+const canNext = computed(() => carousel.value?.emblaApi?.canScrollNext())
 
 definePageMeta({
   layoutProps: {
@@ -138,38 +141,16 @@ useIntersectionObserver(
       class="flex flex-col gap-2 md:gap-4 max-w-4xl mx-auto"
     >
       <!-- Images Carousel Card -->
-      <div class="bg-white rounded-[20px] md:rounded-3xl p-4 md:p-6 hover:shadow-sm transition-shadow duration-200">
+      <div
+        v-if="images.length"
+        class="bg-white rounded-[20px] md:rounded-3xl p-4 md:p-6 hover:shadow-sm transition-shadow duration-200"
+      >
         <h3 class="text-xl font-bold mb-4">
           {{ t('common.images') }}
         </h3>
-        <UCarousel
-          v-slot="{ item }"
-          :items="images"
-          :arrows="!isMobile"
-          :prev="{ icon: 'i-heroicons-arrow-left', size: 'lg' }"
-          :next="{ icon: 'i-heroicons-arrow-right', size: 'lg' }"
-          :ui="{
-            item: 'basis-auto ps-2 md:ps-2.5 first:ps-0',
-            container: 'ms-0 gap-0'
-          }"
-          :autoplay="false"
-          :options="{
-            align: 'start',
-            containScroll: false,
-            dragFree: true
-          }"
-        >
-          <div class="w-[60px] md:w-[75px] h-20 md:h-[100px] rounded-xl overflow-hidden bg-gray-100 cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
-            <NuxtImg
-              :src="item"
-              width="75"
-              height="100"
-              fit="cover"
-              loading="lazy"
-              class="w-full h-full object-cover"
-            />
-          </div>
-        </UCarousel>
+        <LazyProductReviewImagesCarousel
+          :images="images"
+        />
       </div>
 
       <!-- Review Cards -->

@@ -2,6 +2,7 @@
 import type { Product } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
 import type { IProductReview } from '~/types/review.types'
+import RateIcons from '~/components/Common/RateIcons.vue'
 
 const { t } = useI18n()
 
@@ -20,7 +21,7 @@ onMounted(() => {
 const getReview = async () => {
   try {
     isLoading.value = true
-    const { data } = await ProductService.getReview(props.product.id, { limit: 4 })
+    const { data } = await ProductService.getReview(props.product.id, { limit: 5 })
     reviews.value = data
 
     data.forEach((review) => {
@@ -37,34 +38,93 @@ const getReview = async () => {
 <template>
   <div class="flex flex-col gap-2">
     <!-- Summary Section -->
-    <UContainer class="bg-white flex items-center rounded-2xl justify-between py-4">
-      <!-- Rating & Count -->
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center gap-1">
-          <IconStar class="text-lg mb-1" />
-          <span class=" font-bold">
-            {{ product.rating }}
-          </span>
-        </div>
-        <span class="text-sm text-gray">
-          {{ product.reviews_count }} {{ t('common.reviews') }}
-        </span>
-      </div>
+    <div
+      v-if="product.reviews_count"
+      class=" space-y-2"
+    >
+      <UContainer
 
-      <!-- Review Images -->
-      <NuxtLinkLocale
-        v-if="images.length"
-        :to="`/products/${product.id}/review`"
-        class="flex items-center"
+        class="bg-white flex items-center rounded-2xl justify-between py-4"
       >
-        <NuxtImg
-          v-for="(img, idx) in images.slice(0, 3)"
-          :key="idx"
-          :src="img"
-          alt="Review image"
-          class="w-9 h-12 rounded-lg object-cover not-first:-ml-4 border-2 border-white"
-        />
-      </NuxtLinkLocale>
-    </UContainer>
+        <!-- Rating & Count -->
+        <NuxtLinkLocale
+          :to="`/products/${product.id}/review`"
+          class="flex flex-col gap-1"
+        >
+          <div class="flex items-center gap-1">
+            <IconStar class="text-lg mb-1" />
+            <span class=" font-bold">
+              {{ product.rating }}
+            </span>
+          </div>
+          <span class="text-sm text-gray">
+            {{ product.reviews_count }} {{ t('common.reviews') }}
+          </span>
+        </NuxtLinkLocale>
+
+        <!-- Review Images -->
+        <NuxtLinkLocale
+          v-if="images.length"
+          :to="`/products/${product.id}/review`"
+          class="flex items-center"
+        >
+          <NuxtImg
+            v-for="(img, idx) in images.slice(0, 3)"
+            :key="idx"
+            :src="img"
+            alt="Review image"
+            class="w-9 h-12 rounded-lg object-cover not-first:-ml-4 border-2 border-white"
+          />
+        </NuxtLinkLocale>
+      </UContainer>
+
+      <UCarousel
+        v-slot="{ item }"
+        :items="reviews"
+        class="w-full"
+        :ui="{
+          item: 'basis-[85%] sm:basis-[70%] ps-2 md:ps-2.5 first:ps-0 flex',
+          container: 'ms-0 gap-0 py-0.5 items-stretch'
+        }"
+        :autoplay="false"
+      >
+        <div
+          class="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 w-full flex flex-col gap-2 min-h-24"
+        >
+          <div class="flex-center-between">
+            <h3 class="font-medium text-sm">
+              {{ item.user.name }}
+            </h3>
+            <RateIcons
+              :rate="item.score"
+              disabled
+              class="gap-0.5!"
+              icon-class="w-5 h-5"
+            />
+          </div>
+
+          <div
+            v-if="item.comment"
+            class="flex-1"
+          >
+            <p class="text-sm line-clamp-4">
+              {{ item.comment }}
+            </p>
+          </div>
+        </div>
+      </UCarousel>
+    </div>
+    <div
+      v-else
+      class=" rounded-2xl bg-white p-4 flex flex-col gap-2 items-center"
+    >
+      <UIcon
+        name="i-heroicons-solid-chat-bubble-left-right"
+        class="w-8 h-8 text-gray"
+      />
+      <h2 class=" font-semibold">
+        Hozircha sharhlar yo’q
+      </h2>
+    </div>
   </div>
 </template>
