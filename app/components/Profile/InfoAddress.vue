@@ -12,7 +12,7 @@ interface IFormState {
   district: number | undefined
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const localePath = useLocalePath()
 
@@ -197,8 +197,11 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
   }
 }
 const openCreateModal = () => {
-  clearData()
-  isOpen.value = true
+  if (isMobile.value) navigateTo('/profile/address')
+  else {
+    clearData()
+    isOpen.value = true
+  }
 }
 </script>
 
@@ -342,7 +345,7 @@ const openCreateModal = () => {
                 :search-input="false"
                 :items="regions"
                 value-key="id"
-                label-key="name.uz"
+                :label-key="`name.${locale}`"
                 :placeholder="$t('checkout.region_placeholder')"
                 class="w-full"
                 variant="none"
@@ -363,7 +366,7 @@ const openCreateModal = () => {
                 :items="districts"
                 :search-input="false"
                 value-key="id"
-                label-key="name.uz"
+                :label-key="`name.${locale}`"
                 :placeholder="$t('checkout.district_placeholder')"
                 class="w-full"
                 :disabled="!state.region"
