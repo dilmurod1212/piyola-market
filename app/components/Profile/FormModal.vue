@@ -42,11 +42,8 @@ const schema = z.object({
     ),
 
   gender: z
-    .enum(['male', 'female'], { message: t('profile.errors.phone_required') }),
+    .enum(['male', 'female'], { message: t('profile.errors.phone_required') })
 
-  address: z
-    .string({ message: t('profile.errors.address_required') })
-    .min(5, t('profile.errors.address_min'))
 })
 
 const user = computed(() => authStore.user)
@@ -93,8 +90,7 @@ onMounted(() => {
     state.phone = user.value.phone?.split('998')[1]
     state.fullName = user.value.name
     state.email = user.value.email
-    state.address = user.value.address
-    state.gender = user.value.gender
+    state.gender = user.value.gender || 'male'
     state.birthDate = dayjs(user.value.birth).format('DD/MM/YYYY')
 
     setTimeout(() => {
@@ -123,7 +119,6 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     name: data.fullName,
     email: data.email,
     phone: formattedPhone(),
-    address: data.address,
     birth: data.birthDate ? parseDate(data.birthDate) : null,
     gender: data.gender
   }
@@ -201,7 +196,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
               type="tel"
               variant="none"
               class="w-full"
-              :ui="{ leading: 'pointer-events-none', base: 'text-base rounded-2xl p-3 md:p-4 md:py-3.5 pl-32! bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
+              :ui="{ leading: 'pointer-events-none', base: 'text-base rounded-2xl p-3 md:p-4 md:py-3.5 pl-26! bg-[#F1F2F7] border border-transparent focus:border-gray transition-all' }"
             >
               <template #leading>
                 <div class="flex items-center gap-2 shrink-0 cursor-pointer group pl-2">
@@ -210,10 +205,6 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
                     alt="UZ"
                     class="w-6 h-4 object-cover rounded-sm"
                   >
-                  <UIcon
-                    name="i-heroicons-chevron-down-20-solid"
-                    class="w-4 h-4 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors"
-                  />
                 </div>
                 <USeparator
                   orientation="vertical"

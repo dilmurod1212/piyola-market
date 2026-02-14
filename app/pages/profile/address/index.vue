@@ -245,7 +245,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
       v-model:open="isOpenConfirm"
       :confirm-text="t('profile.yes_delete')"
       :loading="loadingDelete"
-      title="t('profile.confirm_delete_address')"
+      :title="t('profile.confirm_delete_address')"
       @confirm="deleteAddress"
     />
   </div>
