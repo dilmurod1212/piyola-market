@@ -115,6 +115,17 @@ const openPreview = (index: number) => {
     <div
       class="absolute w-full bottom-0 rigt-0 p-2 z-20 flex justify-between items-end"
     >
+      <div class="flex-y-center gap-1 rounded-full py-1 px-2 bg-white">
+        <button
+          v-for="(_, idx) in images"
+          :key="idx"
+          class="transition-all duration-300"
+          :class="activeIndex === idx
+            ? 'w-5 h-1.5 bg-neutral-900 rounded-full'
+            : 'w-1.5 h-1.5 bg-neutral-300 rounded-full'"
+          @click="selectImage(idx)"
+        />
+      </div>
       <div
         class="flex items-start flex-col gap-1"
       >
@@ -135,17 +146,6 @@ const openPreview = (index: number) => {
         <!--        > -->
         <!--          {{ discounts.get(activeSku?.id) }} -->
         <!--        </UBadge> -->
-      </div>
-      <div class="flex-y-center gap-1 rounded-full py-1 px-2 bg-white">
-        <button
-          v-for="(_, idx) in images"
-          :key="idx"
-          class="transition-all duration-300"
-          :class="activeIndex === idx
-            ? 'w-5 h-1.5 bg-neutral-900 rounded-full'
-            : 'w-1.5 h-1.5 bg-neutral-300 rounded-full'"
-          @click="selectImage(idx)"
-        />
       </div>
     </div>
     <button
