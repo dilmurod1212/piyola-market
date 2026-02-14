@@ -7,10 +7,10 @@ const { t } = useI18n()
 const { width } = useWindowSize({ initialWidth: 400 })
 const isMobile = computed(() => width.value < 768)
 
-const items = ref([
+const items = computed(() => ([
   { label: t('order_success.breadcrumb_home'), to: localePath('/') },
   { label: t('main.page_not_found') }
-])
+]))
 </script>
 
 <template>
@@ -26,7 +26,6 @@ const items = ref([
       </UContainer>
     </div>
 
-    <!-- Content - flex-1 bilan qolgan joyni egallaydi -->
     <UContainer class="flex-1 flex flex-col items-center justify-center py-12 text-center rounded-2xl bg-white mb-2">
       <div>
         <img
@@ -42,13 +41,14 @@ const items = ref([
       <p class="text-gray-500 mt-2">
         {{ t('main.page_not_found_description') }}
       </p>
-      <AppButton
-        :block="isMobile"
-        size="md"
-        class="mt-8 px-6"
-        :to="localePath('/')"
-        :label="t('main.back_to_home')"
-      />
+      <div class="max-md:w-full">
+        <AppButton
+          size="md"
+          class="mt-8 px-6 max-md:w-full"
+          :to="localePath('/')"
+          :label="t('main.back_to_home')"
+        />
+      </div>
     </UContainer>
 
     <LayoutFooter class="max-md:hidden" />
