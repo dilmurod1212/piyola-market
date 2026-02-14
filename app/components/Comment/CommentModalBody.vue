@@ -5,10 +5,20 @@ import type { Product } from '~/types/product.types'
 import { useFileUploader } from '~/composables/useFileUploader'
 import { ReviewService } from '~/services/review.api'
 
+import * as z from 'zod'
+
 const { t, locale } = useI18n()
 const toast = useToast()
 const { uploadMultipleFiles, isUploading } = useFileUploader()
 const localePath = useLocalePath()
+
+type Schema = z.output<typeof schema>
+
+const schema = z.object({
+  comment: z
+    .string({ message: t('profile.errors.comment_required') })
+    .min(3, t('profile.errors.comment_min'))
+})
 
 const emits = defineEmits<{
   (e: 'close'): void
@@ -17,13 +27,17 @@ const props = defineProps<{
   isModal?: boolean
   product: Product
   loading: boolean
+  rate?: number
 }>()
+const commentForm = useTemplateRef('commentForm')
+const state = reactive<Partial<Schema>>({
+  comment: ''
+})
 
 const hoveredRating = ref<number>(0)
 const selectedRating = defineModel<number>({
   default: 0
 })
-const comment = ref<string>('')
 const isLoading = ref(false)
 
 const ratingText = ref<string[]>([
@@ -37,44 +51,50 @@ const ratingText = ref<string[]>([
 
 const files = ref<File[]>([])
 
-const submitComment = async () => {
-  const images: string[] = []
+onMounted(async () => {
+  if (props.rate) selectedRating.value = props.rate
+})
 
-  if (files.value.length) {
-    const results = await uploadMultipleFiles(files.value)
+const submitComment = () => {
+  commentForm.value.validate().then(async () => {
+    const images: string[] = []
 
-    for (const result of results) {
-      if (result.success && result.data?.url) {
-        images.push(result.data.url)
+    if (files.value.length) {
+      const results = await uploadMultipleFiles(files.value)
+
+      for (const result of results) {
+        if (result.success && result.data?.url) {
+          images.push(result.data.url)
+        }
+      }
+
+      if (images.length !== files.value.length) {
+        return
       }
     }
 
-    if (images.length !== files.value.length) {
-      return
+    try {
+      isLoading.value = true
+      const payload = {
+        score: selectedRating.value,
+        comment: state.comment,
+        images
+      }
+      const res = await ReviewService.createReview(props.product.id, payload)
+      toast.add({
+        title: res?.message || t('common.success'),
+        color: 'success',
+        icon: 'i-heroicons-solid-check-circle'
+      })
+      if (props.isModal) emits('close')
+      else
+        navigateTo({ path: localePath('/profile/comments'), query: { status: 'rated' } })
+    } catch (e) {
+      console.error(e)
+    } finally {
+      isLoading.value = false
     }
-  }
-
-  try {
-    isLoading.value = true
-    const payload = {
-      score: selectedRating.value,
-      comment: comment.value,
-      images
-    }
-    const res = await ReviewService.createReview(props.product.id, payload)
-    toast.add({
-      title: res?.message || t('common.success'),
-      color: 'success',
-      icon: 'i-heroicons-solid-check-circle'
-    })
-    if (props.isModal) emits('close')
-    else
-      navigateTo({ path: localePath('/profile/comments'), query: { status: 'rated' } })
-  } catch (e) {
-    console.error(e)
-  } finally {
-    isLoading.value = false
-  }
+  })
 }
 defineExpose({
   submitComment,
@@ -152,15 +172,24 @@ defineExpose({
         <h2 class="md:text-2xl font-semibold">
           {{ t('profile.overall_product_opinion') }}
         </h2>
-        <UTextarea
-          v-model="comment"
-          :placeholder="t('profile.advantages')"
-          :ui="{ base: 'bg-gray-50 px-4 py-2.5 rounded-2xl border border-transparent focus:border-gray transition-all' }"
-          variant="none"
+        <UForm
+          ref="commentForm"
           class="w-full"
-          :maxlength="256"
-          autoresize
-        />
+          :schema="schema"
+          :state="state"
+        >
+          <UFormField name="comment">
+            <UTextarea
+              v-model="state.comment"
+              :placeholder="t('profile.advantages')"
+              :ui="{ base: 'bg-gray-50 px-4 py-2.5 rounded-2xl border border-transparent focus:border-gray transition-all' }"
+              variant="none"
+              class="w-full"
+              :maxlength="256"
+              autoresize
+            />
+          </UFormField>
+        </UForm>
         <CommentFIleUploder
           v-model:files="files"
           :max-files="6"

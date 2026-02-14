@@ -131,11 +131,11 @@ const getReview = async () => {
         />
       </div>
       <h2 class="text-xl font-semibold">
-        Hozircha sharhlar yo’q
+        {{ t('main.no_reviews_yet') }}
       </h2>
-      <p class="text-sm font-normal max-w-md text-center">
-        Ushbu mahsulot haqida birinchilardan bo’lib fikr bildiring. Sizning fikringiz boshqalarga to’g’ri tanlov qilishga yordam beradi
-      </p>
+      <!--      <p class="text-sm font-normal max-w-md text-center"> -->
+      <!--        Ushbu mahsulot haqida birinchilardan bo’lib fikr bildiring. Sizning fikringiz boshqalarga to’g’ri tanlov qilishga yordam beradi -->
+      <!--      </p> -->
     </div>
   </div>
 </template>

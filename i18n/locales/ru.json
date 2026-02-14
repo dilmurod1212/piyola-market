@@ -1,5 +1,10 @@
 {
   "main": {
+    "page_not_found": "Страница не найдена",
+    "page_not_found_title": "Эта страница не найдена!",
+    "page_not_found_description": "Страница, которую вы ищете, не существует или была удалена",
+    "back_to_home": "Вернуться на главную",
+    "no_reviews_yet": "Пока нет отзывов",
     "no_subcategories_found": "Подкатегории не найдены",
     "best_for_categories": "Лучшее для ваших категорий",
     "title": "Tima Kids - Современная одежда для детей",
@@ -91,6 +96,7 @@
     "checkout_proceed": "Перейти к оформлению"
   },
   "checkout": {
+    "select_from_saved_addresses": "Выбрать из сохранённых адресов",
     "online_payment": "Онлайн-оплата",
     "installment": "Рассрочка",
     "select_payment_period": "Выберите срок оплаты",
@@ -259,6 +265,8 @@
     "address_name": "Название адреса",
     "save": "Сохранить",
     "errors": {
+      "comment_required": "Введите текст отзыва",
+      "comment_min": "Отзыв должен содержать минимум 3 символа",
       "name_required": "Имя и фамилия обязательны",
       "name_min": "Минимум 3 символа",
       "email_invalid": "Неверный формат email",

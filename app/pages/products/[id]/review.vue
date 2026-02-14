@@ -22,16 +22,13 @@ const breadcrumbs = computed(() => {
     { label: t('common.reviews') }
   ]
 })
-const isLoading = ref<boolean>(false)
+const isLoading = ref<boolean>(true)
 const reviews = ref<IProductReview[]>([])
 const images = ref<string[]>([])
 const loadMoreTarget = ref<HTMLElement | null>(null)
 const total = ref(0)
 const lastPage = ref(1)
 const page = ref(1)
-const carousel = useTemplateRef('carouselRef')
-
-const canNext = computed(() => carousel.value?.emblaApi?.canScrollNext())
 
 definePageMeta({
   layoutProps: {

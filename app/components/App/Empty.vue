@@ -31,9 +31,9 @@ defineProps<{
     <div>
       <AppButton
         :label="$t('common.go_to_catalog')"
-        class="inline-flex min-w-40"
+        size="md"
         :to="localePath('/')"
-        :block="isSmaller"
+        class="max-md:w-full inline-flex px-6"
       />
     </div>
   </div>

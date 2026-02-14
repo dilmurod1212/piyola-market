@@ -4,6 +4,8 @@ interface SelectItem {
   name: Record<string, string>
 }
 
+const { locale } = useI18n()
+
 const props = defineProps<{
   modelValue?: string | number
   items: SelectItem[]
@@ -72,7 +74,7 @@ defineExpose({ open })
         {{ displayLabel }}
       </span>
       <UIcon
-        name="i-heroicons-chevron-down-20-solid"
+        name="i-heroicons-chevron-down"
         class="text-neutral-400 shrink-0 size-5"
       />
     </button>
@@ -108,7 +110,7 @@ defineExpose({ open })
                 class="text-sm"
                 :class="String(item.id) === String(modelValue) ? 'text-primary font-semibold' : 'text-neutral-900'"
               >
-                {{ item.name?.uz || item.name?.en || '' }}
+                {{ item.name[locale] || item.name?.uz || '' }}
               </span>
               <UIcon
                 v-if="String(item.id) === String(modelValue)"

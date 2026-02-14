@@ -228,9 +228,9 @@ const isNearActive = (index: number): boolean => {
             v-slot="{ item, index }"
             :items="files"
             :ui="{
-              item: 'basis-full flex items-center justify-center'
+              item: 'basis-full flex items-center justify-center my-auto'
             }"
-            class="h-full w-full"
+            class="h-full w-full flex-center"
             @select="onSelect"
           >
             <!-- GPU-accelerated slide wrapper -->

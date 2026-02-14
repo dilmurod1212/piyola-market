@@ -29,6 +29,7 @@ definePageMeta({
   }
 })
 onMounted(() => {
+  if (route.query?.rate) selectedRating.value = Number(route.query.rate)
   fetchOrder()
 })
 

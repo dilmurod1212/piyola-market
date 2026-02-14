@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import RateIcons from '~/components/Common/RateIcons.vue'
-import type { IReviewProduct, IReviewResponse } from '~/types/review.types'
-import { ReviewService } from '~/services/review.api'
+import type { IReviewProduct } from '~/types/review.types'
 
 const { locale, t } = useI18n()
-const toast = useToast()
 
 interface Props {
   review: IReviewProduct
@@ -15,21 +13,9 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const currentRate = ref<number>(0)
-const handleRating = async (rate: number) => {
-  const payload = {
-    score: rate
 
-  }
-  try {
-    const res = await ReviewService.createReview(props.review.id, payload)
-    toast.add({
-      title: res.message || t('common.success'),
-      color: 'success',
-      icon: 'i-heroicons-solid-check-circle'
-    })
-  } catch (err) {
-    currentRate.value = 0
-  }
+const handleRating = async (rate: number) => {
+  navigateTo({ path: `/profile/comments/${props.review?.id}`, query: { rate: rate } })
 }
 </script>
 

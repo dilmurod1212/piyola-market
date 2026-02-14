@@ -38,7 +38,6 @@ const isMobile = computed(() => width.value < 768)
 
 definePageMeta({
   middleware: ['checker'],
-  layout: 'default',
   layoutProps: {
     showMobileNavigation: false,
     showMobileHeader: false
@@ -89,8 +88,8 @@ watch(() => activeTab.value, (value, oldValue) => {
   }
 }, { immediate: true })
 
-const openCommentModal = async (review: IReviewProduct) => {
-  const res = await modal.open({ review })
+const openCommentModal = async (review: IReviewProduct, rate?: number) => {
+  const res = await modal.open({ review, rate })
   if (res) activeTab.value = 'rated'
 }
 
@@ -191,6 +190,7 @@ useIntersectionObserver(
                 :key="`comment-card-${review.id}`"
                 :review="review"
                 @click="openCommentModal(review)"
+                @rated="rate => openCommentModal(review, rate)"
               />
               <template v-if="isLoading">
                 <OrdersCardSkeleton

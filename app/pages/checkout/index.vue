@@ -12,10 +12,12 @@ import { CommonService } from '~/services/common.api'
 import type { Region, District, PaymentProvider } from '~/types/common.types'
 import CheckoutSelectDrawer from '~/components/Checkout/SelectDrawer.vue'
 import { CartService } from '~/services/cart.api'
+import { CheckoutAddressListModal, MobileDrawerAddressList } from '#components'
+import type { IAddress } from '~/types/other.types'
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isMobile = breakpoints.smaller('md')
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
 const router = useRouter()
@@ -55,8 +57,9 @@ const schema = z.object({
 const regionDrawerRef = ref<InstanceType<typeof CheckoutSelectDrawer> | null>(null)
 const districtDrawerRef = ref<InstanceType<typeof CheckoutSelectDrawer> | null>(null)
 const checkoutForm = ref<Form<Schema> | null>(null)
-const regionError = ref('')
-const districtError = ref('')
+const errors = computed(() => checkoutForm.value?.errors)
+const regionError = computed((): boolean => !!errors.value?.some(error => error.name === 'region'))
+const districtError = computed((): boolean => !!errors.value?.some(error => error.name === 'district'))
 
 const items = computed(() => [
   { label: t('header.home'), to: localePath('/') },
@@ -75,6 +78,7 @@ const regions = ref<Region[]>([])
 const districts = ref<District[]>([])
 const payload = ref<CheckoutPayload | null>(null)
 const promoCode = ref<string | null>(null)
+const addressList = ref<IAddress[]>([])
 
 const totalItems = computed(() => payload.value?.items.reduce((acc, item) => acc + item.quantity, 0) || 0)
 const totalPrice = computed(() => payload.value?.items.reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0) || 0)
@@ -86,12 +90,11 @@ const discount = computed(() => subtotal.value - totalPrice.value)
 
 const loading = ref(false)
 
-watch(() => state.region, (val) => {
-  if (val) regionError.value = ''
-})
-watch(() => state.district, (val) => {
-  if (val) districtError.value = ''
-})
+watch(() => [state.region, state.district, state.address], ([region, district, address]) => {
+  if (region) checkoutForm.value?.clear('region')
+  if (district) checkoutForm.value?.clear('district')
+  if (address?.length > 4) checkoutForm.value?.clear('address')
+}, { flush: 'post' })
 // Fetch districts when region is selected
 watch(() => state.region, async (newRegionId) => {
   if (newRegionId) {
@@ -125,6 +128,7 @@ useHead({
 })
 
 onMounted(async () => {
+  getAddressList()
   const data = getCheckoutPayload()
   if (!data || !data.items.length) {
     await router.push('/cart')
@@ -165,7 +169,13 @@ onMounted(async () => {
     console.log(e)
   }
 })
-
+const getAddressList = async () => {
+  try {
+    addressList.value = await useApi('v1/_c/addresses')
+  } catch (e) {
+    console.error(e)
+  }
+}
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   if (!payload.value) return
 
@@ -236,6 +246,22 @@ const onFormError = (event: { errors: { id: string, name: string }[] }) => {
   el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   el?.focus({ preventScroll: true })
 }
+
+const openAddressModal = async () => {
+  const overlay = useOverlay()
+  let addressId
+  if (isMobile.value) {
+    addressId = await overlay.create(MobileDrawerAddressList).open({ addressList: addressList.value })
+  } else {
+    addressId = await overlay.create(CheckoutAddressListModal).open({ addressList: addressList.value })
+  }
+  if (addressId) {
+    const address = addressList.value.find(address => address.id === addressId)
+    state.district = address?.district_id
+    state.address = address?.name
+    state.region = address?.region_id
+  }
+}
 </script>
 
 <template>
@@ -277,9 +303,25 @@ const onFormError = (event: { errors: { id: string, name: string }[] }) => {
             <div
               class="p-4 sm:p-6 rounded-3xl bg-secondary-50 w-full my-2 md:my-4"
             >
-              <h2 class="text-xl font-bold">
-                {{ $t('checkout.delivery_address') }}
-              </h2>
+              <div class="flex-center-between">
+                <h2 class="text-xl font-bold">
+                  {{ $t('checkout.delivery_address') }}
+                </h2>
+                <AppButton
+                  v-if="addressList.length > 0"
+                  color="gray"
+                  size="sm"
+                  :trailing-icon="!isMobile && 'i-lucide-chevron-right'"
+                  @click="openAddressModal"
+                >
+                  <span class="max-md:hidden">
+                    {{ t('checkout.select_from_saved_addresses') }}
+                  </span>
+                  <span class="md:hidden">
+                    {{ t('profile.select') }}
+                  </span>
+                </AppButton>
+              </div>
               <div class="grid grid-cols-2 gap-4 md:gap-5 mt-4">
                 <!-- Region -->
                 <UFormField
@@ -292,12 +334,10 @@ const onFormError = (event: { errors: { id: string, name: string }[] }) => {
                   <USelectMenu
                     v-if="!isMobile"
                     v-model="state.region"
-                    :search-input="{
-                      placeholder: $t('common.search')
-                    }"
+                    :search-input="false"
                     :items="regions"
                     value-key="id"
-                    label-key="name.uz"
+                    :label-key="`name.${locale}`"
                     :placeholder="$t('checkout.region_placeholder')"
                     class="w-full"
                     variant="none"
@@ -313,7 +353,6 @@ const onFormError = (event: { errors: { id: string, name: string }[] }) => {
                     :items="regions"
                     :title="$t('checkout.region')"
                     :placeholder="$t('checkout.region_placeholder')"
-                    :search-placeholder="$t('common.search')"
                     :error="regionError"
                   />
                 </UFormField>
@@ -330,11 +369,9 @@ const onFormError = (event: { errors: { id: string, name: string }[] }) => {
                     v-if="!isMobile"
                     v-model="state.district"
                     :items="districts"
-                    :search-input="{
-                      placeholder: $t('common.search')
-                    }"
+                    :search-input="false"
                     value-key="id"
-                    label-key="name.uz"
+                    :label-key="`name.${locale}`"
                     :placeholder="$t('checkout.district_placeholder')"
                     class="w-full"
                     :disabled="!state.region"
@@ -351,7 +388,6 @@ const onFormError = (event: { errors: { id: string, name: string }[] }) => {
                     :items="districts"
                     :title="$t('checkout.district')"
                     :placeholder="$t('checkout.district_placeholder')"
-                    :search-placeholder="$t('common.search')"
                     :disabled="!state.region"
                     :error="districtError"
                   />

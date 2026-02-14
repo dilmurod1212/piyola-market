@@ -1,6 +1,11 @@
 
 {
   "main": {
+    "page_not_found": "Sahifa topilmadi",
+    "page_not_found_title": "Ushbu sahifa topilmadi!",
+    "page_not_found_description": "Siz qidirayotgan sahifa mavjud emas yoki o‘chirilgan",
+    "back_to_home": "Bosh sahifaga qaytish",
+    "no_reviews_yet": "Hozircha sharhlar yo‘q",
     "no_subcategories_found": "Subkategoriyalar topilmadi",
     "best_for_categories": "Sizning kategoriyalaringiz uchun eng yaxshisi",
     "title": "Tima Kids - Bolalar uchun zamonaviy kiyimlar",
@@ -92,6 +97,7 @@
     "checkout_proceed": "Rasmiylashtirishga o'tish"
   },
   "checkout": {
+    "select_from_saved_addresses": "Saqlangan manzillardan tanlash",
     "online_payment": "Onlayn to‘lov",
     "installment": "Muddatli to‘lov",
     "select_payment_period": "To‘lov muddatini tanlang",
@@ -260,6 +266,8 @@
     "address_name": "Manzil nomi",
     "save": "Saqlash",
     "errors": {
+      "comment_required": "Sharh matnini kiriting",
+      "comment_min": "Sharh kamida 3 ta belgidan iborat bo'lishi kerak",
       "name_required": "Ism va familiya majburiy",
       "name_min": "Ism va familiya kamida 3 ta belgidan iborat bo'lishi kerak",
       "email_invalid": "Email formati noto'g'ri",

@@ -4,6 +4,7 @@ import type { IReviewProduct } from '~/types/review.types'
 const { t } = useI18n()
 defineProps<{
   review: IReviewProduct
+  rate?: number
 }>()
 const emits = defineEmits<{
   (e: 'close', val: boolean): void
@@ -34,6 +35,7 @@ const handleClose = () => {
         v-model="selectedRating"
         :is-modal="true"
         :product="review"
+        :rate="rate"
         @close="handleClose"
       />
     </template>

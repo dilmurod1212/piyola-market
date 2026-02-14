@@ -339,9 +339,7 @@ const openCreateModal = () => {
               <!-- Desktop: USelectMenu -->
               <USelectMenu
                 v-model="state.region"
-                :search-input="{
-                  placeholder: $t('common.search')
-                }"
+                :search-input="false"
                 :items="regions"
                 value-key="id"
                 label-key="name.uz"
@@ -363,9 +361,7 @@ const openCreateModal = () => {
               <USelectMenu
                 v-model="state.district"
                 :items="districts"
-                :search-input="{
-                  placeholder: $t('common.search')
-                }"
+                :search-input="false"
                 value-key="id"
                 label-key="name.uz"
                 :placeholder="$t('checkout.district_placeholder')"
