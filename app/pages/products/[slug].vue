@@ -2,7 +2,6 @@
 import type { Product, ProductCalculation, ProductSku } from '~/types/product.types'
 import { cleanHTMLContent } from '~/utils'
 import { useCartStore } from '~/stores/cart'
-import { MobileProductGallery } from '#components'
 import { breakpointsTailwind, useBreakpoints, useElementBounding } from '@vueuse/core'
 import { useProductStore } from '~/stores/product'
 
@@ -120,6 +119,42 @@ const openDrawer = (isAbout?: boolean) => {
   isDrawerOpen.value = true
   if (isAbout)isAboutDrawer.value = true
 }
+
+const currentPriceData = computed(() => {
+  if (!currentSku.value) return { price: 0, oldPrice: null, discountLabel: null }
+
+  // User rule: "price" is hidden cost. Use "sale_price" as base.
+  const base = Number(currentSku.value.sale_price ?? currentSku.value.price ?? 0)
+  const qty = currentQuantity.value
+
+  const discount = Number(currentSku.value.discount || 0)
+  const type = currentSku.value.discount_type
+
+  if (discount > 0) {
+    let final = base
+    let label = ''
+
+    if (type === 'percent') {
+      final = base - (base * (discount / 100))
+      label = `-${discount}%`
+    } else {
+      final = base - discount // fixed
+      label = `-${discount.toLocaleString('uz-UZ')} ${t('common.sum')}`
+    }
+
+    return {
+      price: final * qty,
+      oldPrice: base * qty,
+      discountLabel: label
+    }
+  }
+
+  return {
+    price: base * qty,
+    oldPrice: null,
+    discountLabel: null
+  }
+})
 </script>
 
 <template>
@@ -136,9 +171,17 @@ const openDrawer = (isAbout?: boolean) => {
             <h2 class="text-sm md:text-lg text-center font-semibold line-clamp-1">
               {{ getLoc(product?.name) }}
             </h2>
-            <p class="text-sm text-center">
-              {{ formatAmount(currentSku?.sale_price || currentSku?.price || 0) }} {{ $t('common.sum') }}
-            </p>
+            <div class="flex-center gap-2">
+              <p class="text-sm text-center">
+                {{ formatAmount(currentPriceData.price || 0) }} {{ $t('common.sum') }}
+              </p>
+              <span
+                v-if="currentPriceData.oldPrice"
+                class="text-neutral-400 text-xs line-through"
+              >
+                {{ formatAmount(currentPriceData.oldPrice) }} {{ $t('common.sum') }}
+              </span>
+            </div>
           </template>
           <template #right>
             <MobileProductActions
@@ -165,6 +208,7 @@ const openDrawer = (isAbout?: boolean) => {
                 <MobileProductInfo
                   :product="product"
                   :current-sku="currentSku"
+                  :current-price-data="currentPriceData"
                 />
               </UContainer>
             </div>
@@ -263,6 +307,7 @@ const openDrawer = (isAbout?: boolean) => {
                 />
                 <ProductInfo
                   :product="product"
+                  :current-price-data="currentPriceData"
                   @update:sku="(sku: ProductSku) => currentSku = sku"
                   @open-specs="isDrawerOpen = true"
                 />

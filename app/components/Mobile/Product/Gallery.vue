@@ -164,6 +164,7 @@ const openPreview = (index: number) => {
       v-model:index="previewIndex"
       v-model:open="previewOpen"
       :product="product"
+      :active-sku="activeSku?.images?.length && activeSku"
     />
     <!-- Indicators -->
   </div>

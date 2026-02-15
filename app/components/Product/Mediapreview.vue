@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Product } from '~/types/product.types'
+import type { Product, ProductSku } from '~/types/product.types'
 import { useWindowSize } from '@vueuse/core'
 
 interface MediaFile {
@@ -10,6 +10,7 @@ interface MediaFile {
 
 const props = withDefaults(defineProps<{
   product?: Product
+  activeSku?: ProductSku | null
   initialIndex?: number
   images?: string[]
 }>(), {
@@ -29,28 +30,47 @@ const files = computed<MediaFile[]>(() => {
     })
     return mediaFiles
   }
-
-  if (props.product?.main_image) {
+  if (props.activeSku) {
     mediaFiles.push({
       type: 'image',
-      url: props.product.main_image
+      url: props.activeSku.main_image as string
+    })
+
+    props.activeSku?.images?.forEach((url) => {
+      mediaFiles.push({
+        type: 'image',
+        url
+      })
+    })
+    props.activeSku?.videos?.forEach((video: any) => {
+      mediaFiles.push({
+        type: 'video',
+        url: typeof video === 'string' ? video : video.url,
+        thumbnail: typeof video === 'object' ? video.thumbnail : undefined
+      })
+    })
+  } else {
+    if (props.product?.main_image) {
+      mediaFiles.push({
+        type: 'image',
+        url: props.product.main_image
+      })
+    }
+
+    props.product?.product_images?.forEach((url) => {
+      mediaFiles.push({
+        type: 'image',
+        url
+      })
+    })
+    props.product?.videos?.forEach((video: any) => {
+      mediaFiles.push({
+        type: 'video',
+        url: typeof video === 'string' ? video : video.url,
+        thumbnail: typeof video === 'object' ? video.thumbnail : undefined
+      })
     })
   }
-
-  props.product?.product_images?.forEach((url) => {
-    mediaFiles.push({
-      type: 'image',
-      url
-    })
-  })
-
-  props.product?.videos?.forEach((video: any) => {
-    mediaFiles.push({
-      type: 'video',
-      url: typeof video === 'string' ? video : video.url,
-      thumbnail: typeof video === 'object' ? video.thumbnail : undefined
-    })
-  })
 
   return mediaFiles
 })
