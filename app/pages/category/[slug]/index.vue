@@ -5,6 +5,7 @@ const route = useRoute()
 const localePath = useLocalePath()
 const { locale, t } = useI18n()
 const commonStore = useCommonStore()
+
 const slug = computed(() => route.params.slug as string)
 
 definePageMeta({
@@ -26,7 +27,7 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
 </script>
 
 <template>
-  <div class="min-h-[calc(100dvh-64px)] bg-gray-50 flex flex-col">
+  <div class="min-h-[calc(100dvh-64px)] max-md:bg-gray-50 flex flex-col">
     <MobilePageHeader :title="category?.name[locale]" />
     <UContainer class="py-6 bg-white rounded-t-2xl grow">
       <div class="max-md:hidden">
@@ -39,7 +40,10 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
       </h1>
       <div class="flex flex-col lg:flex-row gap-8">
         <!-- Sidebar -->
-        <aside class="w-full lg:w-64 shrink-0 hidden lg:block">
+        <aside
+          v-if="subCategories.length"
+          class="w-full lg:w-64 shrink-0 hidden lg:block"
+        >
           <div>
             <NuxtLink
               v-for="item in subCategories"
@@ -104,9 +108,8 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
 
           <div
             v-else
-            class="py-12 text-center text-neutral-500"
           >
-            {{ t('main.no_subcategories_found') }}
+            <AppEmpty />
           </div>
         </main>
       </div>

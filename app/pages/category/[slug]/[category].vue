@@ -331,18 +331,7 @@ useIntersectionObserver(
         </div>
 
         <!-- Empty State -->
-        <div
-          v-if="!loading && !products.length"
-          class="flex flex-col items-center justify-center py-20 text-center"
-        >
-          <UIcon
-            name="i-heroicons-shopping-bag"
-            class="w-16 h-16 text-neutral-300 mb-4"
-          />
-          <h2 class="text-xl font-bold dark:text-white mb-2">
-            {{ $t('product.product_not_found') }}
-          </h2>
-        </div>
+        <AppEmpty v-if="!loading && !products.length" />
       </UContainer>
     </div>
 

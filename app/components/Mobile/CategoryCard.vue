@@ -23,7 +23,7 @@ const localePath = useLocalePath()
         loading="lazy"
       />
     </div>
-    <h3 class="text-sm md:text-base lg:text-xl mt-0.5 text-center md:p-4 lg:p-6 font-medium ">
+    <h3 class="text-sm md:text-base lg:text-xl text-center md:mt-3 lg:mt-4 font-medium group-hover:font-bold group-hover:underline transition-all duration-200">
       {{ name }}
     </h3>
   </NuxtLinkLocale>

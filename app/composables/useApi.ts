@@ -1,7 +1,10 @@
+import { useAuthStore } from '~/stores/auth'
+
 export const useApi = <T = any>(
   url: string,
   options: any = {}
 ) => {
+  const authStore = useAuthStore()
   const config = useRuntimeConfig()
   const token = useCookie('auth_token')
   const sessionId = useCookie('session_id', { maxAge: 60 * 60 * 24 * 365 })
@@ -28,7 +31,7 @@ export const useApi = <T = any>(
       const message = errorData?.message || 'Ichki xatolik yuz berdi'
 
       if (response.status === 401) {
-        // Handle unauthorized
+        authStore.logout()
       }
       toast?.add({
         title: message || t('common.error'),

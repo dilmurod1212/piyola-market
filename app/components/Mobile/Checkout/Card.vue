@@ -4,6 +4,8 @@ import type { DropdownMenuItem } from '#ui/components/DropdownMenu.vue'
 import { computed } from '#imports'
 
 const { t } = useI18n()
+const commonStore = useCommonStore()
+
 const props = defineProps<{
   item: CartItem
   selectable?: boolean
@@ -90,6 +92,7 @@ const handleRemove = () => {
             <div class="flex shrink-0">
               <UDropdownMenu :items="dropdownItems">
                 <UButton
+                  :loading="commonStore.loadingUrl.has(`delete-cart-${item.product_sku_id}`)"
                   variant="ghost"
                   class="text-gray"
                   icon="i-heroicons-ellipsis-vertical"

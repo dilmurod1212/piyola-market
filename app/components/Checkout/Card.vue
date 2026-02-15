@@ -2,6 +2,8 @@
 import type { CartItem } from '~/types/cart.types'
 
 const { t } = useI18n()
+const commonStore = useCommonStore()
+
 const props = defineProps<{
   item: CartItem
   selectable?: boolean
@@ -47,12 +49,16 @@ const handleRemove = () => {
       <div class="flex flex-col justify-between flex-1 min-w-0">
         <div class="space-y-2">
           <div class="flex justify-between items-start gap-4">
-            <h2 class="text-sm leading-5 font-normal lg:max-w-[70%] line-clamp-2">
+            <NuxtLinkLocale
+              :to="`/products/${item.product_sku.product.slug}`"
+              class="text-sm leading-5 font-normal lg:max-w-[70%] line-clamp-2"
+            >
               {{ getLoc(item.product_sku.product?.name) }}
-            </h2>
+            </NuxtLinkLocale>
             <div class="flex shrink-0">
               <AppFavoriteButton :product="item.product_sku.product" />
               <UButton
+                :loading="commonStore.loadingUrl.has(`delete-cart-${item.product_sku_id}`)"
                 variant="link"
                 color="neutral"
                 icon="i-lucide-trash-2"
