@@ -11,17 +11,17 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <section class="py-6">
+  <section class="bg-white py-4 sm:py-6">
     <UContainer>
       <component
         :is="link ? 'NuxtLink' : 'div'"
         :to="link"
-        class="block relative w-full h-[180px] md:h-[273px] rounded-[30px] overflow-hidden group"
+        class="block relative w-full rounded-2xl md:rounded-[30px] overflow-hidden group"
       >
         <img
           :src="image"
           :alt="alt"
-          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          class="w-full transition-transform duration-700 group-hover:scale-105"
           draggable="false"
         >
       </component>
