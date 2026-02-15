@@ -12,12 +12,25 @@ const authStore = useAuthStore()
 const localePath = useLocalePath()
 const user = computed(() => authStore.user)
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const paymentTypes = computed(() => ({
   online_payment: t('checkout.online_payment'),
   installment: t('checkout.installment')
 }))
+
+const handleReorder = () => {
+  const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
+  clearCheckoutPayload()
+  saveCheckoutPayload({
+    items: props.order.items,
+    installment: {
+      active: false,
+      duration: null
+    }
+  })
+  navigateTo(localePath('/checkout'))
+}
 </script>
 
 <template>
@@ -63,7 +76,7 @@ const paymentTypes = computed(() => ({
 
         <div class="space-y-4 text-sm">
           <div class="flex">
-            <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
+            <span class="text-gray w-1/3 font-normal  shrink-0">
               {{ $t('checkout.delivery_address') }}:
             </span>
             <span>
@@ -72,14 +85,14 @@ const paymentTypes = computed(() => ({
           </div>
 
           <div class="flex">
-            <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
+            <span class="text-gray w-1/3 font-normal  shrink-0">
               {{ $t('checkout.receiver') }}:
             </span>
             <span>{{ order.full_name }}</span>
           </div>
 
           <div class="flex">
-            <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
+            <span class="text-gray w-1/3 font-normal  shrink-0">
               {{ $t('order.phoneNumber') }}:
             </span>
             <span>{{ formatPhone(user.phone) }}</span>
@@ -98,7 +111,7 @@ const paymentTypes = computed(() => ({
 
         <div class="space-y-4 text-sm">
           <div class="flex">
-            <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
+            <span class="text-gray w-1/3 font-normal  shrink-0">
               {{ $t('order.paymentMethod') }}:
             </span>
             <span> {{ Object.hasOwn(paymentTypes, order.payment_type) ? paymentTypes[order.payment_type] : order.payment_type }}</span>
@@ -108,19 +121,34 @@ const paymentTypes = computed(() => ({
             v-if="order.payment_type === 'installment'"
             class="flex"
           >
-            <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
+            <span class="text-gray w-1/3 font-normal  shrink-0">
               {{ $t('order.monthlyPayment') }}:
             </span>
             <span> {{ $t('common.from_amount', { amount: '6 980' }) }} × {{ order.installment_months }} oy</span>
           </div>
 
           <div class="flex">
-            <span class="text-[#8F8FA1] w-1/3 font-normal  shrink-0">
+            <span class="text-gray w-1/3 font-normal  shrink-0">
               {{ $t('checkout.delivery_price') }}:
             </span>
             <span class="font-normal">{{ order.delivery_price && order.delivery_price.split('')[0] === '0' ? $t('common.free') : order.delivery_price }}</span>
           </div>
         </div>
+      </div>
+      <div class="mt-4  flex justify-end gap-4">
+        <AppButton
+          :label="t('common.leave_review')"
+          class="px-10"
+          color="gray"
+          size="md"
+          :to="localePath('/profile/comments')"
+        />
+        <AppButton
+          :label="$t('order.reorder')"
+          class="px-10"
+          size="md"
+          @click="handleReorder"
+        />
       </div>
     </div>
   </div>

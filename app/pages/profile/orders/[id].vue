@@ -125,7 +125,7 @@ const handleReorder = () => {
       </h2>
       <div v-if="orderCount">
         <MobileOrderDetailCard
-          v-for="item in order.items"
+          v-for="item in order?.items"
           :key="`order-item-${item.id}`"
           :is-finished="isFinished"
           :item="item"
