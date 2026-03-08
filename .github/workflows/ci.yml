@@ -18,7 +18,7 @@ jobs:
           password: ${{ secrets.SERVER_PASSWORD }}
           script: |
             export PATH="/root/.nvm/versions/node/v22.21.1/bin:$PATH"
-            cd /var/www/front/kids-b2c
+            cd /var/www/front/piyolamarket.uz
             git pull origin main
             rm -rf .output .nuxt
             yarn install --frozen-lockfile
