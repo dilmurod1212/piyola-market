@@ -105,11 +105,7 @@ const getAddressList = async () => {
   }
 }
 const getRegions = async () => {
-  try {
-    regions.value = await CommonService.getRegions()
-  } catch (e) {
-    console.error(e)
-  }
+  regions.value = await CommonService.getRegions()
 }
 const deleteAddress = async () => {
   try {
@@ -122,8 +118,6 @@ const deleteAddress = async () => {
     })
     isOpenConfirm.value = false
     navigateTo(localePath('/profile/info'))
-  } catch (e) {
-    console.error(e)
   } finally {
     loadingDelete.value = false
   }
@@ -149,8 +143,6 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
       icon: 'i-heroicons-solid-check-circle'
     })
     navigateTo(localePath('/profile/info'))
-  } catch (e) {
-    console.error(e)
   } finally {
     isLoading.value = false
   }
@@ -158,36 +150,31 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 </script>
 
 <template>
-  <div class="bg-gray-50 min-h-dvh flex flex-col">
+  <div class=" min-h-dvh flex flex-col">
     <MobilePageHeader
+      left-btn-url="/profile/info"
       :title="addressId ? t('profile.edit_address') : t('profile.add_new_address') "
     >
-      <template #left>
-        <UButton
-          icon="i-lucide-arrow-left"
-          size="xl"
-          class="rounded-full bg-muted"
-          variant="ghost"
-          :to="localePath('/profile/info')"
-        />
-      </template>
       <template
         v-if="addressId"
         #right
       >
-        <UButton
-          icon="i-heroicons-solid-trash"
-          size="xl"
-          class="rounded-full bg-muted text-gray"
-          variant="ghost"
+        <AppGlassCard
+          class="p-0! w-11 h-11 flex-center cursor-pointer"
+          rounded
           @click="isOpenConfirm = true"
-        />
+        >
+          <UIcon
+            name="i-heroicons-solid-trash"
+            class="w-6 h-6 text-gray"
+          />
+        </AppGlassCard>
       </template>
     </MobilePageHeader>
-    <UContainer class="p-4 sm:p-6 rounded-3xl bg-white h-full grow flex flex-col justify-between">
+    <UContainer class="h-full grow">
       <UForm
         ref="checkoutForm"
-        class="w-full space-y-4"
+        class="w-full space-y-4 p-4 sm:p-6 bg-white rounded-3xl"
         :schema="schema"
         :state="state"
         @submit="onSubmit"
@@ -231,9 +218,8 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         />
       </UForm>
     </UContainer>
-    <UContainer class="flex justify-end bg-white mt-2 w-full p-4 sm:p-6">
+    <UContainer class=" mt-2 w-full p-4 sm:p-6">
       <AppButton
-        type="submit"
         size="md"
         :loading="isLoading"
         :label="$t('profile.save')"

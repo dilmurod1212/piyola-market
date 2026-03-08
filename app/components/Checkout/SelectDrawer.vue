@@ -59,6 +59,8 @@ defineExpose({ open })
   <div>
     <button
       :id="name"
+      name="select drawer"
+      aria-label="select drawer "
       type="button"
       class="w-full flex items-center justify-between rounded-2xl p-3 md:p-4 h-12 bg-gray-50 border transition-all text-left"
       :class="[

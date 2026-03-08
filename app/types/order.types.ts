@@ -1,4 +1,5 @@
 import type { LocaleText } from './core.types'
+import type { ProductSku } from '~/types/product.types'
 
 export interface IPromoCode {
   valid: boolean
@@ -54,6 +55,7 @@ interface OrderProductResponse {
 }
 
 export interface OrderPayload {
+  phone: string
   sale_type: 'online' | string
   payment_type: 'installment' | 'cash' | 'card' | string
   delivery_price: number
@@ -61,7 +63,6 @@ export interface OrderPayload {
   installment_months?: number
   region_id: number | null
   district_id: number | null
-  address: string
   full_name: string
   products: OrderProduct[]
   promo_code?: string | null
@@ -166,6 +167,7 @@ export interface IOrderItem {
   updated_at: string
 
   product?: OrderProductResponse
+  sku: ProductSku
 }
 
 export interface IOrderDetail {

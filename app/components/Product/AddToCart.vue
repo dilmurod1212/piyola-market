@@ -3,17 +3,23 @@ import { useCartStore } from '~/stores/cart'
 import type { Product, ProductSku } from '~/types/product.types'
 
 import { useAuthStore } from '~/stores/auth'
-import { CartService } from '~/services/cart.api'
-import type { CartResponse, CheckoutPayload } from '~/types/cart.types'
+import type { CheckoutPayload } from '~/types/cart.types'
 import { useCommonStore } from '~/stores/common'
+import { LazyCheckoutForm, LazyCheckoutFormModal, LazyMobileDrawerCheckoutForm } from '#components'
+import { useWindowSize } from '@vueuse/core'
 
 const props = withDefaults(defineProps<{
+  isOrder?: boolean
   product: Product
   sku: ProductSku | undefined
   layout?: 'grid' | 'flex'
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   installment?: { active: boolean, duration: number | null }
+  disabled?: boolean
+  showCartButton?: boolean
+  paymentType?: string
 }>(), {
+  showCartButton: true,
   layout: 'grid',
   size: 'xl',
   installment: () => ({ active: false, duration: null })
@@ -26,6 +32,9 @@ const authStore = useAuthStore()
 const localePath = useLocalePath()
 const router = useRouter()
 const { addLoading } = storeToRefs(cartStore)
+const overlay = useOverlay()
+const { width } = useWindowSize({ initialWidth: 400 })
+const isMobile = computed(() => width.value < 768)
 
 const heightClass = computed(() => {
   return props.size === 'xl' ? 'h-12' : 'h-10'
@@ -68,9 +77,15 @@ const handleBuyNow = async () => {
 
     const payload: CheckoutPayload = {
       items: [item],
-      installment: props.installment
+      installment: props.installment,
+      paymentType: props.paymentType
     }
 
+    if (props.isOrder) {
+      const modal = isMobile.value ? overlay.create(LazyMobileDrawerCheckoutForm) : overlay.create(LazyCheckoutFormModal)
+      modal.open({ payload })
+      return
+    }
     // Save & Redirect
     const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
     clearCheckoutPayload()
@@ -107,17 +122,31 @@ const decrement = () => {
 <template>
   <div
     :class="[
-      layout === 'grid' ? 'grid grid-cols-2 gap-2 sm:gap-3 mt-2' : 'flex items-center gap-2 sm:gap-3'
+      layout === 'grid' ? 'grid grid-cols-2 gap-2 sm:gap-3 mt-2' : 'flex items-center gap-2 sm:gap-3',
+      isOrder && 'gap-5', !showCartButton && !isInCart && 'gap-0!'
     ]"
   >
     <!-- Left Action: Buy Now OR Counter -->
     <div
-      v-if="!isInCart"
+      v-if="isOrder"
+      :class="layout === 'flex' ? 'flex-1' : ''"
+    >
+      <AppButton
+        :disabled="disabled"
+        class="w-full flex-1"
+        ios-style
+        @click="handleBuyNow"
+      >
+        {{ t('order.place_order') }}
+      </AppButton>
+    </div>
+    <div
+      v-else-if="!isInCart && !isOrder"
       :class="layout === 'flex' ? 'flex-1' : ''"
       class="max-md:order-2"
     >
       <UButton
-        color="neutral"
+
         variant="solid"
         :size="size"
         class="w-full min-h-12 shrink-0 justify-center rounded-2xl text-neutral-900 bg-[#EAEAEA]! border-none"
@@ -133,7 +162,7 @@ const decrement = () => {
       :class="[layout === 'flex' ? 'flex-1' : '', heightClass]"
     >
       <UButton
-        color="neutral"
+
         variant="ghost"
         icon="i-heroicons-minus"
         class="rounded-lg min-h-12 text-neutral-900"
@@ -142,7 +171,7 @@ const decrement = () => {
       />
       <span class="font-medium text-neutral-900">{{ cartItem?.quantity }}</span>
       <UButton
-        color="neutral"
+
         variant="ghost"
         icon="i-heroicons-plus"
         class="rounded-lg min-h-12 text-neutral-900"
@@ -152,16 +181,28 @@ const decrement = () => {
     </div>
 
     <!-- Right Action: Add to Cart OR Go to Cart -->
+    <div v-if="isOrder && !isInCart">
+      <UButton
+        v-if="showCartButton"
+        variant="soft"
+        size="xl"
+        class="h-12 px-3 rounded-2xl"
+        icon="i-heroicons-solid-shopping-cart"
+        :loading="addLoading"
+        @click="handleAddToCart"
+      />
+    </div>
     <div
+      v-else
       :class="layout === 'flex' ? 'flex-1' : ''"
       class="max-md:order-1"
     >
       <UButton
         v-if="!isInCart"
-        color="neutral"
+
         variant="solid"
         :size="size"
-        class="justify-center min-h-12 rounded-2xl text-white bg-black! w-full shrink-0"
+        class="justify-center min-h-12 rounded-2xl text-white bg-primary! w-full shrink-0"
         :ui="{ base: heightClass }"
         :loading="addLoading"
         @click="handleAddToCart"
@@ -170,10 +211,9 @@ const decrement = () => {
       </UButton>
       <UButton
         v-else
-        color="neutral"
-        variant="solid"
+        :variant="isOrder ? 'soft' :'solid'"
         :size="size"
-        class="justify-center min-h-12 rounded-2xl text-white bg-black! w-full shrink-0"
+        class="justify-center min-h-12 rounded-2xl  w-full shrink-0"
         :ui="{ base: heightClass }"
         @click="handleGoToCart"
       >

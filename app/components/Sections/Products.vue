@@ -30,9 +30,8 @@ const loading = ref(true)
 const fetchProducts = async () => {
   loading.value = true
   try {
-    const res = await ProductService.getRandomProducts(props.categoryId)
-    products.value = res.data || []
-  } catch (error) {
+    const { data } = await ProductService.getRandomProducts(props.categoryId)
+    products.value = data.filter(product => product?.is_active)
   } finally {
     loading.value = false
   }
@@ -46,11 +45,11 @@ onMounted(() => {
 <template>
   <section
     v-if="loading || products.length"
-    class="py-4 md:py-6 lg:py-10 max-lg:bg-white max-lg:rounded-2xl max-lg:mb-2"
+    class="py-4 md:py-6 lg:py-10 max-lg:rounded-2xl max-lg:mb-2"
   >
     <UContainer>
       <!-- Section Title -->
-      <h2 class="font-bold text-xl md:text-4xl leading-[100%] md:text-center mb-3 md:mb-5 lg:mb-8 text-neutral-900 dark:text-white capitalize">
+      <h2 class="font-bold text-xl md:text-4xl leading-[100%] mb-3 md:mb-5 lg:mb-8 text-neutral-900 dark:text-white capitalize">
         {{ title }}
       </h2>
 
@@ -87,16 +86,22 @@ onMounted(() => {
         v-if="!loading && products.length"
         class="flex justify-center"
       >
-        <UButton
+        <!--        <UButton -->
+        <!--         -->
+        <!--          variant="ghost" -->
+        <!--          :label="t('common.see_more_products')" -->
+        <!--          class="group relative rounded-2xl max-md:w-full flex justify-center lg:rounded-full font-semibold px-8 py-2 md:py-3 ring-1 ring-neutral-900 overflow-hidden bg-transparent transition-all duration-500 hover:ring-black hover:text-white hover:shadow-lg hover:shadow-black/20 before:content-[''] before:absolute before:inset-0 before:bg-primary before:translate-y-full before:transition-transform before:duration-500 before:ease-out hover:before:translate-y-0 [&>*]:relative [&>*]:z-10" -->
+        <!--          size="xl" -->
+        <!--          trailing-icon="i-heroicons-arrow-up-right-20-solid" -->
+        <!--          :ui="{ -->
+        <!--            trailingIcon: 'transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5' -->
+        <!--          }" -->
+        <!--        /> -->
+        <AppButton
+          class="max-md:w-full"
           :to="localePath(`${link}/${slug}`)"
-          variant="ghost"
           :label="t('common.see_more_products')"
-          class="group relative rounded-2xl max-md:w-full flex justify-center lg:rounded-full font-semibold px-8 py-2 md:py-3 ring-1 ring-neutral-900 overflow-hidden bg-transparent transition-all duration-500 hover:ring-black hover:text-white hover:shadow-lg hover:shadow-black/20 before:content-[''] before:absolute before:inset-0 before:bg-black before:translate-y-full before:transition-transform before:duration-500 before:ease-out hover:before:translate-y-0 [&>*]:relative [&>*]:z-10"
-          size="xl"
           trailing-icon="i-heroicons-arrow-up-right-20-solid"
-          :ui="{
-            trailingIcon: 'transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
-          }"
         />
       </div>
     </UContainer>

@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ src?: string }>()
+const props = defineProps<{ src?: string | null }>()
 const FALLBACK = placeholderImg
 const imgSrc = ref(props.src || FALLBACK)
 const isError = ref(false)

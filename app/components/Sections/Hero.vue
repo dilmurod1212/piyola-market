@@ -2,7 +2,4 @@
 </script>
 
 <template>
-  <UContainer>
-    <HomeHeroCarousel />
-  </UContainer>
 </template>

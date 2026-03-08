@@ -2,25 +2,27 @@
 import type { Product, ProductCalculation, ProductSku } from '~/types/product.types'
 import { cleanHTMLContent } from '~/utils'
 import { useCartStore } from '~/stores/cart'
-import { breakpointsTailwind, useBreakpoints, useElementBounding } from '@vueuse/core'
 import { useProductStore } from '~/stores/product'
+import { priceFormatter } from '~/composables/usePriceFormatter'
+import { useDevice } from '~/composables/useDevice'
 
 const productStore = useProductStore()
-const breakpoints = useBreakpoints(breakpointsTailwind)
-const installmentRef = useTemplateRef('installmentRef')
-const { top } = useElementBounding(installmentRef)
 const route = useRoute()
 const config = useRuntimeConfig()
 const { locale, t } = useI18n()
 const slug = route.params.slug as string
-const mdAndLarger = breakpoints.greaterOrEqual('md')
+const skuId = ref(route.query.skuId as string)
 const cartStore = useCartStore()
+const { providers } = storeToRefs(productStore)
+const { isMobile } = useDevice()
 
-const isMobile = ref(true)
+const paymentMethod = ref<string>('')
+const paymentType = ref<'installment' | 'cash'>('installment')
 const product = ref<Product | null>(null)
 const currentSku = ref<ProductSku | undefined>(undefined)
 const isDrawerOpen = ref(false)
-const installmentPeriod = ref<number>(6)
+const mounted = ref(false)
+const installmentPeriod = ref<number>(12)
 const calculations = ref<ProductCalculation | null>(null)
 const isAboutDrawer = ref(false)
 
@@ -33,11 +35,17 @@ watch(() => productData.value, (newData) => {
   if (newData) {
     product.value = newData
     if (newData.skus?.length) {
-      currentSku.value = newData.skus[0]
+      currentSku.value = newData.skus.find(item => item.id === Number(skuId.value)) ?? newData.skus[0]
     }
   }
 }, { immediate: true })
 
+const tabItems = computed(() => {
+  return [
+    { label: t('checkout.installment'), value: 'installment' },
+    { label: t('checkout.online_payment'), value: 'cash' }
+  ]
+})
 const currentQuantity = computed(() => {
   const skuId = currentSku.value?.id || product.value?.skus?.[0]?.id
   if (!skuId) return 1
@@ -70,14 +78,25 @@ const breadcrumbs = computed(() => {
   ]
 })
 
-const showHeader = computed(() => top.value <= 50)
-
 definePageMeta({
   layout: 'default',
   layoutProps: {
     showMobileHeader: false,
     showMobileNavigation: false
   }
+})
+const lcpImage = computed(() => currentSku.value?.main_image || product.value?.main_image)
+useHead({
+  link: computed(() =>
+    lcpImage.value
+      ? [{
+          rel: 'preload',
+          as: 'image',
+          href: lcpImage.value,
+          fetchpriority: 'high'
+        }]
+      : []
+  )
 })
 useSeoMeta({
   'title': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
@@ -99,12 +118,10 @@ const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
 
 onMounted(() => {
-  cartStore.fetchCart()
-  isMobile.value = !breakpoints.greaterOrEqual('md').value
-
-  watch(breakpoints.greaterOrEqual('md'), (val) => {
-    isMobile.value = !val
-  })
+  productStore.getProviders()
+  mounted.value = true
+  if (!isMobile.value)
+    cartStore.fetchCart()
 })
 
 watch(() => isDrawerOpen.value, (value) => {
@@ -161,41 +178,12 @@ const currentPriceData = computed(() => {
   <div class="">
     <template v-if="isMobile">
       <div class="relative">
-        <LazyMobilePageHeader
-          hydrate-on-visible
-          class="border-b border-neutral-200 bg-transparent!"
-          :show-fixed-header="showHeader"
-          fixed
-        >
-          <template #center>
-            <h2 class="text-sm md:text-lg text-center font-semibold line-clamp-1">
-              {{ getLoc(product?.name) }}
-            </h2>
-            <div class="flex-center gap-2">
-              <p class="text-sm text-center">
-                {{ formatAmount(currentPriceData.price || 0) }} {{ $t('common.sum') }}
-              </p>
-              <span
-                v-if="currentPriceData.oldPrice"
-                class="text-neutral-400 text-xs line-through"
-              >
-                {{ formatAmount(currentPriceData.oldPrice) }} {{ $t('common.sum') }}
-              </span>
-            </div>
-          </template>
-          <template #right>
-            <MobileProductActions
-              :product="product"
-              class="static!"
-            />
-          </template>
-        </LazyMobilePageHeader>
         <!--    mobile -->
         <div
           v-if="product"
-          class="pb-16 space-y-2"
+          class="pb-18 space-y-2"
         >
-          <div class="bg-white p-4 sm:p-6 rounded-b-2xl sticky top-0 z-10">
+          <div class="bg-white p-4 sm:p-6 rounded-b-2xl ">
             <LazyMobileProductGallery
               hydrate-on-visible
               :product="product"
@@ -213,16 +201,82 @@ const currentPriceData = computed(() => {
               </UContainer>
             </div>
             <div
-              ref="installmentRef"
-              class="relative z-20"
+              class="relative z-20 rounded-2xl bg-white p-4 sm:px-6"
             >
+              <CommonTab
+                v-model="paymentType"
+                class="mb-4"
+                :items="tabItems"
+                block
+              />
               <LazyProductInstallmentCalculation
+                v-if="paymentType === 'installment'"
                 v-model:period="installmentPeriod"
                 v-model:calculations="calculations"
                 hydrate-on-visible
-                :show-fixed-header="showHeader"
-                v-bind="{ selectedSku: currentSku }"
+                :selected-sku="currentSku"
               />
+              <div
+                v-else
+                class="flex flex-col"
+              >
+                <p class="text-sm text-gray font-normal">
+                  {{ t('checkout.price') }}
+                </p>
+                <div class="flex items-center gap-1">
+                  <div class="flex max-sm:flex-col sm:items-end sm:gap-3">
+                    <span class="text-xl font-bold inline-block">
+                      {{ priceFormatter(currentPriceData.price) }}
+                    </span>
+                    <div class="flex-y-center gap-3">
+                      <span
+                        v-if="currentPriceData.oldPrice"
+                        class="text-xl text-neutral-400 line-through"
+                      >
+                        {{ priceFormatter(currentPriceData.oldPrice) }}
+                      </span>
+                      <span
+                        v-if="currentPriceData.discountLabel"
+                        class="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded-lg"
+                      >
+                        {{ currentPriceData.discountLabel }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  v-if="providers.length"
+                  class="mt-5"
+                >
+                  <p class="text-sm font-normal">
+                    {{ t('order.select_payment_method') }}
+                  </p>
+                  <URadioGroup
+                    v-model="paymentMethod"
+                    variant="card"
+                    class="mt-2"
+                    orientation="horizontal"
+                    :ui="{
+                      fieldset: 'flex gap-3 md:gap-5',
+                      item: 'flex-1 sm:pr-6 rounded-2xl bg-gray-50 border-2 transition-all border-transparent cursor-pointer',
+                      container: 'hidden'
+                    }"
+                    :items="providers"
+                    value-key="code"
+                  >
+                    <template #label="{ item }">
+                      <div class=" w-full sm:mx-auto max-sm:flex-row-reverse flex flex-col justify-between items-center">
+                        <img
+                          v-if="item.logo"
+                          :src="item.logo"
+                          :alt="item.name[locale]"
+                          class="h-7  object-contain m-auto"
+                        >
+                      </div>
+                    </template>
+                  </URadioGroup>
+                </div>
+              </div>
             </div>
 
             <div class="relative z-20">
@@ -251,11 +305,13 @@ const currentPriceData = computed(() => {
                 @read-more="openDrawer"
               />
             </div>
-            <UContainer class="bg-white pt-4 rounded-t-2xl overflow-hidden relative z-20">
+            <UContainer
+              v-if="product && mounted"
+              class=" pt-4 rounded-t-2xl overflow-hidden relative z-20"
+            >
               <LazySectionsSimilarProducts
-                v-if="product"
                 hydrate-on-visible
-                :product-id="product.id"
+                :product-id="product?.id"
               />
             </UContainer>
           </div>
@@ -263,14 +319,18 @@ const currentPriceData = computed(() => {
           <!-- Similar Products -->
         </div>
         <div class=" w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
-          <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
+          <!--          <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" /> -->
           <UContainer class="py-3 md:py-4">
-            <LazyProductAddToCart
-              hydrate-on-visible
-              size="lg"
+            <ProductAddToCart
+              v-if="product && currentSku"
+              :disabled="paymentType === 'cash' && !paymentMethod"
+              :show-cart-button="false"
+              is-order
+              layout="flex"
               :product="product"
               :sku="currentSku"
-              :installment="{ active: !!calculations?.calculations?.length, duration: installmentPeriod }"
+              :installment="paymentType === 'installment' ? { active: !!calculations?.calculations?.length, duration: installmentPeriod } : undefined"
+              :payment-type="paymentMethod"
             />
           </UContainer>
         </div>
@@ -306,9 +366,9 @@ const currentPriceData = computed(() => {
                   :active-sku="currentSku"
                 />
                 <ProductInfo
+                  v-model="currentSku"
                   :product="product"
                   :current-price-data="currentPriceData"
-                  @update:sku="(sku: ProductSku) => currentSku = sku"
                   @open-specs="isDrawerOpen = true"
                 />
               </div>
@@ -326,9 +386,8 @@ const currentPriceData = computed(() => {
 
               <!-- Similar Products -->
               <LazySectionsSimilarProducts
-                v-if="product"
                 hydrate-on-visible
-                :product-id="product.id"
+                :product-id="product?.id"
               />
             </div>
             <div
@@ -343,8 +402,8 @@ const currentPriceData = computed(() => {
     </template>
     <UDrawer
       v-model:open="isDrawerOpen"
-      :direction="mdAndLarger ? 'right' : 'bottom'"
-      :handle="!mdAndLarger"
+      :direction="!isMobile ? 'right' : 'bottom'"
+      :handle="!!isMobile"
     >
       <template #content>
         <div class="flex flex-col md:gap-2 md:bg-gray-50 md:max-w-150 max-md:max-h-[85dvh] max-md:min-h-[50dvh]">
@@ -353,8 +412,8 @@ const currentPriceData = computed(() => {
               {{ isAboutDrawer ? t('product.about_product') : t('product.specifications') }}
             </h2>
             <UButton
-              v-if="mdAndLarger"
-              color="neutral"
+              v-if="!isMobile"
+
               variant="ghost"
               icon="i-heroicons-x-mark-20-solid"
               class="rounded-full"
@@ -406,7 +465,7 @@ const currentPriceData = computed(() => {
             </div>
           </div>
           <div
-            v-if="mdAndLarger"
+            v-if="!isMobile"
             class="flex items-center justify-between w-full gap-4 bg-white rounded-t-2xl p-4 sm:p-6"
           >
             <div class="text-2xl font-semibold text-neutral-900 whitespace-nowrap">

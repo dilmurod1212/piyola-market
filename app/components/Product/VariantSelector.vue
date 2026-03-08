@@ -10,6 +10,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', sku: ProductSku): void
 }>()
 
+const router = useRouter()
 const { locale } = useI18n()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 
@@ -75,9 +76,9 @@ watch(() => props.modelValue, (newSku) => {
   }
 }, { immediate: true })
 
-// --- 3. Computing Availability & SKU Resolution ---
-
-// Check if a combination of attributes leads to a valid SKU
+const setSkuId = (skuId: number): void => {
+  router.replace({ query: { skuId } })
+}
 const getSkuForAttributes = (attrs: Record<number, number>) => {
   return props.product.skus?.find((sku) => {
     // Check if every selected attribute matches this SKU's attributes
@@ -124,6 +125,7 @@ const selectValue = (attrId: number, valueId: number) => {
 
   if (exactMatch) {
     emit('update:modelValue', exactMatch)
+    setSkuId(exactMatch.id)
   } else {
     const sibling = props.product.skus?.find(sku =>
       sku.attributes?.some(a => a.attribute_id === attrId && a.attribute_item_id === valueId)
@@ -133,6 +135,7 @@ const selectValue = (attrId: number, valueId: number) => {
         selections[a.attribute_id] = a.attribute_item_id
       })
       emit('update:modelValue', sibling)
+      setSkuId(sibling.id)
     }
   }
 }
@@ -162,6 +165,8 @@ const getValueImage = (attrId: number, valueId: number) => {
         <button
           v-for="val in attr.values"
           :key="val.id"
+          :name="getLoc(val.name)"
+          :aria-label="getLoc(val.name)"
           class="relative transition-all flex items-center justify-center rounded-[8px]"
           :class="[
             !isValueAvailable(attr.id, val.id) ? 'opacity-30 cursor-not-allowed grayscale' : 'cursor-pointer',

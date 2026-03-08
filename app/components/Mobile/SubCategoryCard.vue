@@ -12,10 +12,10 @@ defineProps<Props>()
 <template>
   <NuxtLinkLocale
     :to="`/category/${slug}/${subSlug}`"
-    class="flex items-center gap-3 rounded-xl hover:bg-gray-50 transition-colors duration-300 overflow-hidden"
+    class="flex items-center gap-3 rounded-xl hover:bg-white transition-all duration-300 overflow-hidden"
   >
     <!-- Image -->
-    <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-100 dark:bg-neutral-800">
+    <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-100">
       <NuxtImg
         :src="image"
         :alt="name"

@@ -96,7 +96,7 @@ onMounted(() => {
     >
       <div
         v-if="selectedAvatar || files.length || selectedImage"
-        class="absolute inset-0 z-20 bg-black/60  opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer flex justify-center items-center"
+        class="absolute inset-0 z-20 bg-primary/60  opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer flex justify-center items-center"
       >
         <UIcon
           name="i-lucide-trash-2"
@@ -146,7 +146,7 @@ onMounted(() => {
           :multiple="false"
           accept="image/*"
         >
-          <div class="w-14 h-14 rounded-full flex justify-center items-center bg-black hover:opacity-70 transition-opacity cursor-pointer ">
+          <div class="w-14 h-14 rounded-full flex justify-center items-center bg-primary hover:opacity-70 transition-opacity cursor-pointer ">
             <IconCameraStroke class="text-white text-3xl" />
           </div>
         </CommentFIleUploder>
@@ -168,7 +168,6 @@ onMounted(() => {
   <UButton
     :label="t('common.save')"
     :loading="loading"
-    color="neutral"
     class="h-14 font-base rounded-2xl disabled:cursor-not-allowed! my-2"
     block
     @click="updateAvatar"

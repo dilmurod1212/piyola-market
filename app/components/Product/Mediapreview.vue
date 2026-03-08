@@ -30,7 +30,7 @@ const files = computed<MediaFile[]>(() => {
     })
     return mediaFiles
   }
-  if (props.activeSku) {
+  if (props.activeSku && (props.activeSku.main_image || props.activeSku?.images?.length)) {
     mediaFiles.push({
       type: 'image',
       url: props.activeSku.main_image as string
@@ -129,6 +129,8 @@ const isNearActive = (index: number): boolean => {
             {{ currentIndex + 1 }}/{{ files.length }}
           </span>
           <button
+            name="close button"
+            aria-label="close button"
             class="absolute right-4 w-8 h-8 flex items-center justify-center"
             @click="close"
           >
@@ -177,10 +179,12 @@ const isNearActive = (index: number): boolean => {
                       class="max-w-full max-h-[80dvh] object-contain rounded-2xl"
                     >
                     <button
+                      name="thumbnail button"
+                      aria-label="thumbnail button"
                       class="absolute inset-0 flex items-center justify-center"
                       @click="toggleVideo(index)"
                     >
-                      <div class="w-16 h-16 bg-black/50 rounded-full flex items-center justify-center">
+                      <div class="w-16 h-16 bg-primary/50 rounded-full flex items-center justify-center">
                         <UIcon
                           name="i-heroicons-play-solid"
                           class="w-8 h-8 text-white ml-1"
@@ -204,13 +208,15 @@ const isNearActive = (index: number): boolean => {
     fullscreen
     :ui="{
       content: 'bg-transparent shadow-none overflow-visible p-0',
-      overlay: 'bg-black/80'
+      overlay: 'bg-primary/80'
     }"
   >
     <template #content>
       <div class="h-full w-full relative flex items-center justify-center">
         <!-- Close button -->
         <button
+          name="close button"
+          aria-label="close button"
           class="absolute top-6 right-6 w-9 h-9 flex items-center justify-center bg-white rounded-full z-10 hover:bg-neutral-100 transition-colors shadow-lg"
           @click="close"
         >
@@ -222,6 +228,8 @@ const isNearActive = (index: number): boolean => {
 
         <!-- Navigation arrows -->
         <button
+          name="scrollPrev button"
+          aria-label="scrollPrev button label"
           class="absolute left-6 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-lg hover:bg-neutral-50 transition-colors z-10"
           @click="carousel?.emblaApi?.scrollPrev()"
         >
@@ -232,6 +240,8 @@ const isNearActive = (index: number): boolean => {
         </button>
 
         <button
+          name="scrollNext button"
+          aria-label="scrollNext button label"
           class="absolute right-6 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-lg hover:bg-neutral-50 transition-colors z-10"
           @click="carousel?.emblaApi?.scrollNext()"
         >
@@ -286,10 +296,12 @@ const isNearActive = (index: number): boolean => {
                       class="max-w-full max-h-[95dvh] object-contain"
                     >
                     <button
+                      name="play button"
+                      aria-label="play button label"
                       class="absolute inset-0 flex items-center justify-center"
                       @click="toggleVideo(index)"
                     >
-                      <div class="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors">
+                      <div class="w-20 h-20 bg-primary/50 rounded-full flex items-center justify-center hover:bg-primary/70 transition-colors">
                         <UIcon
                           name="i-heroicons-play-solid"
                           class="w-10 h-10 text-white ml-1"

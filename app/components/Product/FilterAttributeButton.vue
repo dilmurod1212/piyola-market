@@ -24,12 +24,6 @@ const isColorAttr = computed(() =>
   props.attribute.slug?.includes('color')
   || props.attribute.name.en?.toLowerCase() === 'color'
 )
-
-const buttonClass = computed(() =>
-  isActive.value
-    ? 'bg-[#010101] text-white hover:bg-neutral-900'
-    : 'text-[#010101] dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'
-)
 </script>
 
 <template>
@@ -43,7 +37,7 @@ const buttonClass = computed(() =>
       trailing-icon="i-heroicons-chevron-down-20-solid"
       class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none capitalize"
       :variant="isActive ? 'solid' : 'soft'"
-      color="neutral"
+      :class="{ 'bg-white!': !isActive }"
     />
     <template #content>
       <div class="p-4 w-64 max-h-64 overflow-y-auto">
@@ -78,7 +72,7 @@ const buttonClass = computed(() =>
     trailing-icon="i-heroicons-chevron-down-20-solid"
     class="rounded-[12px] px-4 py-1 text-base leading-6 font-medium border-none shadow-none capitalize"
     :variant="isActive ? 'solid' : 'soft'"
-    color="neutral"
+    :class="{ 'bg-white!': !isActive }"
     @click="emit('open-mobile')"
   />
 </template>

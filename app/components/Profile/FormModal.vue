@@ -2,7 +2,7 @@
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { UserService } from '~/services/user.api'
-import { formatDateInput, formatPhone } from '~/utils'
+import { formatDateInput, formatPhone, remove998Prefix } from '~/utils'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { computed } from '#imports'
 
@@ -87,7 +87,7 @@ useSeoMeta({
 
 onMounted(() => {
   if (user.value) {
-    state.phone = user.value.phone?.split('998')[1]
+    state.phone = remove998Prefix(user.value?.phone)
     state.fullName = user.value.name
     state.email = user.value.email
     state.gender = user.value.gender || 'male'
@@ -174,9 +174,8 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
             :label="$t('profile.gender')"
             :ui="{ label: 'text-base' }"
           >
-            <UTabs
+            <AppTabs
               v-model="activeTab"
-              color="neutral"
               :content="false"
               :items="tabs"
               size="xl"

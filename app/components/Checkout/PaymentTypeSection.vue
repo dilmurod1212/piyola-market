@@ -24,7 +24,7 @@ const breakpoints = useBreakpoints(breakpointsTailwind)
 const isSmaller = breakpoints.smallerOrEqual('md')
 const { locale, t } = useI18n()
 
-const paymentType = defineModel<'click' | 'payme' | 'uzum' | 'debt'>('type')
+const paymentType = defineModel<'click' | 'payme' | 'uzum' | 'debt' | undefined>('type', { default: undefined })
 const isModalOpen = ref(false)
 const plans = ref<CalculationPeriod[]>([])
 
@@ -34,18 +34,15 @@ const selectedPlan = computed(() => {
 
 const fetchPlans = async () => {
   if (!props.amount) return
-  try {
-    const res = await ProductService.calculateProduct(props.amount)
-    plans.value = res.calculations
-  } catch (error) {
-  }
+  const res = await ProductService.calculateProduct(props.amount)
+  plans.value = res.calculations
 }
 
 watch(() => props.amount, fetchPlans, { immediate: true })
 
 watch(paymentType, (newVal) => {
   if (newVal === 'uzum' && !props.installment?.active) {
-    isModalOpen.value = true
+    openModal()
   }
 })
 
@@ -61,8 +58,12 @@ const openModal = async () => {
     const plan = await overlay.create(MobileDrawerInstallmentSelect, { destroyOnClose: true })
       .open({ amount: props.amount, period: selectedPlan.value?.period })
     if (plan)onPlanSelect(plan)
+    else paymentType.value = undefined
   } else
     isModalOpen.value = true
+}
+const handleClose = () => {
+  if (!selectedPlan.value) paymentType.value = undefined
 }
 </script>
 
@@ -174,6 +175,7 @@ const openModal = async () => {
       v-model="isModalOpen"
       :amount="amount"
       @select="onPlanSelect"
+      @close="handleClose"
     />
   </div>
 </template>

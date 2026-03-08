@@ -286,8 +286,7 @@ const handleApplyPrice = (min, max) => {
       icon="i-heroicons-adjustments-horizontal"
       :label="$t('filters.filter')"
       variant="soft"
-      color="neutral"
-      class="max-md:hidden rounded-[12px] px-4 py- md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
+      class="max-md:hidden rounded-[12px] bg-white px-4  md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
       @click="isFullDrawerOpen = true"
     />
 
@@ -340,9 +339,8 @@ const handleApplyPrice = (min, max) => {
         :key="label"
         :label="label"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
+        class="rounded-[12px] bg-white px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
         variant="soft"
-        color="neutral"
       />
     </template>
 
@@ -439,6 +437,8 @@ const handleApplyPrice = (min, max) => {
               <button
                 v-for="cat in options?.categories"
                 :key="cat.id"
+                :name="cat.name[locale]"
+                :aria-label="cat.name[locale]"
                 class="block w-full text-left text-base py-3 px-2 rounded-xl hover:bg-gray-50 transition-colors"
                 :class="categoryId === cat.id ? 'font-semibold text-primary-500 bg-gray-50' : 'text-neutral-700'"
                 @click="selectCategory(cat.slug)"
@@ -609,6 +609,8 @@ const handleApplyPrice = (min, max) => {
                     <button
                       v-for="sub in cat.children"
                       :key="sub.id"
+                      :name="sub.name[locale]"
+                      :aria-label="cat.name[locale]"
                       class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 transition-colors"
                       :class="categoryId === sub.id ? 'font-semibold text-primary-500' : 'text-neutral-600'"
                       @click="selectCategory(sub.slug)"
@@ -618,6 +620,8 @@ const handleApplyPrice = (min, max) => {
                   </template>
                   <button
                     v-else
+                    :name="cat.name[locale]"
+                    :aria-label="cat.name[locale]"
                     class="block w-full text-left text-sm py-2 px-1 rounded hover:bg-gray-50 transition-colors"
                     :class="categoryId === cat.id ? 'font-semibold text-primary-500' : 'text-neutral-600'"
                     @click="selectCategory(cat.slug)"

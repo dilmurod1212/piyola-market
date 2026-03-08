@@ -6,10 +6,8 @@ const { t } = useI18n()
 useHead({
   htmlAttrs: {
     lang: 'en'
-  },
-  link: [
-    { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
-  ]
+  }
+
 })
 
 useSeoMeta({
@@ -19,8 +17,10 @@ useSeoMeta({
   ogDescription: t('main.description')
 })
 const commonStore = useCommonStore()
+const cartStore = useCartStore()
 onMounted(() => {
   commonStore.fetchFavorites()
+  cartStore.fetchCart()
 })
 </script>
 

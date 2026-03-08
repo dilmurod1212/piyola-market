@@ -6,15 +6,15 @@ import { CartService } from '~/services/cart.api'
 import type { CartItem, CartResponse, CheckoutPayload } from '~/types/cart.types'
 import { ProductService } from '~/services/product.api'
 import type { CalculationPeriod, ProductCalculation } from '~/types/product.types'
-import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { MobileDrawerInstallmentSelect } from '#components'
+import { useDevice } from '~/composables/useDevice'
 
 const localePath = useLocalePath()
 const { t } = useI18n()
-const breakpoints = useBreakpoints(breakpointsTailwind)
-const isSmaller = breakpoints.smallerOrEqual('md')
+const { isMobile } = useDevice()
 const overlay = useOverlay()
 const commonStore = useCommonStore()
+const cartStore = useCartStore()
 
 const breadcrumbs = computed(() => [
   { label: t('header.home'), to: localePath('/') },
@@ -31,10 +31,10 @@ const calculationResult = ref<ProductCalculation | null>(null)
 const isCalculating = ref(false)
 const clearBtnLoading = ref(false)
 const promoCode = ref<string | null>(null)
+const { totalDiscount, totalPrice } = useDiscountCalculator(items)
 
 const totalItems = computed(() => items.value.reduce((acc, item) => acc + item.quantity, 0))
 const selectedCount = computed(() => items.value.filter(i => selectedIds.value.includes(i.product_sku_id)).reduce((acc, item) => acc + item.quantity, 0))
-const totalPrice = computed(() => items.value.filter(i => selectedIds.value.includes(i.product_sku_id)).reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0))
 
 const isAllSelected = computed({
   get: () => !!items.value.length && selectedIds.value.length === items.value.length,
@@ -69,7 +69,7 @@ onMounted(() => {
 
 watch([totalPrice, isInstallmentActive], async ([newPrice, active]) => {
   if (active && newPrice > 0) {
-    if (isSmaller.value) {
+    if (isMobile.value) {
       const plan = await overlay.create(MobileDrawerInstallmentSelect, { destroyOnClose: true })
         .open({ amount: newPrice })
       if (plan) {
@@ -127,6 +127,7 @@ const fetchCart = async () => {
     const res = await CartService.getCart() as CartResponse
     items.value = res?.items || []
     selectedIds.value = items.value.map(i => i.product_sku_id)
+    cartStore.count = items.value.length
   } catch (err) {
     items.value = []
   } finally {
@@ -140,9 +141,12 @@ const updateQuantity = async (skuId: number, quantity: number) => {
     return
   }
   try {
+    commonStore.loadingUrl.add(`update-quantity-${skuId}`)
     const res = await CartService.updateCart(skuId, quantity)
-    items.value = res?.items || []
-  } catch (err) {
+    items.value = res?.items.sort((a, b) => a.id - b.id) || []
+    cartStore.count = items.value.length
+  } finally {
+    commonStore.loadingUrl.delete(`update-quantity-${skuId}`)
   }
 }
 
@@ -154,8 +158,7 @@ const removeItem = async (skuId: number) => {
     await CartService.deleteItem(item.id)
     selectedIds.value = selectedIds.value.filter(id => id !== skuId)
     items.value = items.value.filter(i => i.product_sku_id !== skuId)
-    // await fetchCart()
-  } catch (err) {
+    cartStore.count = items.value.length
   } finally {
     commonStore.loadingUrl.delete(`delete-cart-${skuId}`)
   }
@@ -197,7 +200,7 @@ const clearCart = async () => {
     await CartService.clearCart()
     clearCheckoutPayload()
     items.value = []
-  } catch (e) {
+    cartStore.count = 0
   } finally {
     clearBtnLoading.value = false
   }
@@ -206,11 +209,11 @@ const clearCart = async () => {
 
 <template>
   <div>
-    <template v-if="isSmaller">
-      <div class="flex flex-col gap-2 min-h-[calc(100dvh-64px)]">
+    <template v-if="isMobile">
+      <div class="flex flex-col gap-2 min-h-[calc(100dvh-71px)]">
         <MobilePageHeader
           :show-left="false"
-          class="mb-0!"
+          class="mb-0! bg-white"
           :title="t('header.orders')"
         >
           <template
@@ -265,8 +268,8 @@ const clearCart = async () => {
           >
             <template #content>
               <UButton
-                color="neutral"
-                class="w-full mt-4 justify-center bg-black! text-white rounded-2xl h-12 text-base font-medium"
+
+                class="w-full mt-4 justify-center bg-primary! text-white rounded-2xl h-12 text-base font-medium"
                 @click="handleCheckout"
               >
                 <div v-if="!selectedPlan">
@@ -314,30 +317,17 @@ const clearCart = async () => {
         </div>
         <div
           v-else
-          class="flex flex-col items-center justify-center py-20 bg-secondary-50 rounded-3xl px-4 sm:py-6"
+          class="flex flex-col items-center justify-center py-20 rounded-3xl px-4 sm:py-6"
         >
-          <div class="w-full flex-center">
-            <NuxtImg
-              src="/shape/empty-cart.svg"
-              class="w-1/2 ml-4"
-            />
-          </div>
-          <h2 class="text-2xl font-bold mt-4">
-            {{ $t('cart.empty_title') }}
-          </h2>
-          <p class="text-gray-500 mb-4">
-            {{ $t('cart.empty_desc') }}
-          </p>
-          <AppButton
-            :to="localePath('/')"
-            :label="t('cart.start_shopping')"
-            block
+          <AppEmpty
+            type="basket"
+            :title="$t('cart.empty_title')"
           />
         </div>
       </div>
     </template>
     <template v-else>
-      <div class="bg-muted min-h-dvh py-6">
+      <div class=" min-h-dvh py-6">
         <UContainer>
           <div class="mb-5">
             <Breadcrumbs
@@ -381,7 +371,7 @@ const clearCart = async () => {
             class="flex flex-col lg:flex-row gap-5 lg:items-start"
           >
             <!-- Left Side: Items List -->
-            <div class="p-6 rounded-3xl bg-secondary-50 flex-1">
+            <div class="flex-1">
               <h2 class="text-xl font-bold flex items-center gap-2">
                 {{ $t('cart.title') }}
                 <span class="text-gray text-sm font-medium leading-5">
@@ -400,9 +390,7 @@ const clearCart = async () => {
                 </span>
               </div>
 
-              <USeparator class="my-6 " />
-
-              <div class="space-y-4">
+              <div class="space-y-4 mt-4">
                 <CheckoutCard
                   v-for="item in items"
                   :key="item.id"
@@ -417,12 +405,12 @@ const clearCart = async () => {
             </div>
 
             <!-- Right Side: Summary -->
-            <div class=" lg:w-100  shrink-0 space-y-4 sticky top-20">
+            <div class=" lg:w-100  shrink-0 space-y-4 sticky top-24">
               <CheckoutSummary
                 v-model:promo-code="promoCode"
                 :total-items="selectedCount"
                 :total-price="totalPrice"
-                :discount="0"
+                :discount="totalDiscount"
                 :promo-discount="0"
               />
 
@@ -435,8 +423,8 @@ const clearCart = async () => {
               />
 
               <UButton
-                color="neutral"
-                class="w-full justify-center bg-black! text-white rounded-2xl h-14 text-base font-bold"
+
+                class="w-full justify-center bg-primary! text-white rounded-2xl h-14 text-base font-bold"
                 @click="handleCheckout"
               >
                 {{ $t('cart.checkout_proceed') }}
@@ -453,28 +441,12 @@ const clearCart = async () => {
           <!-- Empty State -->
           <div
             v-else
-            class="flex flex-col items-center justify-center py-20 bg-secondary-50 rounded-3xl"
+            class="pt-20"
           >
-            <div class="w-full flex-center">
-              <NuxtImg
-                src="/shape/empty-cart.svg"
-                class="w-full max-w-[250px] ml-4"
-              />
-            </div>
-            <h2 class="text-2xl font-bold mb-2 mt-4">
-              {{ $t('cart.empty_title') }}
-            </h2>
-            <p class="text-gray-500 mb-6">
-              {{ $t('cart.empty_desc') }}
-            </p>
-            <UButton
-              :to="localePath('/')"
-              color="neutral"
-              variant="solid"
-              class=" text-white px-8 h-12 rounded-xl"
-            >
-              {{ $t('cart.start_shopping') }}
-            </UButton>
+            <AppEmpty
+              type="basket"
+              :title="$t('cart.empty_title')"
+            />
           </div>
         </UContainer>
       </div>

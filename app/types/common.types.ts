@@ -37,3 +37,18 @@ export interface IApiResponse<T> {
   last_page: number
 
 }
+
+export interface IAvatars {
+  dove: string
+  panda: string
+  eagle: string
+  fullMoonFace: string
+  newMoonFace: string
+  bear: string
+  hamster: string
+  alien: string
+  babyChick: string
+  collision: string
+  fire: string
+}
+export type IAvatar = keyof IAvatars

@@ -26,7 +26,6 @@ export const useApi = <T = any>(
     },
     onResponseError({ response }: any) {
       if (!import.meta.client) return
-
       const errorData = response._data
       const message = errorData?.message || 'Ichki xatolik yuz berdi'
 

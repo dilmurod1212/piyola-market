@@ -7,10 +7,12 @@
     "no_reviews_yet": "Пока нет отзывов",
     "no_subcategories_found": "Подкатегории не найдены",
     "best_for_categories": "Лучшее для ваших категорий",
-    "title": "Tima Kids - Современная одежда для детей",
-    "description": "Tima Kids — магазин качественной, современной и удобной одежды для детей и подростков. Доступна доставка по всей Узбекистану."
+    "title": "IScope - Современные технологии",
+    "description": "IScope - Современные технологии"
   },
   "common": {
+    "checkout": "Оформление",
+    "more": "Ещё",
     "address": "Адрес",
     "product_not_found": "Товар не найден",
     "no_data_yet": "В этом разделе пока нет данных, но скоро они появятся",
@@ -77,12 +79,14 @@
     "login": "Войти"
   },
   "search": {
+    "nothing_found": "Ничего не найдено",
+    "try_different_query": "Попробуйте изменить запрос или найдите нужный товар в каталоге",
     "placeholder": "Поиск товара...",
     "products": "Товары",
     "categories": "Категории",
     "brands": "Бренды",
     "no_results": "Ничего не найдено",
-    "search_in_tima": "Поиск в Tima",
+    "search_in_tima": "Поиск в iScope",
     "type_something": "Введите что-нибудь"
   },
   "cart": {
@@ -184,6 +188,36 @@
     "close": "Закрыть"
   },
   "order": {
+    "installment_purchase": "Купить в рассрочку",
+    "cash_payment": "Оплата наличными",
+    "place_order": "Оформить заказ",
+    "select_payment_method": "Выберите способ оплаты",
+    "order_number": "Номер заказа",
+    "order_time": "Время заказа",
+    "order_amount": "Сумма заказа",
+    "order_details": "Детали заказа",
+    "pay_now": "Оплатить сейчас",
+    "details": "Детали заказа",
+    "deliveryInfo": "Информация о доставке",
+    "deliveryAddress": "Адрес доставки",
+    "recipient": "Получатель заказа",
+    "deliveryDate": "Дата доставки",
+    "paymentInfo": "Способ оплаты",
+    "paymentType": {
+      "label": "Способ оплаты",
+      "installment": "Рассрочка",
+      "online": "Онлайн оплата",
+      "cash": "Наличные",
+      "card": "Карта"
+    },
+    "months": "мес",
+    "deliveryPrice": "Стоимость доставки",
+    "freeDelivery": "Бесплатно",
+    "orderItems": "Состав заказа",
+    "quantity": "Кол-во",
+    "piece": "шт",
+    "total": "Итого",
+
     "delivery": "Доставка",
     "orderContent": "Содержимое заказа",
     "productCount": "{count} товара",

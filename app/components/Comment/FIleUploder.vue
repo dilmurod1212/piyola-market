@@ -215,7 +215,7 @@ onUnmounted(() => {
           <div class="absolute right-0 top-0 transform -translate-y-1/2 translate-x-1/2">
             <UButton
               icon="i-lucide-x"
-              color="neutral"
+
               size="xs"
               class="rounded-full w-5 h-5 flex justify-center items-center hover:bg-red-500 transition-colors"
               :ui="{ leadingIcon: 'text-xs' }"
@@ -230,7 +230,7 @@ onUnmounted(() => {
           >
             <UIcon
               name="i-lucide-video"
-              class="text-black text-xs"
+              class="text-primary text-xs"
             />
           </div>
         </div>

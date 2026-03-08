@@ -7,10 +7,12 @@
     "no_reviews_yet": "No reviews yet",
     "no_subcategories_found": "No subcategories found",
     "best_for_categories": "Best for your categories",
-    "title": "Tima Kids - Modern clothing for children",
-    "description": "Tima Kids is a store of high-quality, modern, and comfortable clothing for children and teenagers. Delivery service is available throughout Uzbekistan."
+    "title": "IScope - Modern Technologies",
+    "description": "IScope - Modern Technologies"
   },
   "common": {
+    "checkout": "Checkout",
+    "more": "More",
     "address": "Address",
     "product_not_found": "Product not found",
     "no_data_yet": "There is no data in this section yet, but it will be added soon",
@@ -77,12 +79,14 @@
     "login": "Login"
   },
   "search": {
+    "nothing_found": "Nothing was found",
+    "try_different_query": "Try changing your query or search for the product you need in the catalog",
     "placeholder": "Search for products...",
     "products": "Products",
     "categories": "Categories",
     "brands": "Brands",
     "no_results": "No results found",
-    "search_in_tima": "Search in Tima",
+    "search_in_tima": "Search in iScope",
     "type_something": "Type something"
   },
   "cart": {
@@ -184,6 +188,35 @@
     "close": "Close"
   },
   "order": {
+    "installment_purchase": "Buy in Installments",
+    "cash_payment": "Cash Payment",
+    "place_order": "Place Order",
+    "select_payment_method": "Select Payment Method",
+    "order_number": "Order Number",
+    "order_time": "Order Time",
+    "order_amount": "Order Amount",
+    "order_details": "Order Details",
+    "pay_now": "Pay Now",
+    "details": "Order Details",
+    "deliveryInfo": "Delivery Information",
+    "deliveryAddress": "Delivery address",
+    "recipient": "Recipient",
+    "deliveryDate": "Delivery date",
+    "paymentInfo": "Payment Method",
+    "paymentType": {
+      "label": "Payment method",
+      "installment": "Installment",
+      "online": "Online payment",
+      "cash": "Cash",
+      "card": "Card"
+    },
+    "months": "months",
+    "deliveryPrice": "Delivery price",
+    "freeDelivery": "Free",
+    "orderItems": "Order Items",
+    "quantity": "Qty",
+    "piece": "pcs",
+    "total": "Total",
     "delivery": "Delivery",
     "orderContent": "Order Content",
     "productCount": "{count} products",
@@ -354,7 +387,7 @@
   },
   "about": {
     "title": "About Us",
-    "description": "Tima Kids is the best store for high-quality children's clothing. Our goal is to provide comfort and beauty for your children.",
+    "description": "iScope Kids is the best store for high-quality children's clothing. Our goal is to provide comfort and beauty for your children.",
     "mission": {
       "title": "Our Mission",
       "content": "We provide the most stylish clothing so that every child feels confident and happy."

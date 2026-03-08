@@ -36,7 +36,7 @@ watch(() => props.productId, () => {
     v-if="loading || products.length > 0"
     class="pb-4 md:py-6 lg:py-10"
   >
-    <h2 class="text-xl md:text-2xl md:text-[36px] font-bold text-neutral-900 dark:text-white mb-2 md:mb-5">
+    <h2 class="text-xl md:text-2xl md:text-[36px] font-bold mb-2 md:mb-5">
       {{ t('product.similar_products') }}
     </h2>
 

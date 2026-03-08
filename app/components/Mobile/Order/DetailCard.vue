@@ -14,10 +14,13 @@ const props = defineProps<Props>()
 
 <template>
   <div>
-    <div class="flex items-start gap-4">
+    <NuxtLinkLocale
+      :to="{ path: `/products/${item.product?.slug}`, query: { skuId: item.sku.id } }"
+      class="flex items-start gap-4"
+    >
       <div class="flex items-center shrink-0">
-        <NuxtImg
-          :src="item.product?.main_image"
+        <AppImg
+          :src="item.sku.main_image"
           alt="Product"
           class="w-[75px] h-25 rounded-xl object-cover bg-secondary-200"
         />
@@ -44,10 +47,10 @@ const props = defineProps<Props>()
           </p>
         </div>
         <h2 class="text-lg font-semibold">
-          {{ formatAmount(item.price) }} {{ t('common.sum') }}
+          {{ formatAmount(item.sku.sale_price || item.sku.price) }} {{ t('common.sum') }}
         </h2>
       </div>
-    </div>
+    </NuxtLinkLocale>
     <AppButton
       v-if="isFinished"
       class="mt-2 h-10"

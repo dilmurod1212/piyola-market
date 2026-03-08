@@ -62,7 +62,6 @@ const checkPromoCode = async () => {
       amount: props.total
     }
     promoData.value = await OrderService.checkPromoCode(payload)
-  } catch (e) {
   } finally {
     loadingPromoCode.value = false
   }
@@ -75,7 +74,7 @@ const clearPromo = () => {
 </script>
 
 <template>
-  <div class="lg:max-w-100 w-full shrink-0 h-fit lg:sticky top-20">
+  <div class="lg:max-w-100 w-full shrink-0 h-fit lg:sticky top-24">
     <div class="p-4 sm:p-6 rounded-3xl bg-secondary-50">
       <!-- Promo code -->
       <UInput
@@ -90,7 +89,7 @@ const clearPromo = () => {
           #trailing
         >
           <UButton
-            color="neutral"
+
             variant="link"
             class="text-gray"
             size="sm"

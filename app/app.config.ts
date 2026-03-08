@@ -2,7 +2,7 @@ export default defineAppConfig({
   ui: {
     toast: {
       slots: {
-        root: 'relative group overflow-hidden bg-black rounded-2xl p-4 flex gap-3 items-center',
+        root: 'relative group overflow-hidden bg-primary rounded-2xl p-4 flex gap-3 items-center',
         wrapper: 'w-0 flex-1 flex flex-col',
         title: 'text-sm font-medium text-white',
         description: 'text-sm text-gray-400',
@@ -64,16 +64,24 @@ export default defineAppConfig({
         {
           color: 'neutral',
           variant: 'soft',
-          class: 'text-default bg-secondary-300 hover:bg-secondary-400 active:bg-secondary-500 focus:outline-none focus-visible:bg-accented/75 disabled:bg-elevated aria-disabled:bg-elevated'
+          class: 'text-default bg-[#EAEAEA] hover:bg-secondary-400 active:bg-secondary-500 focus:outline-none focus-visible:bg-accented/75 disabled:bg-elevated aria-disabled:bg-elevated'
         }
+
       ]
+    },
+    modal: {
+      slots: {
+        content: 'rounded-3xl! divide-none',
+        title: 'text-2xl font-semibold',
+        close: 'rounded-full bg-[#F4F4F4]'
+      }
     },
     colors: {
       primary: 'tima',
-      neutral: 'slate'
+      neutral: 'tima'
     },
     fonts: {
-      sans: 'Onest'
+      sans: ['Space Grotesk', 'sans-serif']
     }
   }
 })

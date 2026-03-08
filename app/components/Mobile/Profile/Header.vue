@@ -21,7 +21,7 @@ const openAuthDrawer = () => {
 </script>
 
 <template>
-  <UContainer class="bg-white rounded-b-2xl py-4 flex flex-col ">
+  <UContainer class="bg-white rounded-2xl py-4 flex flex-col ">
     <UUser
       class="mx-auto "
       :name="authStore.user?.name || t('profile.user')"
@@ -37,7 +37,7 @@ const openAuthDrawer = () => {
           class="group mx-auto relative w-16 h-16"
         >
           <div
-            class="opacity-0 z-20 cursor-pointer absolute inset-0 rounded-full bg-black/40 backdrop-blur-[2px] group-hover:opacity-100 transition-opacity flex justify-center items-center"
+            class="opacity-0 z-20 cursor-pointer absolute inset-0 rounded-full bg-primary/40 backdrop-blur-[2px] group-hover:opacity-100 transition-opacity flex justify-center items-center"
             @click="openAvatarModal"
           >
             <IconCameraStroke class="text-white" />

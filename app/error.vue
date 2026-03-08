@@ -29,7 +29,6 @@ const items = computed(() => ([
     <UContainer class="flex-1 flex flex-col items-center justify-center py-12 text-center rounded-2xl bg-white mb-2">
       <div>
         <img
-          class=""
           :width="isMobile ? 230 : 300"
           src="/shape/404.svg"
           alt="404-svg"

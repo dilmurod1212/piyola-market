@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import type { Product, ProductSku } from '~/types/product.types'
-import { useCommonStore } from '~/stores/common'
 
 const { locale, t } = useI18n()
 
 const props = defineProps<{
   product: Product
 }>()
-
-const commonStore = useCommonStore()
 
 const isOriginal = computed((): boolean => props.product?.is_original)
 const badges = computed(() => props.product?.badges?.filter(badge => badge.id !== 4))
@@ -64,19 +61,25 @@ const onImageLoad = (src: string) => {
 
 const isLoaded = (src: string) => loadedImages.value.has(src)
 
-const formatPrice = (value: number) => {
-  return value.toLocaleString('uz-UZ')
-}
+const calcPrice = computed(() => {
+  const { discount, discount_type } = props.product.skus?.[0]
+  return Math.round(
+    ((discount_type === 'fixed'
+      ? Number(price.value) - (Number(discount) || 0)
+      : Number(price.value) * (1 - (Number(discount) / 100 || 0))
+    ) * 1.44) / 12
+  )
+})
 </script>
 
 <template>
   <NuxtLinkLocale
     :to="`/products/${product.slug}`"
-    class="group relative flex flex-col transition-all duration-500 rounded-xl bg-white  border border-transparent hover:shadow-md transition-all duration-200"
+    class="group relative flex flex-col rounded-xl bg-white  border border-white hover:shadow-md transition-all duration-200 overflow-hidden"
   >
     <!-- Image Container with Magic -->
     <div
-      class="relative w-full rounded-xl bg-white "
+      class="relative w-full rounded-xl bg-white"
       style="aspect-ratio: 232/309;"
     >
       <!-- Main Carousel (Base Layer) -->
@@ -93,8 +96,8 @@ const formatPrice = (value: number) => {
         dots
         class="h-full relative z-0"
       >
-        <div class="w-full h-full rounded-xl overflow-hidden">
-          <div class="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100">
+        <div class="w-full h-full rounded-xl overflow-hidden bg-red-400">
+          <div class="relative w-full  rounded-xl overflow-hidden ">
             <!-- Placeholder -->
             <img
               v-if="!isLoaded(item as string)"
@@ -128,19 +131,19 @@ const formatPrice = (value: number) => {
       </UCarousel>
       <UBadge
         v-if="isOriginal"
-        class="absolute top-1 left-1 z-20 "
+        class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 "
         icon="i-heroicons-solid-check-badge"
         :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
       >
         {{ 'Original' }}
       </UBadge>
-      <div class="absolute bottom-1 left-1 z-20 inline-flex items-start flex-col gap-1">
+      <div class="absolute bottom-1.5 left-1.5 md:bottom-2 md:left-2 z-20 inline-flex items-start flex-col gap-1">
         <UBadge
           v-for="badge in badges"
           :key="badge.id"
           class=""
           :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
-          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
+          :icon="badge.icon ? `i-lucide-${badge.icon}` : null"
           :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
         >
           {{ badge.name[locale] }}
@@ -154,25 +157,32 @@ const formatPrice = (value: number) => {
         </UBadge>
       </div>
       <div
-        class="absolute top-3 right-3 z-20"
+        class="absolute top-1.5 right-1.5 md:top-2 md:right-2 z-20"
       >
-        <AppFavoriteButton :product="product" />
+        <AppGlassCard
+          class="p-0!"
+          glass
+        >
+          <LazyAppFavoriteButton :product="product" />
+        </AppGlassCard>
       </div>
     </div>
 
     <!-- Product Details -->
-    <div class="pt-4 px-3 pb-4">
-      <div class="flex items-start justify-between gap-2 mb-2">
-        <p class="font-bold text-[18px] md:text-[20px] leading-tight text-neutral-900 dark:text-white">
-          {{ formatPrice(price) }} UZS
-        </p>
-      </div>
-
-      <div class="group/title">
-        <div class="text-sm md:text-[15px] leading-snug text-neutral-500 dark:text-neutral-400 line-clamp-2 transition-colors duration-300 group-hover:text-primary-600 dark:group-hover:text-primary-400">
+    <div class="pt-4 px-3 pb-4 flex flex-col h-full">
+      <div class="group/title grow">
+        <div class="text-sm leading-snug  line-clamp-2 transition-colors duration-300 group-hover:text-primary-600">
           {{ (props.product?.name as any)[locale] }}
         </div>
       </div>
+      <div class="mt-auto">
+        <span class="inline-block px-2 py-0.5 text-xs md:text-sm font-medium bg-[#DDE1EB] rounded-full my-1">{{ t('common.from_amount', { amount: formatAmount(calcPrice) }) }}/{{ t('common.per_month') }}</span>
+      </div>
+      <!--      <div class="flex items-start justify-between gap-2 "> -->
+      <!--        <p class="text-primary font-bold text-lg md:text-xl leading-tight"> -->
+      <!--          {{ priceFormatter(price) }} -->
+      <!--        </p> -->
+      <!--      </div> -->
     </div>
   </NuxtLinkLocale>
 </template>

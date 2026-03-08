@@ -21,7 +21,7 @@ const handleOpenMap = () => {}
           </h3>
 
           <a
-            href="tel:+998939087085"
+            href="tel:+998336560069"
             class="w-full flex items-center gap-2 px-3 py-4 bg-gray-50  rounded-2xl hover:bg-gray-200 transition-all duration-200"
             @click="handleCall"
           >
@@ -31,7 +31,7 @@ const handleOpenMap = () => {}
             />
 
             <span class="">
-              {{ '+998 93 908-70-85' }}
+              {{ '+998 33 656-00-69' }}
             </span>
           </a>
         </div>

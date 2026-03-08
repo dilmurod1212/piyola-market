@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IProductBadge, Product, ProductSku } from '~/types/product.types'
+import type { Product, ProductSku } from '~/types/product.types'
 import { useI18n } from 'vue-i18n'
 import { formatAmount } from '~/utils'
 
@@ -92,20 +92,14 @@ const openPreview = (index: number) => {
       class="w-full aspect-[3/4] rounded-xl overflow-hidden"
       @select="onSelect"
     >
-      <NuxtImg
+      <AppImg
         :src="item"
         :alt="(product.name as any)[locale]"
         class="w-full h-full object-cover"
         draggable="false"
-        format="webp"
         quality="80"
         width="600"
         height="800"
-        sizes="100vw sm:600px"
-        :loading="index === 0 ? undefined : 'lazy'"
-        :fetchpriority="index === 0 ? 'high' : undefined"
-        :preload="index === 0"
-        placeholder
         @click="openPreview(index)"
       />
     </UCarousel>
@@ -119,6 +113,7 @@ const openPreview = (index: number) => {
         <button
           v-for="(_, idx) in images"
           :key="idx"
+          :aria-label="`carousel-dot-${idx}`"
           class="transition-all duration-300"
           :class="activeIndex === idx
             ? 'w-5 h-1.5 bg-neutral-900 rounded-full'
@@ -134,7 +129,7 @@ const openPreview = (index: number) => {
           :key="badge.id"
           class=""
           :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
-          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
+          :icon="badge.icon ? `i-lucide-${badge.icon}` : null"
           :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
         >
           {{ badge.name[locale] }}
@@ -149,13 +144,21 @@ const openPreview = (index: number) => {
       </div>
     </div>
     <button
-      class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center bg-white rounded-full active:scale-95 transition-transform"
-      @click="goBack"
+      aria-label="arrow left"
+      class="absolute top-4 left-4 "
     >
-      <UIcon
-        name="i-heroicons-arrow-left"
-        class="w-5 h-5 text-neutral-900 dark:text-white"
-      />
+      <AppGlassCard
+        size="xs"
+        class="flex-center bg-white w-10 h-10"
+        rounded
+        glass
+        @click="goBack"
+      >
+        <UIcon
+          name="i-heroicons-arrow-left"
+          class="w-5 h-5 text-neutral-900 dark:text-white"
+        />
+      </AppGlassCard>
     </button>
 
     <!-- Actions (Favorite & Share) -->
@@ -164,7 +167,7 @@ const openPreview = (index: number) => {
       v-model:index="previewIndex"
       v-model:open="previewOpen"
       :product="product"
-      :active-sku="activeSku?.images?.length && activeSku"
+      :active-sku="activeSku"
     />
     <!-- Indicators -->
   </div>

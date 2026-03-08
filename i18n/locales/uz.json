@@ -8,10 +8,12 @@
     "no_reviews_yet": "Hozircha sharhlar yo‘q",
     "no_subcategories_found": "Subkategoriyalar topilmadi",
     "best_for_categories": "Sizning kategoriyalaringiz uchun eng yaxshisi",
-    "title": "Tima Kids - Bolalar uchun zamonaviy kiyimlar",
-    "description": "Tima Kids - bolalar va o'smirlar uchun yuqori sifatli, zamonaviy va qulay kiyimlar do'koni. O'zbekiston bo'ylab yetkazib berish xizmati mavjud."
+    "title": "IScope - Zamonaviy texnalogiyalar",
+    "description": "IScope - Zamonaviy texnalogiyalar"
   },
   "common": {
+    "checkout": "Rasmiylashtirish",
+    "more": "Ko'proq",
     "address": "Manzil",
     "product_not_found": "Mahsulot topilmadi",
     "no_data_yet": "Ushbu bo’limda hozircha ma’lumot yo’q, ammo tez orada qo’shiladi",
@@ -78,12 +80,14 @@
     "login": "Kirish"
   },
   "search": {
+    "nothing_found": "Hech narsa topa olmadik",
+    "try_different_query": "So‘rovni o‘zgartirib ko‘ring yoki katalogdan o‘zingizga kerakli mahsulotni izlang",
     "placeholder": "Mahsulotni izlash...",
     "products": "Mahsulotlar",
     "categories": "Kategoriyalar",
     "brands": "Brendlar",
     "no_results": "Hech narsa topilmadi",
-    "search_in_tima": "Tima’da izlash",
+    "search_in_tima": "iScope’da izlash",
     "type_something": "Biror nima yozing"
   },
   "cart": {
@@ -185,6 +189,35 @@
     "close": "Yopish"
   },
   "order": {
+    "installment_purchase": "Muddatli to'lovga sotib olish",
+    "cash_payment": "Naqd to'lov",
+    "place_order": "Buyurtma berish",
+    "select_payment_method": "To'lov usulini tanlang",
+    "order_number": "Buyurtma raqami",
+    "order_time": "Buyurtma vaqti",
+    "order_amount": "Buyurtma summasi",
+    "order_details": "Buyurtma tafsilotlari",
+    "pay_now": "Hozir to'lash",
+    "details": "Buyurtma tafsilotlari",
+    "deliveryInfo": "Yetkazib berish ma'lumotlari",
+    "deliveryAddress": "Yetkazib berish manzili",
+    "recipient": "Buyurtmani qabul qiluvchi",
+    "deliveryDate": "Yetkazib berilgan sana",
+    "paymentInfo": "To'lov usuli",
+    "paymentType": {
+      "label": "To'lov usuli",
+      "installment": "Muddatli to'lov",
+      "online": "Online to'lov",
+      "cash": "Naqd pul",
+      "card": "Karta"
+    },
+    "months": "oy",
+    "deliveryPrice": "Yetkazib berish narxi",
+    "freeDelivery": "Bepul",
+    "orderItems": "Buyurtma tarkibi",
+    "quantity": "Soni",
+    "piece": "dona",
+    "total": "Jami",
     "delivery": "Yetkazib berish",
     "orderContent": "Buyurtma tarkibi",
     "productCount": "{count} ta mahsulot",

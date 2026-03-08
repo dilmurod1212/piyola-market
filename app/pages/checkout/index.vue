@@ -14,6 +14,7 @@ import CheckoutSelectDrawer from '~/components/Checkout/SelectDrawer.vue'
 import { CartService } from '~/services/cart.api'
 import { CheckoutAddressListModal, MobileDrawerAddressList } from '#components'
 import type { IAddress } from '~/types/other.types'
+import { useDiscountCalculator } from '~/composables/useDiscountCalculator'
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isMobile = breakpoints.smaller('md')
@@ -45,9 +46,9 @@ const schema = z.object({
   district: z
     .union([z.string(), z.number()], { message: t('checkout.errors.district_required') }),
 
-  address: z
-    .string({ message: t('checkout.errors.address_required') })
-    .min(5, t('checkout.errors.address_min')),
+  // address: z
+  //   .string({ message: t('checkout.errors.address_required') })
+  //   .min(5, t('checkout.errors.address_min')),
 
   paymentType: z.enum(paymentTypeValues as unknown as [string, ...string[]], {
     message: () => ({ message: t('checkout.errors.payment_required') })
@@ -79,9 +80,11 @@ const districts = ref<District[]>([])
 const payload = ref<CheckoutPayload | null>(null)
 const promoCode = ref<string | null>(null)
 const addressList = ref<IAddress[]>([])
+const totalDiscount = ref<number>(0)
+const totalWithDiscount = ref<number>(0)
+const totalPrice = ref<number>(0)
 
 const totalItems = computed(() => payload.value?.items.reduce((acc, item) => acc + item.quantity, 0) || 0)
-const totalPrice = computed(() => payload.value?.items.reduce((acc, item) => acc + (Number(item.price) * item.quantity), 0) || 0)
 const subtotal = computed(() => payload.value?.items.reduce((acc, item) => {
   if (!item.product_sku) return acc + (Number(item.price) * item.quantity)
   return acc + (Number(item.product_sku.price) * item.quantity)
@@ -135,28 +138,26 @@ onMounted(async () => {
     return
   }
   payload.value = data
+  const discountData = useDiscountCalculator(data.items)
+  totalDiscount.value = discountData.totalDiscount.value
+  totalPrice.value = discountData.totalPrice.value
+  totalWithDiscount.value = discountData.totalWithDiscount.value
 
   // Fetch Regions
-  try {
-    const res = await CommonService.getRegions()
-    regions.value = res
-  } catch (e) {
-  }
+  regions.value = await CommonService.getRegions()
 
   const user = authStore.user
   if (user) {
     state.fullName = user.name || ''
-    state.address = user.address
+    // state.address = user.address
 
     if (user.region_id) {
       state.region = user.region_id
-      try {
-        const dRes = await CommonService.getDistricts(user.region_id)
-        districts.value = dRes
-        if (user.district_id) {
-          state.district = user.district_id
-        }
-      } catch (e) { }
+      const dRes = await CommonService.getDistricts(user.region_id)
+      districts.value = dRes
+      if (user.district_id) {
+        state.district = user.district_id
+      }
     }
   }
   promoCode.value = data.promoCode as string
@@ -187,7 +188,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       full_name: event.data.fullName,
       region_id: event.data.region ? Number(event.data.region) : null,
       district_id: event.data.district ? Number(event.data.district) : null,
-      address: event.data.address,
+      // address: event.data.address,
       sale_type: 'online',
       payment_type: selectedPayment?.type || 'installment',
       payment_provider_id: selectedPayment?.id || 1,
@@ -214,8 +215,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       await navigateTo(localePath(`/checkout/success`))
       CartService.clearCart()
     }
-  } catch (error) {
-    // toast.add({ title: t('common.error'), description: t('checkout.errors.order_error'), color: 'error' })
   } finally {
     loading.value = false
   }
@@ -266,9 +265,11 @@ const openAddressModal = async () => {
 
 <template>
   <div>
-    <MobilePageHeader :title="t('common.order')" />
-    <div class="bg-muted min-h-dvh md:py-6">
-      <UContainer class="max-md:px-0!">
+    <MobilePageHeader
+      :title="t('common.order')"
+    />
+    <div class=" min-h-dvh md:py-6">
+      <UContainer>
         <div class="mb-5 max-md:hidden">
           <Breadcrumbs
             :items="items"
@@ -393,18 +394,18 @@ const openAddressModal = async () => {
                   />
                 </UFormField>
 
-                <CheckoutFormInput
-                  v-model="state.address"
-                  :label="$t('checkout.address')"
-                  name="address"
-                  class="col-span-2"
-                />
+                <!--                <CheckoutFormInput -->
+                <!--                  v-model="state.address" -->
+                <!--                  :label="$t('checkout.address')" -->
+                <!--                  name="address" -->
+                <!--                  class="col-span-2" -->
+                <!--                /> -->
               </div>
             </div>
             <CheckoutPaymentTypeSection
               v-if="paymentProviders?.length"
               v-model:type="state.paymentType"
-              :amount="totalPrice"
+              :amount="totalWithDiscount"
               :installment="payload!.installment"
               :providers="paymentProviders"
               @update:installment="val => payload!.installment = val"
@@ -413,9 +414,9 @@ const openAddressModal = async () => {
           <CheckoutSidebar
             v-model:promo-code="promoCode"
             :count="totalItems"
-            :subtotal="subtotal"
-            :discount="discount"
-            :total="totalPrice"
+            :subtotal="totalPrice"
+            :discount="totalDiscount"
+            :total="totalWithDiscount"
             :loading="loading"
             :payment-type="state.paymentType"
             @submit="checkoutForm?.submit()"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const commonStore = useCommonStore()
 
 onMounted(() => {
@@ -8,10 +8,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="py-4 md:py-6 bg-white rounded-2xl my-2">
+  <section class="py-4 md:py-6 rounded-2xl my-2">
     <UContainer>
       <h2 class="md:text-center font-bold text-xl md:text-4xl leading-[100%]  capitalize mb-3 md:mb-5 text-neutral-900 dark:text-white">
-        {{ t('main.best_for_categories') }}
+        {{ t('search.categories') }}
       </h2>
     </UContainer>
 
@@ -23,7 +23,7 @@ onMounted(() => {
       :ui="{
         container: 'px-4 sm:px-6 gap-3',
         viewport: 'px-4',
-        item: 'basis-[32%] sm:basis-[28%] md:sm:basis-[23%] ps:0 p-0'
+        item: 'basis-[55%] sm:basis-[45%] ps:0 p-0'
 
       }"
       :autoplay="false"

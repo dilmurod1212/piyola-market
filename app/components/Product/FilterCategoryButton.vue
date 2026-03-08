@@ -28,7 +28,7 @@ const isActive = computed(() => !!props.categoryId)
       trailing-icon="i-heroicons-chevron-down-20-solid"
       class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
       :variant="isActive ? 'solid' : 'soft'"
-      color="neutral"
+      :class="{ 'bg-white!': !isActive }"
     />
     <template #content>
       <div class="p-4 w-64 max-h-80 overflow-y-auto">
@@ -36,6 +36,8 @@ const isActive = computed(() => !!props.categoryId)
           <button
             v-for="cat in categories"
             :key="cat.id"
+            :name="cat.name[locale]"
+            :aria-label="cat.name[locale]"
             class="block w-full text-left text-base leading-6 py-1 px-2 rounded hover:bg-neutral-100 transition-colors text-[#010101]"
             :class="{ 'font-bold': categoryId === cat.id }"
             @click="emit('select', cat.slug)"
@@ -54,7 +56,7 @@ const isActive = computed(() => !!props.categoryId)
     trailing-icon="i-heroicons-chevron-down-20-solid"
     class="rounded-[12px] px-4 py-1 text-base leading-6 font-medium border-none shadow-none"
     :variant="isActive ? 'solid' : 'soft'"
-    color="neutral"
+    :class="{ 'bg-white!': !isActive }"
     @click="emit('open-mobile')"
   />
 </template>

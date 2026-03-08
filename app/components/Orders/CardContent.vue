@@ -50,7 +50,7 @@ const handleReorder = () => {
           <NuxtLinkLocale
             v-for="item in order.items"
             :key="`order-item-${item.product_id}`"
-            :to="`/products/${item.product?.slug}`"
+            :to="{ path: `/products/${item.product?.slug}`, query: { skuId: item.sku.id } }"
             class="w-14 h-[75px] rounded-xl border border-gray overflow-hidden"
           >
             <NuxtImg

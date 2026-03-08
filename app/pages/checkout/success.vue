@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const localePath = useLocalePath()
+const authStore = useAuthStore()
 
 const items = ref([
   { label: t('order_success.breadcrumb_home'), to: localePath('/') },
@@ -8,15 +9,21 @@ const items = ref([
 ])
 
 definePageMeta({
-  middleware: ['checker'],
   layoutProps: {
     showMobileHeader: false
   }
 })
+
+const goToOrder = () => {
+  if (!authStore.user) {
+    authStore.pendingAction = 'order'
+    authStore.openModal()
+  } else navigateTo(localePath('/profile/orders'))
+}
 </script>
 
 <template>
-  <div class="min-h-[calc(100dvh-64px)] md:min-h-screen bg-muted py-4 md:py-6 md:rounded-2xl max-md:flex justify-center items-center">
+  <div class="min-h-[calc(100dvh-71px)] md:min-h-screen bg-muted py-4 md:py-6 md:rounded-2xl max-md:flex justify-center items-center">
     <UContainer class="max-md:bg-white py-4 sm:py-6 md:py-0 rounded-2xl">
       <div class="mb-5">
         <AppBreadcrumbs
@@ -45,13 +52,12 @@ definePageMeta({
             :label="$t('order_success.go_orders')"
             class="rounded-2xl h-12 bg-secondary-500"
             variant="ghost"
-            :to="localePath('/profile/orders')"
             block
+            @click="goToOrder"
           />
           <UButton
             :label="$t('order_success.continue_shopping')"
             class="rounded-2xl h-12"
-            color="neutral"
             :to="localePath('/')"
             block
           />

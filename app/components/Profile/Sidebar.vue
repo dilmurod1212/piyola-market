@@ -47,7 +47,7 @@ const openAvatarModal = () => {
 </script>
 
 <template>
-  <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-100 lg:shrink-0 sticky top-20">
+  <div class="p-4 md:p-6 h-fit rounded-3xl bg-secondary-50 w-100 lg:shrink-0 sticky top-24">
     <UUser
       class="mb-4"
       :name="authStore.user?.name || t('profile.user')"
@@ -63,7 +63,7 @@ const openAvatarModal = () => {
           class="group relative"
         >
           <div
-            class="opacity-0 z-20 cursor-pointer absolute inset-0 rounded-full bg-black/40 backdrop-blur-[2px] group-hover:opacity-100 transition-opacity flex justify-center items-center"
+            class="opacity-0 z-20 cursor-pointer absolute inset-0 rounded-full bg-primary/40 backdrop-blur-[2px] group-hover:opacity-100 transition-opacity flex justify-center items-center"
             @click="openAvatarModal"
           >
             <IconCameraStroke class="text-white" />

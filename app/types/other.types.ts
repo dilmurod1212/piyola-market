@@ -21,6 +21,7 @@ export interface Category {
   image: string
   parent_id?: number | null
   children?: Category[]
+  is_active: boolean
 }
 
 export interface Brand {

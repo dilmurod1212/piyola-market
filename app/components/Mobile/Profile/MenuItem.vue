@@ -24,7 +24,7 @@ defineProps<Props>()
   >
     <div class="flex items-center justify-between gap-3">
       <div class="flex gap-3">
-        <div class="text-2xl text-gray group-hover:text-black transition-all duration-300 flex justify-center items-center">
+        <div class="text-2xl text-gray group-hover:text-primary transition-all duration-300 flex justify-center items-center">
           <component
             :is="typeof item.icon === 'string' ? UIcon : item.icon"
             :name="item?.icon"
@@ -45,7 +45,7 @@ defineProps<Props>()
         </div>
         <UIcon
           name="i-heroicons-chevron-right"
-          class="w-5 h-5 text-gray group-hover:text-black transition-all duration-300 shrink-0"
+          class="w-5 h-5 text-gray group-hover:text-primary transition-all duration-300 shrink-0"
         />
       </div>
     </div>

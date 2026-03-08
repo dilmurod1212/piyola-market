@@ -184,6 +184,7 @@ onBeforeUnmount(() => {
 <template>
   <button
     ref="toggleRef"
+    name="glass-toggle"
     :aria-label="$attrs['aria-label'] || 'toggle'"
     :aria-pressed="isPressed"
     :disabled="disabled"

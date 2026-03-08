@@ -27,6 +27,7 @@ const quantity = computed({
     }
   }
 })
+const totalAmount = computed(() => quantity.value * Number(props.item.price))
 
 const dropdownItems = computed<DropdownMenuItem[][]>(
   () => ([
@@ -84,7 +85,7 @@ const handleRemove = () => {
         <div class="space-y-2">
           <div class="flex justify-between items-start gap-4">
             <NuxtLinkLocale
-              :to="`/products/${item.product_sku.product.slug}`"
+              :to="{ path: `/products/${item.product_sku.product.slug}`, query: { skuId: item.product_sku_id } }"
               class="text-sm leading-5 font-normal line-clamp-2"
             >
               {{ getLoc(item.product_sku.product?.name) }}
@@ -116,15 +117,15 @@ const handleRemove = () => {
     </div>
     <div class="flex-center-between gap-4">
       <h2 class="text-lg font-semibold shrink-0">
-        {{ formatPrice(item.price) }} {{ t('common.sum') }}
+        {{ formatPrice(totalAmount) }} {{ t('common.sum') }}
       </h2>
       <UInputNumber
         v-model="quantity"
+        :disabled="commonStore.loadingUrl.has(`update-quantity-${item.product_sku_id}`)"
         :max="item.product_sku.count || 20"
         :min="1"
         variant="none"
         :ui="{ base: 'bg-[#EAEAEA] max-w-[120px] rounded-xl' }"
-        color="neutral"
       />
     </div>
   </div>

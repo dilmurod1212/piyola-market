@@ -2,23 +2,23 @@
 import type { TabsItem } from '@nuxt/ui'
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { OrderService } from '~/services/order.api'
-import { useIntersectionObserver, useWindowSize } from '@vueuse/core'
+import { useIntersectionObserver } from '@vueuse/core'
 import { ProfileIconOrder } from '#components'
+import { useDevice } from '#imports'
 
 type Tabs = TabsItem | 'active' | 'finished'
 
-const localePath = useLocalePath()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
-const { width } = useWindowSize({ initialWidth: 400 })
+const { isMobile } = useDevice()
 
 const activeTab = ref<Tabs>(route.query?.status as Tabs || 'active')
 const loadMoreTarget = ref<HTMLElement | null>(null)
 const total = ref(0)
 const lastPage = ref(1)
 const page = ref(1)
-const isMobile = computed(() => width.value < 768)
+// const isMobile = computed(() => width.value < 768)
 const isLoading = ref<boolean>(false)
 const orders = ref<IOrderCreateResponse[]>([])
 
@@ -63,7 +63,6 @@ const getOrders = async ({ params, isLoadMore }: { params?: any, isLoadMore?: bo
 
     total.value = totalItems
     lastPage.value = last_page
-  } catch (e) {
   } finally {
     isLoading.value = false
   }
@@ -75,10 +74,10 @@ watch(() => activeTab.value, (value, oldValue) => {
     orders.value = []
     if (value === 'finished') {
       router.replace({ query: { status: value } })
-      getOrders({ params: { is_final: true } })
+      getOrders({ params: isMobile.value ? { is_final: true } : undefined })
     } else {
       router.replace({ query: { status: undefined } })
-      getOrders({ params: { is_final: false } })
+      getOrders({ params: isMobile.value ? { is_final: false } : undefined })
     }
   }
 }, { immediate: true })
@@ -99,29 +98,22 @@ useIntersectionObserver(
 <template>
   <div>
     <template v-if="isMobile">
-      <MobilePageHeader :title="t('profile.orders') ">
-        <template #left>
-          <UButton
-            icon="i-lucide-arrow-left"
-            size="xl"
-            class="rounded-full bg-muted"
-            variant="ghost"
-            :to="localePath('/profile')"
-          />
-        </template>
+      <MobilePageHeader
+        :title="t('profile.orders')"
+        left-btn-url="/profile"
+      >
         <template #content>
           <AppTabs
             v-model="activeTab"
             :content="false"
             :items="tabs"
-            :ui="{ trigger: 'flex-1 sm:min-w-30 data-[state=active]:text-neutral-900!' }"
+            :ui="{ trigger: 'flex-1 sm:min-w-30 data-[state=active]:text-neutral-900!', indicator: 'bg-secondary-300 rounded-full', list: 'bg-white! rounded-full' }"
           />
         </template>
       </MobilePageHeader>
       <div>
-        <div
+        <UContainer
           class="space-y-2"
-          :class="{ 'bg-white py-4 rounded-2xl': isLoading }"
         >
           <MobileOrderCard
             v-for="order in orders"
@@ -129,39 +121,34 @@ useIntersectionObserver(
             :key="`order-card-${order.id}`"
           />
           <template v-if="isLoading">
-            <UContainer
+            <div
               v-for="item in 4"
               :key="`order-card-skeleton-${item}`"
-              class="bg-white"
             >
               <OrdersCardSkeleton class="h-52!" />
-            </UContainer>
+            </div>
           </template>
-        </div>
-        <div
+        </UContainer>
+        <UContainer
           v-if="!orders.length && !isLoading"
-          class=" bg-white rounded-2xl py-14 flex justify-center"
         >
-          <UEmpty
-            variant="naked"
-            :icon="ProfileIconOrder"
-            :title="t('profile.no_orders')"
-            size="xl"
-          />
-        </div>
+          <div class=" bg-white rounded-2xl py-14 flex justify-center">
+            <UEmpty
+              variant="naked"
+              :icon="ProfileIconOrder"
+              :title="t('profile.no_orders')"
+              size="xl"
+            />
+          </div>
+        </UContainer>
       </div>
     </template>
     <template v-else>
-      <div class="p-4 md:p-6 rounded-3xl bg-secondary-50">
+      <div class="">
         <div class="flex justify-between items-center mb-4">
-          <h2 class="text-black text-xl font-semibold ">
+          <h2 class="text-primary text-xl font-semibold ">
             {{ t('profile.orders') }}
           </h2>
-          <AppTabs
-            v-model="activeTab"
-            :content="false"
-            :items="tabs"
-          />
         </div>
         <div>
           <div
@@ -173,20 +160,24 @@ useIntersectionObserver(
               :key="`order-card-${order.id}`"
             />
             <template v-if="isLoading">
-              <OrdersCardSkeleton
+              <USkeleton
                 v-for="item in 4"
                 :key="`order-card-skeleton-${item}`"
+                class="h-50 w-full rounded-2xl"
               />
             </template>
           </div>
-          <div v-if="!orders.length && !isLoading">
+          <UContainer
+            v-if="!orders.length && !isLoading"
+            class="bg-white rounded-2xl py-14 flex justify-center"
+          >
             <UEmpty
               variant="naked"
               :icon="ProfileIconOrder"
               :title="t('profile.no_orders')"
               size="xl"
             />
-          </div>
+          </UContainer>
         </div>
       </div>
     </template>

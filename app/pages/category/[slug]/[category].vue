@@ -281,7 +281,7 @@ useIntersectionObserver(
       <!-- Desktop: Breadcrumbs & Title -->
       <UContainer class="hidden md:block">
         <AppBreadcrumbs :items="breadcrumbs" />
-        <div class="flex items-center justify-between mb-6 mt-4">
+        <div class="flex items-center justify-between mt-4">
           <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
             {{ category?.name[locale] || 'Products' }}
             <span class="text-[#8F8FA1] font-normal text-sm">
@@ -293,7 +293,7 @@ useIntersectionObserver(
 
       <!-- Desktop: Filter Bar - sticky -->
       <div
-        class="hidden md:block sticky top-[70px] z-40 bg-white transition-all duration-300"
+        class="hidden md:block sticky top-20 z-40 bg-secondary-300 transition-all duration-300"
         :class="{ 'shadow-lg': y > 150 }"
       >
         <UContainer class="py-3">
@@ -315,7 +315,7 @@ useIntersectionObserver(
       </div>
 
       <!-- Products Grid -->
-      <UContainer class="max-md:bg-white py-4 sm:py-6 md:py-0 max-md:rounded-2xl">
+      <UContainer class="mt-4 md:mt-6 py-4 sm:py-6 md:py-0 max-md:rounded-2xl">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
           <ProductCard
             v-for="product in products"

@@ -3,7 +3,10 @@ import type { Product } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
 import RateIcons from '~/components/Common/RateIcons.vue'
 import type { IProductReview } from '~/types/review.types'
+import { useAvatarChecker } from '#imports'
+import type { IAvatar } from '~/types/common.types'
 
+const { checkAvatar } = useAvatarChecker()
 const localePath = useLocalePath()
 const { t } = useI18n()
 const props = defineProps<{
@@ -27,8 +30,6 @@ const getReview = async () => {
     data.forEach((review) => {
       images.value = [...images.value, ...review.images]
     })
-  } catch (e) {
-
   } finally {
     isLoading.value = false
   }
@@ -46,7 +47,7 @@ const getReview = async () => {
         <span class="text-2xl font-medium">{{ product.rating.slice(0, -1) }}</span>
         <UIcon
           name="i-heroicons-star-solid"
-          class="w-5 h-5 text-black dark:text-white"
+          class="w-5 h-5 text-primary dark:text-white"
         />
       </div>
       <div class="mb-0.5">
@@ -82,7 +83,9 @@ const getReview = async () => {
         >
           <div class="flex gap-3 mb-3">
             <UAvatar
-              :alt="item.user.avatar"
+              :src="checkAvatar(item.user.avatar as IAvatar)"
+              :alt="item.user.name"
+              icon="i-heroicons-solid-user"
               size="xl"
             />
             <div>
@@ -114,7 +117,7 @@ const getReview = async () => {
           class="rounded-2xl h-12 px-6"
           :variant="'soft'"
           size="xl"
-          color="neutral"
+
           :to="localePath(`/products/${props.product.id}/review`)"
           :label="t('product.show_all_reviews')"
         />

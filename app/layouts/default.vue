@@ -5,14 +5,14 @@ const showHeader = computed(() => route.meta.layoutProps?.showMobileHeader ?? tr
 </script>
 
 <template>
-  <div class="flex flex-col max-md:min-h-dvh max-md:bg-gray-50">
+  <div class="flex flex-col max-md:min-h-dvh bg-secondary-300">
     <LayoutHeader :class="{ 'max-md:hidden!': !showHeader }" />
-    <div
+    <main
       class="max-md:grow h-full md:min-h-dvh "
-      :class="{ 'max-md:pb-16': showNavigation }"
+      :class="{ 'max-md:pb-[71px]': showNavigation }"
     >
       <slot />
-    </div>
+    </main>
     <div>
       <LayoutFooter class="max-md:hidden" />
       <LayoutMobileNavigation

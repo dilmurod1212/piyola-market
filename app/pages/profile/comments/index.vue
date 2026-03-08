@@ -3,11 +3,12 @@ import type { TabsItem } from '@nuxt/ui'
 import CommentModal from '~/components/Comment/CommentModal.vue'
 import { ReviewService } from '~/services/review.api'
 import type { IReviewProduct, IReviewResponse } from '~/types/review.types'
-import { useIntersectionObserver, useWindowSize } from '@vueuse/core'
+import { useIntersectionObserver } from '@vueuse/core'
+import { useDevice } from '#imports'
 
 type Tabs = 'pending' | 'rated'
 
-const { width } = useWindowSize({ initialWidth: 400 })
+const { isMobile } = useDevice()
 const route = useRoute()
 const router = useRouter()
 const overlay = useOverlay()
@@ -34,7 +35,6 @@ const loadMoreTarget = ref<HTMLElement | null>(null)
 const total = ref(0)
 const lastPage = ref(1)
 const page = ref(1)
-const isMobile = computed(() => width.value < 768)
 
 definePageMeta({
   middleware: ['checker'],
@@ -71,7 +71,6 @@ const getComments = async (isLoadMore?: boolean | undefined) => {
       total.value = totalItems
       lastPage.value = last_page
     }
-  } catch (e) {
   } finally {
     isLoading.value = false
   }
@@ -118,12 +117,12 @@ useIntersectionObserver(
             v-model="activeTab"
             :content="false"
             :items="tabs"
-            :ui="{ trigger: 'flex-1 sm:min-w-30 data-[state=active]:text-neutral-900!' }"
+            :ui="{ trigger: 'flex-1 sm:min-w-30 data-[state=active]:text-neutral-900!', indicator: 'bg-secondary-300 rounded-full', list: 'bg-white! rounded-full' }"
           />
         </template>
       </MobilePageHeader>
       <div>
-        <div
+        <UContainer
           class="flex flex-col gap-2 pb-2"
         >
           <template v-if="activeTab === 'pending'">
@@ -142,38 +141,42 @@ useIntersectionObserver(
           </template>
 
           <template v-if="isLoading">
-            <UContainer
+            <div
               v-for="item in 4"
               :key="`order-card-skeleton-${item}`"
-              class="bg-white py-4 rounded-2xl"
             >
               <OrdersCardSkeleton
                 class="h-40 rounded-[20px]"
               />
-            </UContainer>
+            </div>
           </template>
-        </div>
-        <div
+        </UContainer>
+        <UContainer
           v-if="!myReview.length && !pendingReview.length && !isLoading"
-          class=" bg-white rounded-2xl py-14 flex justify-center"
         >
-          <UEmpty
-            variant="naked"
-            size="xl"
-            icon="i-heroicons-solid-chat-bubble-left-right"
-            :title="$t('profile.no_reviews')"
-          />
-        </div>
+          <div class=" bg-white rounded-2xl py-14 flex justify-center">
+            <UEmpty
+              variant="naked"
+              size="xl"
+              icon="i-heroicons-solid-chat-bubble-left-right"
+              :title="$t('profile.no_reviews')"
+            />
+          </div>
+        </UContainer>
       </div>
     </template>
     <template v-else>
-      <div class=" p-4 md:p-6 rounded-3xl bg-secondary-50">
+      <div class="">
         <div class="flex justify-between items-center mb-4">
-          <h1 class="text-black text-xl font-semibold ">
+          <h1 class="text-primary text-xl font-semibold ">
             {{ $t('profile.comments') }}
           </h1>
           <AppTabs
             v-model="activeTab"
+            :ui="{
+              indicator: 'rounded-lg bg-secondary-300',
+              list: 'rounded-xl bg-white'
+            }"
             :content="false"
             :items="tabs"
           />
@@ -218,7 +221,10 @@ useIntersectionObserver(
               </template>
             </div>
           </div>
-          <div v-if="!pendingReview.length && !myReview.length && !isLoading">
+          <div
+            v-if="!pendingReview.length && !myReview.length && !isLoading"
+            class="bg-white rounded-2xl py-14 flex justify-center"
+          >
             <UEmpty
               variant="naked"
               size="xl"

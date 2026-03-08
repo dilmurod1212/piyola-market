@@ -48,10 +48,12 @@ const close = () => {
   isOpenSearch.value = false
   searchQuery.value = ''
   results.value = null
+  document.body.style.overflow = ''
+  window.removeEventListener('keydown', onEsc)
 }
 
 let timeout: ReturnType<typeof setTimeout>
-watch(searchQuery, (val) => {
+watch(searchQuery, () => {
   clearTimeout(timeout)
   timeout = setTimeout(() => {
     handleSearch()
@@ -63,8 +65,9 @@ provide('search', { results, close, searchQuery, loading })
 
 <template>
   <div>
-    <div
-      class="h-12 rounded-[20px] bg-gray-50 text-gray flex-center cursor-pointer gap-3"
+    <AppGlassCard
+      :show-bg="false"
+      class="h-12 rounded-[20px] text-gray bg-white! flex-center cursor-pointer gap-3"
       @click="isOpenSearch = true"
     >
       <UIcon
@@ -74,7 +77,7 @@ provide('search', { results, close, searchQuery, loading })
       <span>
         {{ t('search.search_in_tima') }}
       </span>
-    </div>
+    </AppGlassCard>
     <Transition name="search-overlay">
       <div
         v-if="isOpenSearch"
@@ -110,6 +113,7 @@ provide('search', { results, close, searchQuery, loading })
         >
           <CommonSearchBody
             class="size-full"
+            @close="close"
           />
         </UContainer>
       </div>

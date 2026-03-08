@@ -25,7 +25,7 @@ const openAvatarModal = () => {
 <template>
   <UContainer
     v-bind="$attrs"
-    class="bg-white rounded-b-2xl py-3"
+    class="bg-white rounded-2xl py-3"
   >
     <UUser
       class=""

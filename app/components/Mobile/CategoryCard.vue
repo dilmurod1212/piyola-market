@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { useWindowSize } from '@vueuse/core'
+
 interface Props {
   name: string
   image: string
   slug: string
 }
 
+const { width } = useWindowSize({ initialWidth: 400 })
+const isMobile = computed(() => width.value < 768)
 defineProps<Props>()
 
 const localePath = useLocalePath()
@@ -13,18 +17,21 @@ const localePath = useLocalePath()
 <template>
   <NuxtLinkLocale
     :to="localePath(`/category/${slug}`)"
-    class="group block"
+    class="group/item block rounded-[20px] bg-white p-4 pt-3 md:p-5 h-[110px] md:h-[164px] relative overflow-hidden"
   >
-    <div class="w-full overflow-hidden rounded-xl">
+    <!-- Image -->
+    <h3 class="relative z-20 font-medium md:font-semibold group-hover/item:font-bold group-hover/item:underline  text-sm md:text-base leading-6 text-neutral-900 dark:text-white group-hover/item:text-primary-500 transition-all duration-300">
+      {{ name }}
+    </h3>
+    <div
+      :class="[isMobile && 'max-h-[100px] w-auto']"
+      class=" w-full h-full flex-center transition-colors  duration-300 absolute bottom-0 right-0 translate-1/4"
+    >
       <NuxtImg
         :src="image"
         :alt="name"
-        class="w-full object-contain bg-gray-50  transition-transform duration-300 group-hover:scale-110"
-        loading="lazy"
+        class="w-full h-full aspect-square object-contain transform transition-transform duration-500 group-hover/item:scale-110"
       />
     </div>
-    <h3 class="text-sm md:text-base lg:text-xl text-center md:mt-3 lg:mt-4 font-medium group-hover:font-bold group-hover:underline transition-all duration-200">
-      {{ name }}
-    </h3>
   </NuxtLinkLocale>
 </template>

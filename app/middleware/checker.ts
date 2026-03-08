@@ -5,8 +5,10 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   const breakpoints = useBreakpoints(breakpointsTailwind)
   const isSmaller = breakpoints.smallerOrEqual('md')
   const authStore = useAuthStore()
+  const localePath = useLocalePath()
+
   if (!authStore.user) {
-    if (isSmaller && to.path === '/profile') {
+    if (isSmaller.value && to.path === localePath('/profile')) {
       return true
     } else authStore.openModal()
   }

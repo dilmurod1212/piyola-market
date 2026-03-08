@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
 import * as z from 'zod'
-import { useWindowSize } from '@vueuse/core'
 import { CommonService } from '~/services/common.api'
 import type { District, Region } from '~/types/common.types'
 import type { IAddress } from '~/types/other.types'
@@ -16,9 +15,8 @@ const { t, locale } = useI18n()
 const toast = useToast()
 const localePath = useLocalePath()
 
+const { isMobile } = useDevice()
 type Schema = z.output<typeof schema>
-const { width } = useWindowSize({ initialWidth: 400 })
-const isMobile = computed(() => width.value < 768)
 const addressList = ref<IAddress[]>([])
 const isOpen = ref(false)
 const isOpenConfirm = ref(false)
@@ -162,8 +160,6 @@ const editAddress = async () => {
     })
     getAddressList()
     isOpen.value = false
-  } catch (e) {
-    console.error(e)
   } finally {
     isLoading.value = false
   }
@@ -190,14 +186,12 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     })
     getAddressList()
     isOpen.value = false
-  } catch (e) {
-    console.error(e)
   } finally {
     isLoading.value = false
   }
 }
 const openCreateModal = () => {
-  if (isMobile.value) navigateTo('/profile/address')
+  if (isMobile.value) navigateTo(localePath('/profile/address'))
   else {
     clearData()
     isOpen.value = true
@@ -216,7 +210,7 @@ const openCreateModal = () => {
         class="rounded-xl px-4"
         size="xl"
         :variant="'soft'"
-        color="neutral"
+
         :label="t('profile.add_new_address')"
         @click="isOpen = true"
       />
@@ -300,7 +294,6 @@ const openCreateModal = () => {
         class="rounded-2xl h-12 px-6"
         size="xl"
         :block="isMobile"
-        color="neutral"
         :label="t('profile.add_new_address')"
         @click="openCreateModal"
       />

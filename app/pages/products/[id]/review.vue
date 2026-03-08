@@ -4,7 +4,10 @@ import { useIntersectionObserver, useWindowSize } from '@vueuse/core'
 import { ProductService } from '~/services/product.api'
 import type { IProductReview } from '~/types/review.types'
 import isToday from 'dayjs/plugin/isToday'
+import type { IAvatar } from '~/types/common.types'
+import { useAvatarChecker } from '#imports'
 
+const { checkAvatar } = useAvatarChecker()
 const route = useRoute()
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -62,8 +65,6 @@ const getReview = async (isLoadMore?: boolean | undefined) => {
     })
     total.value = totalItems
     lastPage.value = last_page
-  } catch (e) {
-
   } finally {
     isLoading.value = false
   }
@@ -160,7 +161,7 @@ useIntersectionObserver(
         <div class="flex justify-between items-start mb-4">
           <div class="flex items-center gap-4">
             <UAvatar
-              :src="review.user.avatar"
+              :src="checkAvatar(review.user.avatar as IAvatar)"
               icon="i-heroicons-solid-user"
               size="3xl"
               :ui="{ icon: 'text-gray-400' }"

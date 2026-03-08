@@ -53,6 +53,8 @@ onMounted(() => {
 
     <button
       v-if="isOverflowing"
+      name="read_more"
+      aria-label="read_more"
       class="inline-flex items-center gap-1 text-sm font-medium text-neutral-900"
       @click="emit('read-more')"
     >

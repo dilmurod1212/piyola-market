@@ -1,34 +1,33 @@
 <script setup lang="ts">
-import { IconBasket, IconCategory, IconHome, IconProfile } from '#components'
-
 const { t } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
+const cartStore = useCartStore()
 
 const navItems = computed(() => ([
   {
     key: 'home',
     label: t('header.home'),
-    icon: IconHome,
+    icon: 'i-heroicons-solid-home',
     to: '/'
   },
   {
     key: 'category',
-    label: t('search.categories'),
-    icon: IconCategory,
+    label: t('footer.catalogsTitle'),
+    icon: 'i-heroicons-solid-rectangle-stack',
     to: '/category'
   },
   {
     key: 'basket',
     label: t('header.orders'),
-    icon: IconBasket,
-    to: '/cart'
-    // badge: 3 // optional: cart items count
+    icon: 'i-heroicons-solid-shopping-bag',
+    to: '/cart',
+    count: cartStore.count
   },
   {
     key: 'profile',
     label: t('header.profile'),
-    icon: IconProfile,
+    icon: 'i-heroicons-solid-user',
     to: '/profile'
   }
 ]))
@@ -42,38 +41,43 @@ const isActive = (item: typeof navItems.value[0]) => {
 </script>
 
 <template>
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white  border-t border-neutral-200  pb-safe ">
-    <div class="flex items-center justify-around h-16">
+  <UContainer class="fixed bottom-4 left-0 right-0 z-40   pb-safe max-h-15">
+    <AppGlassCard
+      rounded
+      class="flex items-center justify-between p-1! bg-white/70 backdrop-blur-sm"
+    >
       <NuxtLinkLocale
         v-for="item in navItems"
         :key="item.key"
         :to="item.to && localePath(item.to)"
-        class="relative flex flex-col items-center justify-center gap-1 flex-1 h-full transition-colors"
+        class="relative flex flex-col items-center justify-center p-1.5 flex-1 h-full transition-colors"
         :class="[
           isActive(item)
-            ? 'text-primary-500'
-            : 'text-neutral-500 dark:text-neutral-400 active:text-primary-500'
+            ? 'bg-[#EDEDED] rounded-full text-primary font-semibold'
+            : 'text-gray font-medium'
         ]"
       >
-        <!-- Icon -->
-        <component
-          :is="item.icon"
-          class="text-xl"
-        />
+        <div class="relative inline-flex">
+          <!-- Icon -->
+          <UIcon
+            :name="item.icon"
+            class="h-5 w-5"
+          />
+          <span
+            v-if="item?.count"
+            class="absolute right-0 top-0 translate-x-1/2 -translate-y-1/2 border border-white text-[10px] flex-center text-white inline-block w-4 h-4   bg-red-500  rounded-full"
+          >
+            {{ item.count }}
+          </span>
+        </div>
 
         <!-- Label -->
-        <span class="text-[10px] font-medium">
+        <span class="text-xs font-medium text-center">
           {{ item.label }}
         </span>
-
-        <!-- Active Indicator -->
-        <span
-          v-if="isActive(item)"
-          class="absolute bottom-0 w-12 h-1 bg-primary-500 rounded-t-full"
-        />
       </NuxtLinkLocale>
-    </div>
-  </nav>
+    </AppGlassCard>
+  </UContainer>
 </template>
 
 <style scoped>

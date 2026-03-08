@@ -2,10 +2,11 @@ import type { IOrderCreateResponse, IOrderDetail, IPromoCode, OrderPayload } fro
 import type { IApiResponse } from '~/types/common.types'
 
 export const OrderService = {
-  createOrder(payload: OrderPayload) {
+  createOrder(payload: OrderPayload, query?: any) {
     return useApi<IOrderCreateResponse>('/v1/_c/orders', {
       method: 'POST',
-      body: payload
+      body: payload,
+      params: query
     })
   },
   createContract(payload: { order_id: number, callback: string }) {
@@ -28,7 +29,7 @@ export const OrderService = {
       body: payload
     })
   },
-  checkPromoCode(payload: { code: string, amount: number }) {
+  checkPromoCode(payload: { code: string | null, amount: number }) {
     return useApi<IPromoCode>('/v1/promo-codes/check', {
       method: 'POST',
       body: payload

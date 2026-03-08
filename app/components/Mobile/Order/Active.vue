@@ -30,7 +30,7 @@ const status = computed(() => ({
   <UContainer>
     <div
       v-if="isLoading && !order"
-      class="bg-white rounded-2xl"
+      class="bg-white rounded-[20px]"
     >
       <USkeleton class="w-full h-20 rounded-2xl" />
     </div>

@@ -125,6 +125,8 @@ watch([priceMin, priceMax], () => {
               />
               <button
                 v-if="parent.children?.length"
+                name="toggle button"
+                aria-label="toggle button"
                 class="p-1 text-neutral-400 hover:text-primary-500 transition-colors"
                 @click="toggleParent(parent.id)"
               >

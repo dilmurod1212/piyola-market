@@ -10,7 +10,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', sku: ProductSku): void
 }>()
 
-const { locale, t } = useI18n()
+const { locale } = useI18n()
+const router = useRouter()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 
 // --- 1. Structure Definitions ---
@@ -73,6 +74,9 @@ watch(() => props.modelValue, (newSku) => {
 }, { immediate: true })
 
 // --- 3. Computing Availability & SKU Resolution ---
+const setSkuId = (skuId: number): void => {
+  router.replace({ query: { skuId } })
+}
 
 const getSkuForAttributes = (attrs: Record<number, number>) => {
   return props.product.skus?.find((sku) => {
@@ -99,9 +103,11 @@ const selectValue = (attrId: number, valueId: number) => {
   selections[attrId] = valueId
 
   const exactMatch = getSkuForAttributes(selections)
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 
   if (exactMatch) {
     emit('update:modelValue', exactMatch)
+    setSkuId(exactMatch.id)
   } else {
     const sibling = props.product.skus?.find(sku =>
       sku.attributes?.some(a => a.attribute_id === attrId && a.attribute_item_id === valueId)
@@ -111,6 +117,7 @@ const selectValue = (attrId: number, valueId: number) => {
         selections[a.attribute_id] = a.attribute_item_id
       })
       emit('update:modelValue', sibling)
+      setSkuId(sibling.id)
     }
   }
 }
@@ -145,6 +152,8 @@ const getValueImage = (attrId: number, valueId: number) => {
         <button
           v-for="val in attr.values"
           :key="val.id"
+          :name="getLoc(val.name)"
+          :aria-label="getLoc(val.name)"
           :disabled="!isValueAvailable(attr.id, val.id)"
           class="transition-all duration-200"
           :class="[

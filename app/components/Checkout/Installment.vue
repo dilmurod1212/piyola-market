@@ -55,7 +55,7 @@ const selectDuration = (val: number) => {
         <span class="text-gray">
           {{ t('checkout.monthly_payment') }}
         </span>
-        <span class="text-black font-medium">
+        <span class="text-primary font-medium">
           {{ formatPrice(monthlyPayment) }} {{ t('common.sum') }}
           <span class="text-gray">
             × {{ duration }} {{ t('common.month') }}
@@ -79,12 +79,14 @@ const selectDuration = (val: number) => {
         <button
           v-for="d in durations"
           :key="d"
+          :name="`installment-duration-${d}`"
+          :aria-label="`installment-duration-${d}`"
           type="button"
           class="py-2 px-4 rounded-[40px] leading-4 font-medium transition-all duration-200"
           :class="[
             duration === d
-              ? 'bg-black text-white'
-              : 'bg-[#F8F8F8] text-black hover:bg-neutral-100'
+              ? 'bg-primary text-white'
+              : 'bg-[#F8F8F8] text-primary hover:bg-neutral-100'
           ]"
           @click="selectDuration(d)"
         >

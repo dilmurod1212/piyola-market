@@ -3,6 +3,7 @@ import type { Product } from '~/types/product.types'
 import { defineStore } from 'pinia'
 import { CommonService } from '~/services/common.api'
 import { ProductService } from '~/services/product.api'
+import type { IAvatars } from '~/types/common.types'
 
 export const useCommonStore = defineStore('common', () => {
   const banners = ref<Banner[]>([])
@@ -10,7 +11,7 @@ export const useCommonStore = defineStore('common', () => {
   const brands = ref<Brand[]>([])
   const favorites = ref<Product[]>([])
   const loadingUrl = ref<Set<string>>(new Set())
-  const avatars = ref({
+  const avatars = ref<IAvatars>({
     dove: '/avatars/Dove.png',
     panda: '/avatars/Panda.png',
     eagle: '/avatars/Eagle.png',
@@ -23,7 +24,6 @@ export const useCommonStore = defineStore('common', () => {
     collision: '/avatars/Collision.png',
     fire: '/avatars/Fire.png'
   })
-
   const reviewImages = ref<Map<string, string>>(new Map())
   const bannersLoading = ref(true)
   const categoriesLoading = ref(true)
@@ -43,7 +43,6 @@ export const useCommonStore = defineStore('common', () => {
       if (data) {
         banners.value = data
       }
-    } catch (error) {
     } finally {
       bannersLoading.value = false
     }
@@ -57,10 +56,10 @@ export const useCommonStore = defineStore('common', () => {
     categoriesLoading.value = true
     try {
       const data = await CommonService.getCategories({ limit: 6, tree: true })
+
       if (data) {
-        categories.value = data
+        categories.value = data.filter(category => category?.is_active)
       }
-    } catch (error) {
     } finally {
       categoriesLoading.value = false
     }

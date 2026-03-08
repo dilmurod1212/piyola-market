@@ -137,24 +137,15 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="bg-gray-50 max-md:min-h-dvh flex flex-col">
+  <div class=" max-md:min-h-dvh flex flex-col pb-4">
     <MobilePageHeader
       :title="t('common.edit_information')"
-    >
-      <template #left>
-        <UButton
-          icon="i-lucide-arrow-left"
-          size="xl"
-          class="rounded-full bg-muted"
-          variant="ghost"
-          :to="localePath('/profile/info')"
-        />
-      </template>
-    </MobilePageHeader>
-    <div class="p-4 rounded-3xl bg-secondary-50 h-full grow flex flex-col justify-between">
-      <div>
+      left-btn-url="/profile/info"
+    />
+    <UContainer class="flex flex-col h-full justify-between grow">
+      <div class="p-4 rounded-3xl bg-white ">
         <div class="mb-4">
-          <h2 class="text-black text-xl font-bold">
+          <h2 class="text-primary text-xl font-bold">
             {{ $t('profile.info_title') }}
           </h2>
         </div>
@@ -187,7 +178,7 @@ onMounted(() => {
               >
                 <UTabs
                   v-model="activeTab"
-                  color="neutral"
+
                   :content="false"
                   :items="tabs"
                   size="xl"
@@ -237,6 +228,7 @@ onMounted(() => {
           </div>
         </UForm>
       </div>
+
       <div class="flex justify-end mt-4 w-full">
         <AppButton
           type="submit"
@@ -246,6 +238,6 @@ onMounted(() => {
           @click="checkoutForm?.submit()"
         />
       </div>
-    </div>
+    </UContainer>
   </div>
 </template>

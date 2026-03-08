@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { formatPhone } from '~/utils'
-import { computed } from '#imports'
-import { useWindowSize } from '@vueuse/core'
+import { computed, useDevice } from '#imports'
 import { ProfileFormModal } from '#components'
 
 const { t } = useI18n()
@@ -9,8 +8,7 @@ const authStore = useAuthStore()
 const localePath = useLocalePath()
 const overlay = useOverlay()
 
-const { width } = useWindowSize({ initialWidth: 400 })
-const isMobile = computed(() => width.value < 768)
+const { isMobile } = useDevice()
 const user = computed(() => authStore.user)
 
 const genders = computed(() => ({
@@ -67,20 +65,10 @@ const openFormModal = () => {
   <div class="max-md:min-h-dvh flex flex-col max-md:pb-2">
     <template v-if="isMobile">
       <MobilePageHeader
-
+        left-btn-url="/profile"
         :title="t('profile.info_title')"
-      >
-        <template #left>
-          <UButton
-            icon="i-lucide-arrow-left"
-            size="xl"
-            class="rounded-full bg-muted"
-            variant="ghost"
-            :to="localePath('/profile')"
-          />
-        </template>
-      </MobilePageHeader>
-      <div>
+      />
+      <UContainer>
         <LazyMobileProfileUserHeader
           orientation="vertical"
           class="rounded-2xl py-4 sm:py-6"
@@ -104,10 +92,10 @@ const openFormModal = () => {
               :key="`user-info-${item.label}`"
               class="flex"
             >
-              <span class="text-gray flex-1 font-normal  shrink-0">
+              <span class="text-gray flex-1 font-normal  shrink-0 text-pretty">
                 {{ item.label }}
               </span>
-              <span class="flex-1 shrink-0">
+              <span class="flex-1 shrink-0 wrap-anywhere">
                 {{ item.value }}
               </span>
             </div>
@@ -116,14 +104,14 @@ const openFormModal = () => {
         <UContainer class="rounded-2xl py-4 sm:py-6 bg-white mt-2">
           <ProfileInfoAddress />
         </UContainer>
-      </div>
+      </UContainer>
     </template>
     <template v-else>
       <div
         class=" p-4 md:p-6 rounded-3xl bg-secondary-50"
       >
         <div class="mb-4 flex-center-between">
-          <h2 class="text-black text-xl font-bold">
+          <h2 class="text-primary text-xl font-bold">
             {{ $t('profile.info_title') }}
           </h2>
           <AppButton

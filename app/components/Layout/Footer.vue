@@ -31,14 +31,14 @@ const socialLinks = [
   { icon: 'i-simple-icons-youtube', to: 'https://www.youtube.com/@TimaUzbekistan' },
   { icon: 'i-simple-icons-linkedin', to: 'https://www.linkedin.com/company/timatim/' }
 ]
+
+onMounted(() => {
+  store.fetchCategories()
+})
 </script>
 
 <template>
-  <footer class="relative bg-[#010101] text-white pt-20 pb-10 overflow-hidden">
-    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-      <span class="font-bold text-[30vw] text-white/2 select-none">tima</span>
-    </div>
-
+  <footer class="relative bg-primary text-white pt-20 pb-10 overflow-hidden">
     <UContainer class="relative z-10">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>
@@ -52,7 +52,7 @@ const socialLinks = [
             >
               <NuxtLinkLocale
                 :to="item.to"
-                class="text-neutral-400 hover:text-white"
+                class="text-white hover:underline"
               >
                 {{ $t(item.label) }}
               </NuxtLinkLocale>
@@ -71,7 +71,7 @@ const socialLinks = [
             >
               <NuxtLinkLocale
                 :to="item.to"
-                class="text-neutral-400 hover:text-white"
+                class="text-white hover:underline"
               >
                 {{ $t(item.label) }}
               </NuxtLinkLocale>
@@ -90,7 +90,7 @@ const socialLinks = [
             >
               <NuxtLinkLocale
                 :to="item.to"
-                class="text-neutral-400 hover:text-white"
+                class="text-white hover:underline"
               >
                 {{ $t(item.label) }}
               </NuxtLinkLocale>
@@ -104,18 +104,18 @@ const socialLinks = [
           </h3>
 
           <div class="flex gap-3 mb-8">
-            <NuxtLink
+            <AppSocialButton
               v-for="social in socialLinks"
               :key="social.icon"
+              rounded
+              class="rounded-full! h-10 w-10 flex-center"
               :to="social.to"
-              target="_blank"
-              class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20"
             >
               <UIcon
                 :name="social.icon"
                 class="w-5 h-5 text-white"
               />
-            </NuxtLink>
+            </AppSocialButton>
           </div>
 
           <div class="font-bold text-[20px] md:text-[24px]">

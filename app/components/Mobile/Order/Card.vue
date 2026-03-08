@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { IOrderCreateResponse } from '~/types/order.types'
 import { formatAmount } from '~/utils'
-import type { CheckoutPayload } from '~/types/cart.types'
 
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
@@ -12,20 +11,14 @@ interface Props {
 }
 const props = defineProps<Props>()
 
-const emit = defineEmits<{
-  (e: 'reorder'): void
-  (e: 'view-details'): void
-}>()
-
 const status = computed(() => ({
   title: props.order.status?.title_b2c[locale.value],
   color: props.order.status?.text_color,
   bgColor: props.order.status?.bg_color
 }))
 
-// Birinchi 2 ta mahsulot rasmi
 const productImages = computed(() => {
-  return props.order.items?.slice(0, 1).map(item => item.product?.product_images[0]) || []
+  return props.order.items?.slice(0, 3).map(item => item.sku.main_image) || []
 })
 const handleNavigate = (id: number) => {
   navigateTo({ query: { status: props.tab }, path: localePath(`/profile/orders/${id}`) })
@@ -35,7 +28,7 @@ const handleReorder = () => {
   const { saveCheckoutPayload, clearCheckoutPayload } = useCheckout()
   clearCheckoutPayload()
   saveCheckoutPayload({
-    items: props.order.items,
+    items: props.order.items.map(item => ({ ...item, product_sku: item.sku })),
     installment: {
       active: false,
       duration: null
@@ -46,13 +39,12 @@ const handleReorder = () => {
 </script>
 
 <template>
-  <UContainer class="bg-white rounded-2xl py-4 sm:py-6">
-    <!-- Header: Status, Date, Images -->
+  <div class="bg-white rounded-[20px] p-4 sm:p-6">
     <div class="flex justify-between items-start gap-4">
       <div class="flex flex-col gap-2 sm:gap-3">
         <div class="flex items-center gap-2 flex-wrap">
           <UBadge
-            variant="subtle"
+            :variant="status.bgColor ? 'solid' : 'outline'"
             class="rounded-full px-3 py-1 text-xs font-medium border-none"
             :style="{ color: status.color, backgroundColor: status.bgColor }"
           >
@@ -75,12 +67,12 @@ const handleReorder = () => {
       <!-- Product Images (stacked) -->
       </div>
       <div class="flex items-center shrink-0">
-        <NuxtImg
+        <AppImg
           v-for="(img, idx) in productImages"
           :key="idx"
           :src="img"
           alt="Product"
-          class="w-[66px] h-[88px] rounded-xl object-cover bg-secondary-200"
+          class="w-[66px] h-[88px] rounded-xl object-cover not-first:-ml-6 border-2 border-white bg-secondary-200"
         />
       </div>
     </div>
@@ -103,9 +95,10 @@ const handleReorder = () => {
       <AppButton
         v-if="tab === 'active'"
         :label="$t('common.order_details')"
+        color="gray"
         block
         @click="handleNavigate(order.id)"
       />
     </div>
-  </UContainer>
+  </div>
 </template>

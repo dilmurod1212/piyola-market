@@ -89,24 +89,29 @@ const openLogOutModal = () => {
   <div
     class="w-full"
   >
-    <div class="mb-3">
+    <UContainer class="py-3">
       <!-- Header -->
       <MobileProfileHeader
         v-if="!user"
+        class="rounded-[20px]!"
       />
 
       <!-- Authenticated User Header -->
       <MobileProfileUserHeader
         v-else
+        class="rounded-[20px]!"
       />
-    </div>
+    </UContainer>
 
     <!-- Menu Items -->
-    <div class="space-y-2">
-      <MobileOrderActive v-if="user" />
+    <MobileOrderActive
+      v-if="user"
+      class="mb-2"
+    />
+    <UContainer class="space-y-2">
       <UContainer
         v-if="user"
-        class="py-1 sm:py-2 bg-white rounded-2xl "
+        class="py-1 sm:py-2 bg-white rounded-[20px]"
       >
         <MobileProfileMenuItem
           v-for="item in userItems"
@@ -114,14 +119,14 @@ const openLogOutModal = () => {
           :item="item"
         />
       </UContainer>
-      <UContainer class="py-1 sm:py-2 bg-white rounded-2xl ">
+      <UContainer class="py-1 sm:py-2 bg-white rounded-[20px] ">
         <MobileProfileMenuItem
           v-for="item in menuItems"
           :key="`menu-items-${item.label}`"
           :item="item"
         />
       </UContainer>
-      <UContainer class="py-1 sm:py-2 bg-white rounded-2xl ">
+      <UContainer class="py-1 sm:py-2 bg-white rounded-[20px] ">
         <MobileProfileMenuItem
           v-for="item in options"
           :key="`menu-items-${item.label}`"
@@ -140,6 +145,6 @@ const openLogOutModal = () => {
           @click="openLogOutModal"
         />
       </UContainer>
-    </div>
+    </UContainer>
   </div>
 </template>

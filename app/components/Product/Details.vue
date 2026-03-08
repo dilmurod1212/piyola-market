@@ -41,6 +41,8 @@ onMounted(() => {
       <!-- Overlay button -->
       <div class="absolute inset-x-0 bottom-0 flex items-end justify-center pb-3">
         <button
+          name="see_more button"
+          aria-label="see_more button"
           class="bg-white text-neutral-900 px-8 py-3 rounded-full font-medium text-sm shadow-lg hover:bg-neutral-100 transition-colors cursor-pointer"
           @click="emit('open-specs')"
         >

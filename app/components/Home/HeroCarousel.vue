@@ -2,10 +2,7 @@
 import type { Banner } from '~/types/other.types'
 
 const commonStore = useCommonStore()
-
-withDefaults(defineProps<{ isMobile?: boolean }>(), {
-  isMobile: false
-})
+const { isMobile } = useDevice()
 
 const items = computed(() => {
   if (!commonStore.banners?.length) return []
@@ -31,16 +28,16 @@ onMounted(() => {
       <div
         v-for="i in 3"
         :key="i"
-        class="shrink-0 basis-[85%] md:basis-[70%] lg:basis-[50%] flex justify-center"
+        class="shrink-0 basis-[85%] md:basis-[70%] h-44 md:h-50 lg:h-55 lg:basis-[50%] flex justify-center"
       >
-        <div class="slider-item relative w-full rounded-[30px] overflow-hidden">
+        <div class="slider-item relative w-full h-80 rounded-[30px] overflow-hidden">
           <USkeleton class="absolute inset-0 w-full h-full" />
         </div>
       </div>
     </div>
 
     <div
-      v-else-if="items.length"
+      v-else
       class="relative group"
     >
       <UCarousel
@@ -62,12 +59,12 @@ onMounted(() => {
       >
         <NuxtLink
           :to="item.link"
-          class="slider-item relative w-full rounded-[30px] overflow-hidden block group/item"
+          class=" relative w-full rounded-[30px] overflow-hidden block group/item"
         >
-          <NuxtImg
+          <AppImg
             :src="item.src"
             :alt="'Slider Image ' + (index + 1)"
-            class="absolute inset-0 w-full h-full object-cover transform transition-transform duration-700 group-hover/item:scale-105"
+            class=" inset-0 w-full h-full transform transition-transform duration-700 group-hover/item:scale-105"
             draggable="false"
             preload
             fetchpriority="high"
@@ -76,20 +73,10 @@ onMounted(() => {
 
           <!-- Hover Overlay Effect -->
           <div
-            class="absolute inset-0 bg-black/0 group-hover/item:bg-black/10 transition-colors duration-300 pointer-events-none"
+            class="absolute inset-0 bg-primary/0 group-hover/item:bg-primary/10 transition-colors duration-300 pointer-events-none"
           />
         </NuxtLink>
       </UCarousel>
-
-      <!-- Custom Overlays/Masks (Sides) -->
-      <div
-        :class="['max-lg:hidden']"
-        class="absolute inset-y-0 left-0 w-[5%] md:w-[15%] bg-linear-to-r from-white/90 to-transparent pointer-events-none dark:from-neutral-900/90 rounded-l-[30px] z-10"
-      />
-      <div
-        :class="['max-lg:hidden']"
-        class="absolute inset-y-0 right-0 w-[5%] md:w-[15%] bg-linear-to-l from-white/90 to-transparent pointer-events-none dark:from-neutral-900/90 rounded-r-[30px] z-10"
-      />
     </div>
   </section>
 </template>
@@ -97,7 +84,7 @@ onMounted(() => {
 <style scoped>
 .slider-item {
   width: 100%;
-  padding-bottom: calc(253 / 610 * 100%);
+  //padding-bottom: calc(253 / 610 * 100%);
   position: relative;
   height: 0;
 }

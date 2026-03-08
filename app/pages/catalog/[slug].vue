@@ -305,8 +305,8 @@ useIntersectionObserver(
       <UContainer class="mb-4 hidden md:block">
         <AppBreadcrumbs :items="breadcrumbs" />
       </UContainer>
-      <UContainer class="hidden md:flex items-center justify-between mb-6">
-        <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
+      <UContainer class="hidden md:flex items-center justify-between">
+        <h1 class="text-2xl md:text-4xl font-bold">
           {{ category?.name[locale] || 'Products' }}
           <span class="text-[#8F8FA1] font-normal text-sm">
             {{ $t('product.showing', { current: products.length, total }) }}
@@ -314,7 +314,7 @@ useIntersectionObserver(
         </h1>
       </UContainer>
       <div
-        class="hidden md:block z-40 sticky bg-white dark:bg-neutral-900 top-[70px] -mx-4 px-4 md:mx-0 md:px-0 mb-6"
+        class="hidden md:block z-40 sticky bg-secondary-300 dark:bg-neutral-900 top-20 -mx-4 px-4 md:mx-0 md:px-0 mb-6"
         :class="{ 'shadow-lg': y > 150 }"
       >
         <UContainer>
@@ -334,7 +334,7 @@ useIntersectionObserver(
           />
         </UContainer>
       </div>
-      <UContainer class="bg-white py-4 sm:py-6 md:py-0 max-md:rounded-2xl grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
+      <UContainer class="mt-4 md:mt-6 py-4 sm:py-6 md:py-0 max-md:rounded-2xl grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
         <ProductCard
           v-for="product in products"
           :key="product.id"

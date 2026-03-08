@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Product, ProductSku } from '~/types/product.types'
 import { useI18n } from 'vue-i18n'
-import { formatAmount } from '~/utils'
 
 const props = defineProps<{
   product: Product
@@ -104,6 +103,8 @@ const openPreview = (index: number) => {
       <button
         v-for="(img, idx) in images"
         :key="idx"
+        :name="`image-button-${idx}`"
+        :aria-label="`image-button-${idx}`"
         class="relative shrink-0 w-[75px] h-[100px] rounded-xl overflow-hidden border-2 transition-all duration-300"
         :class="activeIndex === idx ? 'border-primary-500' : 'border-transparent hover:border-neutral-200'"
         @click="selectImage(idx)"
@@ -117,7 +118,7 @@ const openPreview = (index: number) => {
     </div>
 
     <!-- Main Carousel -->
-    <div class="flex-1 relative rounded-2xl bg-white dark:bg-neutral-800 group">
+    <div class="flex-1 relative rounded-2xl group">
       <UCarousel
         ref="carousel"
         v-slot="{ item, index }"
@@ -137,7 +138,7 @@ const openPreview = (index: number) => {
         <NuxtImg
           :src="item"
           :alt="(props.product.name as any)[locale]"
-          class="object-cover rounded-2xl"
+          class="object-cover rounded-2xl w-full"
           draggable="false"
           @click="openPreview(index)"
         />
@@ -149,17 +150,31 @@ const openPreview = (index: number) => {
           class="rounded-xl"
           size="lg"
           :ui="{ base: ` bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
-          :icon="badge.icon ? `i-heroicons-solid-${badge.icon}` : null"
+          :icon="badge.icon ? `i-lucide-${badge.icon}` : null"
           :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
         >
           {{ badge.name[locale] }}
         </UBadge>
+      </div>
+      <div class="absolute top-2 right-2 flex gap-2">
+        <AppGlassCard
+          glass
+          size="xs"
+          class="p-1! bg-black/5!"
+          rounded
+        >
+          <LazyAppFavoriteButton
+            hydrate-on-visible
+            :product="product"
+          />
+        </AppGlassCard>
       </div>
     </div>
     <!-- Media Preview -->
     <LazyProductMediapreview
       v-model:index="previewIndex"
       v-model:open="previewOpen"
+      hydrate-on-visible
       :product="product"
       :active-sku="activeSku?.images?.length && activeSku"
     />

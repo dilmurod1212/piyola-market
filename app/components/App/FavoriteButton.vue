@@ -25,6 +25,8 @@ const toggleFavorite = () => {
 
 <template>
   <button
+    name="Favorite button"
+    aria-label="Favorite button"
     class="relative w-8 h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110 active:scale-95"
     @click.stop.prevent="toggleFavorite"
   >

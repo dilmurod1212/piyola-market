@@ -9,6 +9,7 @@ const props = defineProps<{
 const isOpen = defineModel<boolean>('modelValue')
 const emit = defineEmits<{
   (e: 'select', plan: CalculationPeriod): void
+  (e: 'close'): void
 }>()
 
 const { t, locale } = useI18n()
@@ -21,7 +22,6 @@ const fetchPlans = async () => {
   try {
     const res = await ProductService.calculateProduct(props.amount)
     plans.value = res.calculations
-  } catch (error) {
   } finally {
     loading.value = false
   }
@@ -33,10 +33,10 @@ watch(() => props.amount, () => {
   }
 })
 
-watch(isOpen, (val) => {
+watch(() => isOpen.value, (val) => {
   if (val) {
     fetchPlans()
-  }
+  } else emit('close')
 })
 
 const selectPlan = (plan: CalculationPeriod) => {
@@ -61,7 +61,7 @@ const selectPlan = (plan: CalculationPeriod) => {
           {{ t('checkout.installment_plans') }}
         </h3>
         <UButton
-          color="neutral"
+
           variant="ghost"
           icon="i-heroicons-x-mark"
           class="rounded-full bg-[#F4F4F4]! dark:bg-neutral-800!"

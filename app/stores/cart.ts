@@ -4,10 +4,11 @@ import type { Product, ProductSku } from '~/types/product.types'
 import { CartService } from '~/services/cart.api'
 
 export const useCartStore = defineStore('cart', {
-  state: (): CartState & { isLoading: boolean, addLoading: boolean } => ({
+  state: (): CartState & { isLoading: boolean, addLoading: boolean, count: number } => ({
     items: [],
     isLoading: false,
-    addLoading: false
+    addLoading: false,
+    count: 0
   }),
 
   getters: {
@@ -26,7 +27,7 @@ export const useCartStore = defineStore('cart', {
         this.addLoading = true
         const res = await CartService.updateCart(sku.id, newQuantity)
         this.items = res?.items || []
-      } catch (err) {
+        this.count = res.items.length
       } finally {
         this.addLoading = false
       }
@@ -36,11 +37,8 @@ export const useCartStore = defineStore('cart', {
       const item = this.getItem(skuId)
       if (!item) return
 
-      try {
-        await CartService.deleteItem(item.id)
-        await this.fetchCart()
-      } catch (err) {
-      }
+      await CartService.deleteItem(item.id)
+      await this.fetchCart()
     },
 
     async updateQuantity(skuId: number, quantity: number, loadingUrl?: string) {
@@ -55,7 +53,6 @@ export const useCartStore = defineStore('cart', {
           common.loadingUrl.add(loadingUrl)
         const res = await CartService.updateCart(skuId, quantity)
         this.items = res?.items || []
-      } catch (err) {
       } finally {
         if (loadingUrl)
           common.loadingUrl.delete(loadingUrl)
@@ -67,6 +64,7 @@ export const useCartStore = defineStore('cart', {
       try {
         const res = await CartService.getCart() as CartResponse
         this.items = res?.items || []
+        this.count = res.items.length
       } catch (err) {
         this.items = []
       } finally {
@@ -76,6 +74,7 @@ export const useCartStore = defineStore('cart', {
 
     clearCart() {
       this.items = []
+      this.count = 0
     }
   }
 })

@@ -7,12 +7,22 @@ const { t } = useI18n()
 const toast = useToast()
 const authStore = useAuthStore()
 
-withDefaults(defineProps<{
+interface IActionName {
+  order: string
+  checkout: string
+}
+
+const props = withDefaults(defineProps<{
   isDrawer?: boolean
+  isCheckout?: boolean
+  phoneNumber?: string
+  accountResponse?: AuthResponse
 }>(), {
   isDrawer: false
 })
 
+const localePath = useLocalePath()
+const emits = defineEmits(['closed'])
 const inputRef = useTemplateRef('inputRef')
 const step = defineModel<'phone' | 'otp'>()
 const phone = ref('')
@@ -22,6 +32,11 @@ const loading = ref(false)
 const timer = ref(60)
 const timerInterval = ref<any>(null)
 const error = ref('')
+
+const pendingActions: IActionName = {
+  checkout: localePath('/checkout'),
+  order: localePath('/profile/orders')
+}
 
 const formattedPhone = computed(() => {
   const cleaned = phone.value.replace(/\D/g, '')
@@ -62,13 +77,6 @@ const handleSendOtp = async () => {
     step.value = 'otp'
     authStore.authPhone = fullPhone
     startTimer()
-  } catch (err: any) {
-    // error.value = err.data?.message || 'Xatolik yuz berdi'
-    // toast.add({
-    //   title: 'Xatolik',
-    //   description: error.value,
-    //   color: 'error'
-    // })
   } finally {
     loading.value = false
   }
@@ -85,19 +93,21 @@ const handleOtpInput = async (value: number[]) => {
       const response = await AuthService.login(authStore.authPhone, code)
       authStore.setToken(response.access_token)
       authStore.setUser(response.user)
-      authStore.closeModal()
+      if (!props.isCheckout)
+        authStore.closeModal()
     } else {
       const response = await AuthService.register(authStore.authPhone, code)
       authStore.setToken(response.access_token)
       authStore.setUser(response.user)
-      authStore.closeModal()
+      if (!props.isCheckout)
+        authStore.closeModal()
     }
 
-    if (authStore.pendingAction === 'checkout') {
+    if (authStore.pendingAction && Object.hasOwn(pendingActions, authStore.pendingAction)) {
+      navigateTo(pendingActions[authStore.pendingAction])
       authStore.pendingAction = null
-      navigateTo('/checkout')
     }
-
+    if (props.isCheckout) emits('closed')
     toast.add({
       title: t('auth.success_login'),
       color: 'success',
@@ -122,6 +132,11 @@ const resendOtp = () => {
 
 onMounted(() => {
   inputRef.value?.focus()
+  if (props.phoneNumber && props.accountResponse) {
+    phone.value = props.phoneNumber
+    hasAccountResponse.value = props.accountResponse
+    startTimer()
+  }
 })
 
 onUnmounted(() => {
@@ -210,7 +225,8 @@ onUnmounted(() => {
           v-model="otp"
           :ui="{ base: `${error && 'text-red-500!'} w-10 h-12 md:w-14 md:h-16 rounded-xl md:rounded-2xl text-xl font-bold bg-gray-50 focus:bg-white border border-transparent focus:border-black transition-all duration-300`, root: 'gap-3' }"
           variant="ghost"
-          type="number"
+          inputmode="numeric"
+          pattern="[0-9]*"
           size="lg"
           :length="4"
           otp
@@ -235,7 +251,6 @@ onUnmounted(() => {
           </p>
           <UButton
             v-else
-            variant="none"
             block
             class=" text-gray w-full  text-center"
             @click="resendOtp"

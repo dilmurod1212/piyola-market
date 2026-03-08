@@ -26,7 +26,7 @@ const isActive = computed(() => modelValue.value.length > 0)
       trailing-icon="i-heroicons-chevron-down-20-solid"
       class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
       :variant="isActive ? 'solid' : 'soft'"
-      color="neutral"
+      :class="{ 'bg-white!': !isActive }"
     />
     <template #content>
       <div class="p-4 w-64 max-h-64 overflow-y-auto">
@@ -59,7 +59,7 @@ const isActive = computed(() => modelValue.value.length > 0)
     trailing-icon="i-heroicons-chevron-down-20-solid"
     class="rounded-[12px] px-4 py-1 text-base leading-6 font-medium border-none shadow-none"
     :variant="isActive ? 'solid' : 'soft'"
-    color="neutral"
+    :class="{ 'bg-white!': !isActive }"
     @click="emit('open-mobile')"
   />
 </template>

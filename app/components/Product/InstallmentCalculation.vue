@@ -3,6 +3,8 @@ import type { CalculationPeriod, ProductCalculation, ProductSku } from '~/types/
 import { ProductService } from '~/services/product.api'
 import { useCartStore } from '~/stores/cart'
 
+import { priceFormatter } from '~/composables/usePriceFormatter'
+
 const cartStore = useCartStore()
 
 const props = defineProps<{
@@ -10,10 +12,11 @@ const props = defineProps<{
 }>()
 
 const { locale, t } = useI18n()
-
 const { selectedSku } = toRefs(props)
 const installmentPeriod = defineModel<number>('period')
 const calculations = defineModel<ProductCalculation | null>('calculations')
+
+const loading = ref<boolean>(false)
 
 const currentCalculation = computed(() => {
   return calculations.value?.calculations?.find((c: CalculationPeriod) => c.period === installmentPeriod.value)
@@ -74,11 +77,13 @@ const fetchCalculations = async () => {
   const { price } = currentPriceData.value
   if (price > 0) {
     try {
+      loading.value = true
       calculations.value = await ProductService.calculateProduct(price)
       if (calculations.value?.calculations?.length) {
-        installmentPeriod.value = calculations.value.calculations[0]?.period
+        installmentPeriod.value = calculations.value.calculations.at(-1)?.period
       }
-    } catch (err) {
+    } finally {
+      loading.value = false
     }
   }
 }
@@ -90,32 +95,38 @@ watch(() => currentPriceData.value.price, () => {
 </script>
 
 <template>
-  <UContainer
-    v-if="calculations?.calculations?.length"
-    class="max-md:bg-white max-md:py-4 md:p-0! rounded-2xl mt-2"
+  <div
+    class="bg-white flex max-md:flex-col md:justify-between gap-4 w-full"
   >
     <!-- Title -->
-    <h3 class="text-lg font-semibold ">
-      {{ $t('product.installment_payment') }} ({{ calculations?.provider?.name[locale] }})
-    </h3>
+    <div>
+      <p class="text-sm text-gray font-normal">
+        {{ $t('product.installment_payment') }} ({{ calculations?.provider?.name[locale] }})
+      </p>
 
-    <!-- Period Tabs -->
-    <div class="inline-flex my-2">
-      <AppTabs
-        v-model="installmentPeriod"
-        :items="tabItems"
-        :content="false"
-        :ui="{
-          list: 'bg-secondary-300 rounded-xl'
-        }"
-      />
+      <!-- Period Tabs -->
+      <div class="inline-flex mt-1 md:mt-2">
+        <CommonTab
+          v-model="installmentPeriod"
+          :items="tabItems"
+        />
+        <USkeleton
+          v-if="loading && !calculations?.calculations?.length"
+          class="w-32 rounded-lg h-10"
+        />
+      </div>
     </div>
+    <div class="flex flex-col md:items-end">
+      <p class="text-sm text-gray font-normal">
+        {{ t('order.installment_purchase') }}
+      </p>
+      <div class="flex items-end gap-3 mt-1 md:mt-4">
+        <span class="text-xl font-bold ">
+          {{ priceFormatter(monthlyPayment) }}
+        </span>
 
-    <!-- Monthly Payment -->
-    <p class="text-sm leading-5">
-      <span class="">{{ formatAmount(monthlyPayment) }} {{ $t('common.sum') }}</span>
-      <span class="text-muted"> x </span>
-      <span class="">{{ installmentPeriod }} {{ $t('common.month') }}</span>
-    </p>
-  </ucontainer>
+        <span>{{ t('common.sum') }}/{{ t('common.per_month') }}</span>
+      </div>
+    </div>
+  </div>
 </template>

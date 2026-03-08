@@ -50,6 +50,7 @@ const handlePromoCode = (event: Event) => {
   }, 300)
 }
 const checkPromoCode = async () => {
+  if (!promoCode.value) return
   try {
     loadingPromoCode.value = true
     const payload = {
@@ -57,7 +58,6 @@ const checkPromoCode = async () => {
       amount: props.totalPrice
     }
     promoData.value = await OrderService.checkPromoCode(payload)
-  } catch (e) {
   } finally {
     loadingPromoCode.value = false
   }
@@ -69,7 +69,7 @@ const clearPromo = () => {
 </script>
 
 <template>
-  <div class="p-4 sm:p-6 rounded-xl bg-white space-y-2 sm:space-y-3 md:space-y-4">
+  <div class="p-4 sm:p-6 rounded-2xl bg-white space-y-2 sm:space-y-3 md:space-y-4">
     <!-- Promo code (disabled) -->
     <UInput
       :value="promoCode"
@@ -84,7 +84,7 @@ const clearPromo = () => {
         #trailing
       >
         <UButton
-          color="neutral"
+
           variant="link"
           class="text-gray"
           size="sm"
@@ -112,7 +112,7 @@ const clearPromo = () => {
         class="flex justify-between text-gray"
       >
         <span>{{ t('checkout.discount') }}</span>
-        <span class="font-medium">
+        <span class="font-medium text-red-500">
           -{{ formatPrice(discount) }} {{ t('common.sum') }}
         </span>
       </div>

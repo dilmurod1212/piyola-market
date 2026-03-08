@@ -1,11 +1,16 @@
 <script setup lang="ts">
-defineProps<{
+import { string } from 'zod'
+
+const props = withDefaults(defineProps<{
   ui?: any
-}>()
+  addMinWidth?: string | boolean
+}>(), {
+  addMinWidth: 'sm:min-w-30'
+})
 const uiOptions = {
-  trigger: 'sm:min-w-30 data-[state=active]:text-neutral-900!',
+  trigger: `data-[state=active]:text-primary! ${props.addMinWidth ? props.addMinWidth : ''}`,
   indicator: 'rounded-lg bg-white',
-  list: 'rounded-xl bg-muted'
+  list: 'rounded-xl  bg-secondary-300'
 }
 </script>
 

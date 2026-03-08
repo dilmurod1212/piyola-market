@@ -20,8 +20,18 @@ export function formatAmount(number: number | string) {
 
   return cleanNumber.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 }
+export function remove998Prefix(phone: string | number | undefined): string {
+  if (!phone) return ''
+  const phoneStr = String(phone)
 
-export function formatPhone(phone: string | number): string {
+  if (phoneStr.startsWith('998')) {
+    return phoneStr.slice(3)
+  }
+
+  return phoneStr
+}
+export function formatPhone(phone: string | undefined): string {
+  if (!phone) return ''
   const digits = String(phone).replace(/\D/g, '')
 
   // 998 bilan boshlansa

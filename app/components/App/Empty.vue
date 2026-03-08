@@ -8,7 +8,13 @@ const isSmaller = breakpoints.smallerOrEqual('sm')
 defineProps<{
   title?: string
   description?: string
+  type?: 'product' | 'basket'
 }>()
+
+const shapes = {
+  product: '/shape/empty-product.svg',
+  basket: '/shape/empty-basket.svg'
+}
 </script>
 
 <template>
@@ -18,7 +24,7 @@ defineProps<{
     <div class="w-full">
       <NuxtImg
         class="w-full max-w-[250px] mx-auto mb-4"
-        src="/shape/empty-product.svg"
+        :src="shapes[type] || '/shape/empty-product.svg'"
         alt="Empty favorites"
       />
     </div>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { IGlobalSearchItem, IGlobalSearchResult } from '~/types/product.types'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const router = useRouter()
 const localePath = useLocalePath()
+
+const emit = defineEmits(['close'])
 
 const { results, close, searchQuery, loading } = inject('search', {
   results: ref<IGlobalSearchResult | null>(null),
@@ -29,6 +31,10 @@ const hasResults = computed(() => {
     || results.value.products?.length > 0
   )
 })
+const goToCategory = () => {
+  navigateTo(localePath('/category'))
+  emit('close')
+}
 </script>
 
 <template>
@@ -51,9 +57,19 @@ const hasResults = computed(() => {
       <!-- No Results -->
       <div
         v-else-if="!hasResults && results"
-        class="text-center py-8 text-neutral-500 size-full flex justify-center items-center"
+        class="text-center py-8 text-neutral-500 size-full flex flex-col justify-center items-center"
       >
-        {{ $t('search.no_results') }}
+        <h3 class="text-lg font-semibold">
+          {{ t('search.nothing_found') }}
+        </h3>
+        <p class="font-normal mt-2 mb-3">
+          {{ t('search.try_different_query') }}
+        </p>
+        <AppButton
+          :label="t('footer.catalogsTitle')"
+          class="mx-auto"
+          @click="goToCategory"
+        />
       </div>
 
       <!-- Grouped Results -->
@@ -64,7 +80,7 @@ const hasResults = computed(() => {
         <!-- Categories -->
         <div v-if="results.categories?.length">
           <h3 class="text-sm font-bold text-neutral-900 mb-3 capitalize">
-            {{ $t('search.categories') }}
+            {{ $t('footer.catalogsTitle') }}
           </h3>
           <div class="space-y-2">
             <div
@@ -77,6 +93,7 @@ const hasResults = computed(() => {
                 <img
                   v-if="item.image"
                   :src="item.image"
+                  :alt="item.name[locale]"
                   class="w-full h-full object-cover"
                 >
                 <div
@@ -111,6 +128,7 @@ const hasResults = computed(() => {
                 <img
                   v-if="item.image"
                   :src="item.image"
+                  :alt="item.name[locale]"
                   class="w-full h-full object-contain p-1"
                 >
                 <div
@@ -145,6 +163,7 @@ const hasResults = computed(() => {
                 <img
                   v-if="item.image"
                   :src="item.image"
+                  :alt="item.name[locale]"
                   class="w-full h-full object-cover"
                 >
                 <div

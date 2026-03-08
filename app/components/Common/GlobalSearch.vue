@@ -89,7 +89,7 @@ provide('search', { results, close, searchQuery, loading })
   >
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-[100] flex items-start justify-center pt-24 px-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-[100] flex items-start justify-center pt-24 px-4 bg-primary/60 backdrop-blur-xs"
     >
       <div
         ref="searchContainer"
@@ -110,7 +110,7 @@ provide('search', { results, close, searchQuery, loading })
           >
           <UButton
             icon="i-heroicons-x-mark"
-            color="neutral"
+
             variant="ghost"
             class="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 rounded-full"
             @click="close"
