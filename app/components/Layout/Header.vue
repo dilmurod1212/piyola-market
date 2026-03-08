@@ -67,7 +67,7 @@ const handleProfileClick = () => {
         <div class="max-md:hidden md:absolute md:left-1/2 md:top-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
           <NuxtLinkLocale to="/">
             <img
-              src="/logo/logo.svg"
+              src="/logo/logo.png"
               alt="Tima Kids Logo"
               class="h-7 w-auto"
             >
