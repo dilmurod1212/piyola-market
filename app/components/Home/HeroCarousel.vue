@@ -22,7 +22,7 @@ onMounted(() => {
 <template>
   <section class="py-6 overflow-hidden">
     <div
-      v-if="commonStore.bannersLoading && !items.length"
+      v-if="commonStore.bannersLoading"
       class="flex justify-center overflow-hidden gap-5"
     >
       <div
@@ -30,14 +30,14 @@ onMounted(() => {
         :key="i"
         class="shrink-0 basis-[85%] md:basis-[70%] h-44 md:h-50 lg:h-55 lg:basis-[50%] flex justify-center"
       >
-        <div class="slider-item relative w-full h-80 rounded-[30px] overflow-hidden">
-          <USkeleton class="absolute inset-0 w-full h-full" />
+        <div class="slider-item relative w-full rounded-[30px] size-full ">
+          <USkeleton class=" w-full h-80" />
         </div>
       </div>
     </div>
 
     <div
-      v-else
+      v-else-if="items.length"
       class="relative group"
     >
       <UCarousel

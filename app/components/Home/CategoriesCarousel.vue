@@ -49,7 +49,7 @@ onMounted(() => {
 
     <!-- Categories Grid -->
     <div
-      v-else
+      v-else-if="commonStore.categories.length"
       class="relative group"
     >
       <UCarousel
