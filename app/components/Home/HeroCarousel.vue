@@ -23,16 +23,16 @@ onMounted(() => {
   <section class="py-6 overflow-hidden">
     <div
       v-if="commonStore.bannersLoading"
-      class="flex justify-center overflow-hidden gap-5"
+      class="flex justify-center gap-5"
     >
-      <div
-        v-for="i in 3"
-        :key="i"
-        class="shrink-0 basis-[85%] md:basis-[70%] h-44 md:h-50 lg:h-55 lg:basis-[50%] flex justify-center"
-      >
-        <div class="slider-item relative w-full rounded-[30px] size-full ">
-          <USkeleton class=" w-full h-80" />
-        </div>
+      <!--      <div -->
+      <!--        v-for="i in 3" -->
+      <!--        :key="i" -->
+      <!--        class="shrink-0 basis-full md:h-50 lg:h-55 flex justify-center" -->
+      <!--      > -->
+      <!--      </div> -->
+      <div class=" relative w-full rounded-[30px] size-full ">
+        <USkeleton class="w-full h-80" />
       </div>
     </div>
 
@@ -46,7 +46,7 @@ onMounted(() => {
         :items="items"
         :ui="{
           container: '',
-          item: 'basis-[85%] md:basis-[70%] lg:basis-[50%] justify-center',
+          item: 'basis-full justify-center',
           prev: 'start-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer',
           next: 'end-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer',
           viewport: 'lg:rounded-[30px]'

@@ -25,11 +25,10 @@ const menus = computed(() => {
 })
 
 const socialLinks = [
-  { icon: 'i-simple-icons-telegram', to: 'https://t.me/timauzbekistan' },
-  { icon: 'i-simple-icons-instagram', to: 'https://www.instagram.com/tima.uzbekistan/' },
-  { icon: 'i-simple-icons-facebook', to: 'https://www.facebook.com/profile.php?id=61584023399080' },
-  { icon: 'i-simple-icons-youtube', to: 'https://www.youtube.com/@TimaUzbekistan' },
-  { icon: 'i-simple-icons-linkedin', to: 'https://www.linkedin.com/company/timatim/' }
+  { icon: 'i-simple-icons-telegram', to: 'https://t.me/piyola_market' },
+  { icon: 'i-simple-icons-instagram', to: 'https://www.instagram.com/piyola_market' },
+  { icon: 'i-simple-icons-facebook', to: 'https://www.facebook.com' },
+  { icon: 'i-simple-icons-youtube', to: 'https://www.youtube.com' }
 ]
 
 onMounted(() => {
@@ -104,18 +103,22 @@ onMounted(() => {
           </h3>
 
           <div class="flex gap-3 mb-8">
-            <AppSocialButton
+            <a
               v-for="social in socialLinks"
               :key="social.icon"
-              rounded
-              class="rounded-full! h-10 w-10 flex-center"
-              :to="social.to"
+              :href="social.to"
+              target="_blank"
             >
-              <UIcon
-                :name="social.icon"
-                class="w-5 h-5 text-white"
-              />
-            </AppSocialButton>
+              <AppSocialButton
+                rounded
+                class="rounded-full! h-10 w-10 flex-center"
+              >
+                <UIcon
+                  :name="social.icon"
+                  class="w-5 h-5 text-white"
+                />
+              </AppSocialButton>
+            </a>
           </div>
 
           <div class="font-bold text-[20px] md:text-[24px]">

@@ -53,7 +53,7 @@ useHead({
                 {{ t("contacts.phone_label") }}
               </h2>
               <p class="text-lg text-neutral-800">
-                +998 93 908 70 85
+                +998 33 656 00 60
               </p>
             </div>
 

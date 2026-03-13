@@ -8,11 +8,11 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Tima Kids - Bolalar uchun zamonaviy kiyimlar',
+      title: 'Piyola Market - Tez, Oson, Qulay va Arzon Xaridlar',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Piyolamarket - bolalar va o\'smirlar uchun yuqori sifatli, zamonaviy va qulay kiyimlar do\'koni. O\'zbekiston bo\'ylab yetkazib berish xizmati mavjud.' }
+        { name: 'description', content: 'Piyola Market - So\'nggi gadgetlarni qulay narxlarda bo\'lib to\'lash orqali oling! Tez va oson xarid qilishingiz uchun maxsus takliflar.' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
@@ -122,7 +122,7 @@ export default defineNuxtConfig({
   },
 
   image: {
-    quality: 80,
+    quality: 70,
     format: ['webp', 'avif'],
     screens: {
       xs: 320,

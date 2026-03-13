@@ -24,7 +24,7 @@ defineEmits<{
   click: [e: MouseEvent]
 }>()
 
-const { size } = withDefaults(defineProps<{
+withDefaults(defineProps<{
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   disabled?: boolean
   rounded?: boolean

@@ -5,7 +5,7 @@ import type { Product, ProductSku } from '~/types/product.types'
 import { useAuthStore } from '~/stores/auth'
 import type { CheckoutPayload } from '~/types/cart.types'
 import { useCommonStore } from '~/stores/common'
-import { LazyCheckoutForm, LazyCheckoutFormModal, LazyMobileDrawerCheckoutForm } from '#components'
+import { LazyCheckoutFormModal, LazyMobileDrawerCheckoutForm } from '#components'
 import { useWindowSize } from '@vueuse/core'
 
 const props = withDefaults(defineProps<{
