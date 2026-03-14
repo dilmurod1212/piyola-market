@@ -27,7 +27,7 @@ const discount = computed(() => {
 
   if (!maxDiscountSku || maxDiscount === 0) return null
 
-  if (maxDiscountSku?.discount_type === 'percent') {
+  if (maxDiscountSku?.discount_type === 'percentage') {
     return `-${maxDiscount}%`
   } else {
     return `-${formatAmount(maxDiscount)} ${t('common.sum')}`
@@ -88,7 +88,7 @@ const calcPrice = computed(() => {
         :items="images"
         loop
         :ui="{
-          item: 'basis-full',
+          item: 'basis-full aspect-[3/4] overflow-hidden',
           dot: 'transition-all duration-300 h-1.5 w-1.5 rounded-full bg-gray-300! dark:bg-gray-600! data-[state=active]:w-4 data-[state=active]:bg-[#010101]! cursor-pointer z-30',
           dots: 'static! gap-1',
           controls: 'absolute -bottom-3! inset-x-12 z-10'
@@ -96,8 +96,35 @@ const calcPrice = computed(() => {
         dots
         class="h-full relative z-0"
       >
-        <div class="w-full h-full rounded-xl overflow-hidden bg-red-400">
-          <div class="relative w-full  rounded-xl overflow-hidden ">
+        <div class="w-full h-full rounded-xl overflow-hidden">
+          <div class="relative w-full h-full  rounded-xl overflow-hidden">
+            <UBadge
+              v-if="isOriginal"
+              class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 "
+              icon="i-heroicons-solid-check-badge"
+              :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
+            >
+              {{ 'Original' }}
+            </UBadge>
+            <div class="absolute bottom-1.5 left-1.5 md:bottom-2 md:left-2 z-20 inline-flex items-start flex-col gap-1">
+              <UBadge
+                v-for="badge in badges"
+                :key="badge.id"
+                class=""
+                :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
+                :icon="badge.icon ? `i-lucide-${badge.icon}` : null"
+                :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
+              >
+                {{ badge.name[locale] }}
+              </UBadge>
+              <UBadge
+                v-if="discount"
+                class=""
+                :ui="{ base: 'px-1 py-0.5 bg-[#ED3131]' }"
+              >
+                {{ discount }}
+              </UBadge>
+            </div>
             <!-- Placeholder -->
             <img
               v-if="!isLoaded(item as string)"
@@ -129,43 +156,6 @@ const calcPrice = computed(() => {
           <!--          > -->
         </div>
       </UCarousel>
-      <UBadge
-        v-if="isOriginal"
-        class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 "
-        icon="i-heroicons-solid-check-badge"
-        :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
-      >
-        {{ 'Original' }}
-      </UBadge>
-      <div class="absolute bottom-1.5 left-1.5 md:bottom-2 md:left-2 z-20 inline-flex items-start flex-col gap-1">
-        <UBadge
-          v-for="badge in badges"
-          :key="badge.id"
-          class=""
-          :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
-          :icon="badge.icon ? `i-lucide-${badge.icon}` : null"
-          :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
-        >
-          {{ badge.name[locale] }}
-        </UBadge>
-        <UBadge
-          v-if="discount"
-          class=""
-          :ui="{ base: 'px-1 py-0.5 bg-[#ED3131]' }"
-        >
-          {{ discount }}
-        </UBadge>
-      </div>
-      <div
-        class="absolute top-1.5 right-1.5 md:top-2 md:right-2 z-20"
-      >
-        <AppGlassCard
-          class="p-0!"
-          glass
-        >
-          <LazyAppFavoriteButton :product="product" />
-        </AppGlassCard>
-      </div>
     </div>
 
     <!-- Product Details -->

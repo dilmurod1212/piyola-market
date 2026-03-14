@@ -72,7 +72,7 @@ export interface ProductSku {
   price: string
   sale_price: string | null
   discount: string | null
-  discount_type: 'fixed' | 'percent' | string
+  discount_type: 'fixed' | 'percentage'
   count: number
   main_image: string | null
   images: string[] | null
@@ -136,7 +136,7 @@ export interface PaymentProvider {
 
 export interface CalculationPeriod {
   period: number
-  commission_percent: number
+  commission_percentage: number
   base_amount: number
   commission_amount: number
   total_amount: number

@@ -82,11 +82,11 @@ export const useFileUploader = () => {
         },
         onUploadProgress: (progressEvent) => {
           if (progressEvent.total) {
-            const percentCompleted = Math.round(
+            const percentageCompleted = Math.round(
               (progressEvent.loaded * 100) / progressEvent.total
             )
-            progress.value = percentCompleted
-            onProgress?.(percentCompleted)
+            progress.value = percentageCompleted
+            onProgress?.(percentageCompleted)
           }
         }
       })

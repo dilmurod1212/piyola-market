@@ -62,7 +62,7 @@ const price = computed(() => {
 
   let unitPrice = base
   if (discount > 0) {
-    if (type === 'percent') {
+    if (type === 'percentage') {
       unitPrice = base - (base * (discount / 100))
     } else {
       unitPrice = base - discount
@@ -151,7 +151,7 @@ const currentPriceData = computed(() => {
     let final = base
     let label = ''
 
-    if (type === 'percent') {
+    if (type === 'percentage') {
       final = base - (base * (discount / 100))
       label = `-${discount}%`
     } else {

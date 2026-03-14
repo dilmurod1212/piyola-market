@@ -3,7 +3,7 @@
 interface ProductSku {
   price: string
   discount: string | null
-  discount_type: 'fixed' | 'percent' | null
+  discount_type: 'fixed' | 'percentage' | null
 }
 
 interface CartItem {
@@ -26,7 +26,7 @@ export const useDiscountCalculator = (items: Ref<CartItem[]> | CartItem[]) => {
       return discount * item.quantity
     }
 
-    // percent
+    // percentage
     return (price * discount / 100) * item.quantity
   }
 
@@ -44,7 +44,7 @@ export const useDiscountCalculator = (items: Ref<CartItem[]> | CartItem[]) => {
       return (price - discount) * item.quantity
     }
 
-    // percent
+    // percentage
     return (price * (1 - discount / 100)) * item.quantity
   }
 
