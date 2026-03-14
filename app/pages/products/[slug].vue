@@ -359,18 +359,22 @@ const currentPriceData = computed(() => {
               class="flex flex-col gap-10"
             >
               <!-- Top Section: Gallery + Info -->
-              <div class="grid grid-cols-1 lg:grid-cols-[610px_1fr] gap-5">
-                <LazyProductGallery
-                  hydrate-on-visible
-                  :product="product"
-                  :active-sku="currentSku"
-                />
-                <ProductInfo
-                  v-model="currentSku"
-                  :product="product"
-                  :current-price-data="currentPriceData"
-                  @open-specs="isDrawerOpen = true"
-                />
+              <div class="lg:grid lg:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div class="col-span-1 xl:col-span-2 h-full ">
+                  <LazyProductGallery
+                    hydrate-on-visible
+                    :product="product"
+                    :active-sku="currentSku"
+                  />
+                </div>
+                <div class="col-span-1 w-full ">
+                  <ProductInfo
+                    v-model="currentSku"
+                    :product="product"
+                    :current-price-data="currentPriceData"
+                    @open-specs="isDrawerOpen = true"
+                  />
+                </div>
               </div>
 
               <!-- Middle: Reviews & Specs -->

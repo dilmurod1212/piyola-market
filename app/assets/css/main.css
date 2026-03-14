@@ -45,8 +45,12 @@
   --color-secondary-900: #404040;
   --color-secondary-950: #171717;
 
-  --ui-container-max-width: 1270px;
-  --ui-container-padding: 15px;
+
+  --ui-container-max-width: 1400px;
+  --ui-container-padding: 16px;
+}
+:root {
+  --ui-container: 1400px;
 }
 
 button {

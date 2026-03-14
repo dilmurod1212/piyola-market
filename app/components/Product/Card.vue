@@ -175,14 +175,14 @@ const calcPrice = computed(() => {
           {{ (props.product?.name as any)[locale] }}
         </div>
       </div>
-      <div class="mt-auto">
-        <span class="inline-block px-2 py-0.5 text-xs md:text-sm font-medium bg-[#DDE1EB] rounded-full my-1">{{ t('common.from_amount', { amount: formatAmount(calcPrice) }) }}/{{ t('common.per_month') }}</span>
+      <div class="flex items-start justify-between gap-2 ">
+        <p class="text-muted font-semibold mt-2 leading-tight">
+          {{ priceFormatter(price) }}
+        </p>
       </div>
-      <!--      <div class="flex items-start justify-between gap-2 "> -->
-      <!--        <p class="text-primary font-bold text-lg md:text-xl leading-tight"> -->
-      <!--          {{ priceFormatter(price) }} -->
-      <!--        </p> -->
-      <!--      </div> -->
+      <div class="mt-auto">
+        <span class="inline-block px-2 py-0.5 text-xs md:text-sm font-medium bg-primary-100 text-primary-500 rounded-full my-1">{{ t('common.from_amount', { amount: formatAmount(calcPrice) }) }}/{{ t('common.per_month') }}</span>
+      </div>
     </div>
   </NuxtLinkLocale>
 </template>

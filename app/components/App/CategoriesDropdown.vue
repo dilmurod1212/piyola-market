@@ -76,7 +76,7 @@ function close() {
     <Transition name="slide">
       <div
         v-if="isOpen"
-        class="fixed top-16 left-2.5 bottom-6 z-50 flex rounded-2xl overflow-hidden"
+        class="fixed top-0 left-0 bottom-0 z-50 flex rounded-2xl overflow-hidden"
       >
         <!-- Categories Panel -->
         <div

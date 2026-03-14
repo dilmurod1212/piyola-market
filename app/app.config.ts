@@ -77,8 +77,10 @@ export default defineAppConfig({
       }
     },
     colors: {
-      primary: 'tima',
-      neutral: 'tima'
+      primary: 'tima'
+    },
+    container: {
+      base: 'w-full max-w-(--ui-container) mx-auto '
     },
     fonts: {
       sans: ['Space Grotesk', 'sans-serif']

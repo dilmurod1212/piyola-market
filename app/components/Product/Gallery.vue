@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { Product, ProductSku } from '~/types/product.types'
 import { useI18n } from 'vue-i18n'
+import { useWindowSize } from '@vueuse/core'
 
 const props = defineProps<{
   product: Product
   activeSku?: ProductSku
 }>()
 
+const { width } = useWindowSize()
+const isExtraLarge = computed(() => width.value >= 1280)
 const { locale, t } = useI18n()
 const carousel = ref()
 const activeIndex = ref(0)
@@ -47,13 +50,15 @@ watch(images, () => {
 
 function onClickPrev() {
   if (activeIndex.value > 0) {
-    activeIndex.value--
+    // activeIndex.value--
+    carousel.value.emblaApi.scrollPrev(2)
   }
 }
 
 function onClickNext() {
   if (activeIndex.value < images.value.length - 1) {
-    activeIndex.value++
+    // activeIndex.value++
+    carousel.value.emblaApi.scrollNext(2)
   }
 }
 
@@ -124,14 +129,13 @@ const openPreview = (index: number) => {
         v-slot="{ item, index }"
         :items="images"
         :ui="{
-          item: 'basis-full',
+          item: 'basis-full xl:basis-1/2',
           container: 'rounded-2xl',
           prev: 'start-4!',
           next: 'end-4!'
         }"
         arrows
-        :prev="{ onClick: onClickPrev }"
-        :next="{ onClick: onClickNext }"
+        :slides-to-scroll="isExtraLarge?2:1"
         class="h-full"
         @select="onSelect"
       >
