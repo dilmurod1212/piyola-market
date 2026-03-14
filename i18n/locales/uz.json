@@ -8,8 +8,8 @@
     "no_reviews_yet": "Hozircha sharhlar yo‘q",
     "no_subcategories_found": "Subkategoriyalar topilmadi",
     "best_for_categories": "Sizning kategoriyalaringiz uchun eng yaxshisi",
-    "title": "IScope - Zamonaviy texnalogiyalar",
-    "description": "IScope - Zamonaviy texnalogiyalar"
+    "title": "Piyola Market - Tez, Oson, Qulay va Arzon Xaridlar",
+    "description": "Piyola Market - So‘nggi gadgetlarni qulay narxlarda bo‘lib to‘lash orqali oling! Tez va oson xarid qilishingiz uchun maxsus takliflar."
   },
   "common": {
     "checkout": "Rasmiylashtirish",
@@ -87,7 +87,7 @@
     "categories": "Kategoriyalar",
     "brands": "Brendlar",
     "no_results": "Hech narsa topilmadi",
-    "search_in_tima": "iScope’da izlash",
+    "search_in_tima": "Piyola’da izlash",
     "type_something": "Biror nima yozing"
   },
   "cart": {

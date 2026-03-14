@@ -9,12 +9,13 @@ useHead({
   }
 
 })
-
+const title = computed(() => t('main.title'))
+const description = computed(() => t('main.description'))
 useSeoMeta({
-  title: t('main.title'),
-  description: t('main.description'),
-  ogTitle: t('main.title'),
-  ogDescription: t('main.description')
+  title,
+  description,
+  ogTitle: title,
+  ogDescription: description
 })
 const commonStore = useCommonStore()
 const cartStore = useCartStore()
