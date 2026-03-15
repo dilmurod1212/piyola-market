@@ -177,7 +177,7 @@ const currentPriceData = computed(() => {
 </script>
 
 <template>
-  <div class="">
+  <div class="bg-white">
     <template v-if="isMobile">
       <div class="relative">
         <!--    mobile -->
@@ -309,7 +309,7 @@ const currentPriceData = computed(() => {
             </div>
             <UContainer
               v-if="product && mounted"
-              class=" pt-4 rounded-t-2xl overflow-hidden relative z-20"
+              class=" pt-4 rounded-t-2xl overflow-hidden relative z-20 bg-white"
             >
               <LazySectionsSimilarProducts
                 hydrate-on-visible
@@ -328,7 +328,7 @@ const currentPriceData = computed(() => {
         </UContainer>
         <div
           v-if="product && currentSku"
-          class="w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60"
+          class="w-full bg-secondary-300 shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60"
         >
           <!--          <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" /> -->
           <UContainer class="py-3 md:py-4">

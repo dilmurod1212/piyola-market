@@ -2,6 +2,7 @@
 import type { Product, ProductSku, ProductCalculation } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
 import { priceFormatter } from '~/composables/usePriceFormatter'
+import { useWindowSize } from '@vueuse/core'
 
 const props = defineProps<{
   product: Product
@@ -17,6 +18,8 @@ const emit = defineEmits<{
   (e: 'open-specs'): void
 }>()
 
+const { width } = useWindowSize({ initialWidth: 400 })
+const isMobile = computed(() => width.value < 768)
 const { locale, t } = useI18n()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 
@@ -129,7 +132,7 @@ watch(() => price.value, () => {
       <!-- Description & Specs Trigger -->
       <div v-if="getLoc(product.description) || product.characteristics?.length">
         <div
-          class="w-full bg-white cursor-pointer rounded-2xl p-4 md:px-6 flex items-center justify-between  transition-colors hover:bg-neutral-100"
+          class="w-full bg-secondary-300 cursor-pointer rounded-2xl p-4 md:px-6 flex items-center justify-between  transition-colors duration-300 hover:bg-secondary-400"
           @click="emit('open-specs')"
         >
           <div class="flex items-center gap-3">
@@ -149,18 +152,20 @@ watch(() => price.value, () => {
       </div>
 
       <!-- Price Card -->
-      <div class="p-6 rounded-3xl bg-white space-y-5">
+      <div class="p-6 rounded-3xl bg-secondary-300 space-y-5">
         <CommonTab
           v-model="paymentType"
           :items="tabItems"
           size="lg"
           block
+          :is-white="!isMobile"
         />
         <!-- Installment -->
         <LazyProductInstallmentCalculation
           v-show="paymentType === 'installment'"
           v-model:period="installmentPeriod"
           v-bind="{ selectedSku }"
+          :is-white="true"
         />
         <div
           v-show="paymentType === 'cash'"

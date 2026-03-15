@@ -12,7 +12,7 @@ onMounted(() => {
     <UContainer>
       <h2
         v-if="commonStore.categories.length"
-        class="font-bold text-[24px] md:text-[36px] leading-[100%] capitalize mb-4"
+        class="font-bold text-[24px] md:text-[36px] text-primary leading-[100%] capitalize mb-4"
       >
         {{ t('footer.catalogsTitle') }}
       </h2>

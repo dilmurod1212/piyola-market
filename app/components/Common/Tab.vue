@@ -8,13 +8,17 @@ const props = withDefaults(defineProps<{
   }[]
   size?: 'xs' | 'sm' | 'md' | 'lg'
   block?: boolean
+  isWhite?: boolean
 }>(), {
-  size: 'md'
+  size: 'md',
+  isWhite: false
 })
 
 const modelValue = defineModel({
   required: true
 })
+
+const isWhite = computed(() => props.isWhite)
 
 const tabsRef = useTemplateRef('tabsRef')
 const indicatorStyle = ref({ left: '0px', width: '0px' })
@@ -60,12 +64,12 @@ const containerPadding = computed(() => {
     ref="tabsRef"
     role="tablist"
     class="relative inline-flex bg-secondary-300 rounded-xl"
-    :class="[containerPadding, block?'flex!':'']"
+    :class="[containerPadding, block?'flex!':'', isWhite && 'bg-white!']"
   >
     <!-- Animated indicator -->
     <div
       class="absolute top-1 bottom-1 bg-white rounded-lg shadow-sm transition-all duration-300 ease-out"
-      :class="size === 'xs' ? 'top-0.5 bottom-0.5' : ''"
+      :class="[size === 'xs' ? 'top-0.5 bottom-0.5' : '', isWhite && 'bg-secondary-300!']"
       :style="{
         left: indicatorStyle.left,
         width: indicatorStyle.width

@@ -57,7 +57,7 @@ const openCategories = () => {
 <template>
   <header
     v-bind="$attrs"
-    class="py-4 bg-secondary-300 max-md:rounded-b-2xl sticky top-0 z-50 transition-all duration-300"
+    class="py-4 bg-white max-md:rounded-b-2xl sticky top-0 z-50 transition-all duration-300"
     :class="{ 'shadow-lg transition-all duration-300': y>50 }"
   >
     <UContainer class="relative w-full bg-transparent">
@@ -73,7 +73,7 @@ const openCategories = () => {
           </NuxtLinkLocale>
           <AppGlassCard
             rounded
-            class="p-1! h-12 cursor-pointer"
+            class="p-1! h-12 cursor-pointer bg-secondary-200!"
             @click="openCategories"
           >
             <div class="rounded-full px-3 py-2.5 hover:bg-primary-200 transition-all duration-300 flex-y-center  gap-2">
@@ -86,7 +86,7 @@ const openCategories = () => {
           </AppGlassCard>
         </div>
         <AppGlassCard
-          class="h-12 grow flex-y-center gap-2 text-gray cursor-pointer"
+          class="h-12 grow flex-y-center gap-2 text-gray cursor-pointer bg-secondary-200!"
           rounded
           @click="isSearchOpen = true"
         >
@@ -99,7 +99,7 @@ const openCategories = () => {
         <div class="flex-y-center gap-4">
           <AppGlassCard
             rounded
-            class="flex-y-center p-1! h-12"
+            class="flex-y-center p-1! h-12 bg-secondary-200!"
           >
             <component
               :is="item.to ? NuxtLink : 'button'"
@@ -144,7 +144,7 @@ const openCategories = () => {
           </AppGlassCard>
           <AppGlassCard
             rounded
-            class="flex-y-center h-12 p-1! cursor-pointer"
+            class="flex-y-center h-12 p-1! cursor-pointer bg-secondary-200!"
             @click="authStore.user ? navigateTo(localePath('/profile/orders')) : handleProfileClick()"
           >
             <div

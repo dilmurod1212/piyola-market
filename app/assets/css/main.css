@@ -36,7 +36,7 @@
   --color-secondary-50: #ffffff;
   --color-secondary-100: #fafafa;
   --color-secondary-200: #f5f5f5;
-  --color-secondary-300: #F3F9FB;
+  --color-secondary-300: #F1F1F1;
   --color-secondary-400: #dbdbdb;
   --color-secondary-500: #EDEDED;
   --color-secondary-600: #d6d6d6;
@@ -68,7 +68,8 @@ button {
 }
 
 body{
-  background-color: #F3F9FB;
+  background-color: var(--color-secondary-300);
+  color: var(--color-tima-500);
 }
 input{
   font-size: 16px;

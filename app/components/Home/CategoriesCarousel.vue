@@ -98,11 +98,11 @@ onMounted(() => {
       <!-- Side Shadows (Gradients) -->
       <div
         v-if="gradient"
-        class="absolute inset-y-0 left-0 w-[50px] md:w-[100px] bg-linear-to-r from-secondary-300 to-transparent pointer-events-none dark:from-neutral-900/95 z-10"
+        class="absolute inset-y-0 left-0 w-[50px] md:w-[100px] bg-linear-to-r from-white to-transparent pointer-events-none dark:from-neutral-900/95 z-10"
       />
       <div
         v-if="gradient"
-        class="absolute inset-y-0 right-0 w-[50px] md:w-[100px] bg-linear-to-l from-secondary-300 to-transparent pointer-events-none dark:from-neutral-900/95 z-10"
+        class="absolute inset-y-0 right-0 w-[50px] md:w-[100px] bg-linear-to-l from-white to-transparent pointer-events-none dark:from-neutral-900/95 z-10"
       />
     </div>
   </div>

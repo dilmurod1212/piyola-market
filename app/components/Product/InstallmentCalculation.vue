@@ -2,7 +2,6 @@
 import type { CalculationPeriod, ProductCalculation, ProductSku } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
 import { useCartStore } from '~/stores/cart'
-
 import { priceFormatter } from '~/composables/usePriceFormatter'
 
 const cartStore = useCartStore()
@@ -96,7 +95,7 @@ watch(() => currentPriceData.value.price, () => {
 
 <template>
   <div
-    class="bg-white flex max-md:flex-col md:justify-between gap-4 w-full"
+    class=" flex max-md:flex-col md:justify-between gap-4 w-full"
   >
     <!-- Title -->
     <div>

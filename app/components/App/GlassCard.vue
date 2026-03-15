@@ -57,7 +57,6 @@ const sizeClasses = {
       class="absolute inset-0 pointer-events-none glass-border"
       :class="[sizeClasses[size].border, rounded && 'rounded-full!']"
     />
-
     <slot />
   </component>
 </template>

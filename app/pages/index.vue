@@ -9,7 +9,7 @@ useAsyncData('banners', () => Promise.all([
 </script>
 
 <template>
-  <div class="bg-secondary-300">
+  <div class="bg-white">
     <template v-if="isMobile">
       <HomeHeroCarousel
         class="p-0 pt-0! pb-4 rounded-b-2xl"

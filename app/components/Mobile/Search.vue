@@ -67,7 +67,7 @@ provide('search', { results, close, searchQuery, loading })
   <div>
     <AppGlassCard
       :show-bg="false"
-      class="h-12 rounded-[20px] text-gray bg-white! flex-center cursor-pointer gap-3"
+      class="h-12 rounded-[20px] text-gray bg-secondary-300! flex-center cursor-pointer gap-3"
       @click="isOpenSearch = true"
     >
       <UIcon

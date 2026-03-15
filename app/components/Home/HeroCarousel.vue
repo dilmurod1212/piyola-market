@@ -32,7 +32,7 @@ onMounted(() => {
       <!--      > -->
       <!--      </div> -->
       <div class=" relative w-full rounded-[30px] size-full ">
-        <USkeleton class="w-full h-80" />
+        <USkeleton class="w-full h-44 md:h-50 lg:h-80" />
       </div>
     </div>
 
