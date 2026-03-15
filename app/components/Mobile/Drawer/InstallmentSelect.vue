@@ -29,7 +29,6 @@ const fetchPlans = async () => {
   try {
     const res = await ProductService.calculateProduct(props.amount)
     plans.value = res.calculations
-  } catch (error) {
   } finally {
     loading.value = false
   }

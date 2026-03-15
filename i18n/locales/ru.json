@@ -165,6 +165,7 @@
     "success_login": "Вы успешно вошли"
   },
   "product": {
+    "product_not_found_description": "Товар, который вы ищете, не существует или был удалён",
     "show_all_reviews": "Показать все отзывы",
     "reviews_not_found": "Отзывы не найдены",
     "installment_payment": "Рассрочка",

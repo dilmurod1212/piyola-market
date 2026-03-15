@@ -98,33 +98,6 @@ const calcPrice = computed(() => {
       >
         <div class="w-full h-full rounded-xl overflow-hidden">
           <div class="relative w-full h-full  rounded-xl overflow-hidden">
-            <UBadge
-              v-if="isOriginal"
-              class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 "
-              icon="i-heroicons-solid-check-badge"
-              :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
-            >
-              {{ 'Original' }}
-            </UBadge>
-            <div class="absolute bottom-1.5 left-1.5 md:bottom-2 md:left-2 z-20 inline-flex items-start flex-col gap-1">
-              <UBadge
-                v-for="badge in badges"
-                :key="badge.id"
-                class=""
-                :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
-                :icon="badge.icon ? `i-lucide-${badge.icon}` : null"
-                :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
-              >
-                {{ badge.name[locale] }}
-              </UBadge>
-              <UBadge
-                v-if="discount"
-                class=""
-                :ui="{ base: 'px-1 py-0.5 bg-[#ED3131]' }"
-              >
-                {{ discount }}
-              </UBadge>
-            </div>
             <!-- Placeholder -->
             <img
               v-if="!isLoaded(item as string)"
@@ -156,6 +129,43 @@ const calcPrice = computed(() => {
           <!--          > -->
         </div>
       </UCarousel>
+      <UBadge
+        v-if="isOriginal"
+        class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 "
+        icon="i-heroicons-solid-check-badge"
+        :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
+      >
+        {{ 'Original' }}
+      </UBadge>
+      <div class="absolute bottom-1.5 left-1.5 md:bottom-2 md:left-2 z-20 inline-flex items-start flex-col gap-1">
+        <UBadge
+          v-for="badge in badges"
+          :key="badge.id"
+          class=""
+          :ui="{ base: `px-1 py-0.5 bg-[#ED3131] gap-0.5 ${badge.icon ? 'pr-1.5' : ''}` }"
+          :icon="badge.icon ? `i-lucide-${badge.icon}` : null"
+          :style="{ backgroundColor: badge.bg_color, color: badge.text_color }"
+        >
+          {{ badge.name[locale] }}
+        </UBadge>
+        <UBadge
+          v-if="discount"
+          class=""
+          :ui="{ base: 'px-1 py-0.5 bg-[#ED3131]' }"
+        >
+          {{ discount }}
+        </UBadge>
+      </div>
+      <div
+        class="absolute top-1.5 right-1.5 md:top-2 md:right-2 z-20"
+      >
+        <AppGlassCard
+          class="p-0!"
+          glass
+        >
+          <LazyAppFavoriteButton :product="product" />
+        </AppGlassCard>
+      </div>
     </div>
 
     <!-- Product Details -->

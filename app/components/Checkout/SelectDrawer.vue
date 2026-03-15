@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useElementHeightPercent } from '~/composables/useElementHeightPercent'
+
 interface SelectItem {
   id: number | string
   name: Record<string, string>
@@ -20,6 +22,10 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [value: string | number]
 }>()
+
+const drawerContent = useTemplateRef('drawerContentRef')
+const { heightPercent } = useElementHeightPercent(drawerContent)
+const showScroll = computed(() => heightPercent.value > 90)
 
 const isOpen = ref(false)
 const search = ref('')
@@ -87,15 +93,19 @@ defineExpose({ open })
     >
       <template #content>
         <div
+          ref="drawerContentRef"
           class="w-full max-h-[900vh] flex flex-col p-4 sm:p-6"
-          :class="{ 'overflow-y-auto': filteredItems.length > 15 }"
+          :class="{ 'overflow-y-auto': showScroll }"
         >
           <div class="">
             <h3 class="text-lg font-bold text-neutral-900 mb-3">
               {{ title }}
             </h3>
           </div>
-          <div class="grow w-full">
+          <div
+            class="grow w-full overflow-y-auto"
+            :class="{ 'overflow-y-auto': showScroll }"
+          >
             <div
               v-if="filteredItems.length === 0"
               class="py-4 text-center text-neutral-400"
@@ -105,7 +115,7 @@ defineExpose({ open })
             <div
               v-for="item in filteredItems"
               :key="item.id"
-              class="flex items-center justify-between py-2 border-b border-neutral-100 last:border-0 cursor-pointer active:bg-neutral-50 rounded-lg transition-colors"
+              class="flex items-center justify-between py-3 border-b border-neutral-100 last:border-0 cursor-pointer active:bg-neutral-50 rounded-lg transition-colors"
               @click="select(item)"
             >
               <span

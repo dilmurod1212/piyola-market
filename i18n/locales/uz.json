@@ -166,6 +166,7 @@
     "success_login": "Tizimga kirdingiz"
   },
   "product": {
+    "product_not_found_description": "Siz izlayotgan mahsulot mavjud emas yoki o‘chirib yuborilgan",
     "show_all_reviews": "Barcha sharhlarni ko‘rsatish",
     "reviews_not_found": "Sharhlar topilmadi",
     "installment_payment": "Muddatli to'lov",

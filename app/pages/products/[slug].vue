@@ -5,6 +5,7 @@ import { useCartStore } from '~/stores/cart'
 import { useProductStore } from '~/stores/product'
 import { priceFormatter } from '~/composables/usePriceFormatter'
 import { useDevice } from '~/composables/useDevice'
+import { useElementHeightPercent } from '~/composables/useElementHeightPercent'
 
 const productStore = useProductStore()
 const route = useRoute()
@@ -15,6 +16,10 @@ const skuId = ref(route.query.skuId as string)
 const cartStore = useCartStore()
 const { providers } = storeToRefs(productStore)
 const { isMobile } = useDevice()
+const drawerContent = useTemplateRef('drawerContentRef')
+const { heightPercent } = useElementHeightPercent(drawerContent)
+const showScroll = computed(() => heightPercent.value > 85)
+const localePath = useLocalePath()
 
 const paymentMethod = ref<string>('')
 const paymentType = ref<'installment' | 'cash'>('installment')
@@ -73,8 +78,8 @@ const price = computed(() => {
 
 const breadcrumbs = computed(() => {
   return [
-    { label: t('header.home'), to: '/', icon: '' },
-    { label: (product.value?.name as any)?.[locale.value] || 'Product Details' }
+    { label: t('header.home'), to: localePath('/'), icon: '' },
+    { label: (product.value?.name as any)?.[locale.value] || t('common.product_not_found') }
   ]
 })
 
@@ -124,17 +129,14 @@ onMounted(() => {
     cartStore.fetchCart()
 })
 
-watch(() => isDrawerOpen.value, (value) => {
-  if (!value)isAboutDrawer.value = false
-})
 watch(() => currentSku.value, (value) => {
   productStore.setProductSku(value)
   productStore.setProduct(product.value as Product)
 }, { immediate: true, deep: true })
 
 const openDrawer = (isAbout?: boolean) => {
+  isAboutDrawer.value = !!isAbout
   isDrawerOpen.value = true
-  if (isAbout)isAboutDrawer.value = true
 }
 
 const currentPriceData = computed(() => {
@@ -318,7 +320,16 @@ const currentPriceData = computed(() => {
 
           <!-- Similar Products -->
         </div>
-        <div class=" w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
+        <UContainer
+          v-else
+          class="flex-center h-screen"
+        >
+          <LazyAppEmpty :description="t('product.product_not_found_description')" />
+        </UContainer>
+        <div
+          v-if="product && currentSku"
+          class="w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60"
+        >
           <!--          <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" /> -->
           <UContainer class="py-3 md:py-4">
             <ProductAddToCart
@@ -398,7 +409,7 @@ const currentPriceData = computed(() => {
               v-else
               class="text-center py-20"
             >
-              {{ t('product.product_not_found') }}
+              <LazyAppEmpty :description="t('product.product_not_found_description')" />
             </div>
           </UContainer>
         </div>
@@ -410,14 +421,16 @@ const currentPriceData = computed(() => {
       :handle="!!isMobile"
     >
       <template #content>
-        <div class="flex flex-col md:gap-2 md:bg-gray-50 md:max-w-150 max-md:max-h-[85dvh] max-md:min-h-[50dvh]">
+        <div
+          ref="drawerContentRef"
+          class="flex flex-col md:gap-2 md:bg-gray-50 md:max-w-150 max-md:max-h-[85dvh] max-md:min-h-[50dvh]"
+        >
           <div class="flex items-center justify-between w-full bg-white rounded-b-2xl p-4 sm:p-6">
-            <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
+            <h2 class="text-xl font-bold text-neutral-900 ">
               {{ isAboutDrawer ? t('product.about_product') : t('product.specifications') }}
             </h2>
             <UButton
               v-if="!isMobile"
-
               variant="ghost"
               icon="i-heroicons-x-mark-20-solid"
               class="rounded-full"
@@ -426,10 +439,11 @@ const currentPriceData = computed(() => {
           </div>
           <div
             v-if="product"
-            class="space-y-8 bg-white p-4 sm:p-6 grow rounded-2xl overflow-y-auto"
+            :class="{ 'overflow-y-auto': showScroll }"
+            class="space-y-8 bg-white p-4 sm:p-6 grow rounded-2xl"
           >
             <div v-if="isAboutDrawer">
-              <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
+              <h3 class="text-base font-bold mb-4 text-neutral-900 ">
                 {{ $t('product.characteristics') }}
               </h3>
               <p>{{ product.short_description[locale] }}</p>
@@ -437,7 +451,7 @@ const currentPriceData = computed(() => {
             <div v-else>
               <!-- Asosiy Ma'lumotlar (Main Specs) -->
               <div v-if="product.characteristics?.length">
-                <h3 class="text-base font-bold mb-4 text-neutral-900 dark:text-white">
+                <h3 class="text-base font-bold mb-4 text-neutral-900 ">
                   {{ $t('product.characteristics') }}
                 </h3>
                 <div class="flex flex-col gap-4">
@@ -450,7 +464,7 @@ const currentPriceData = computed(() => {
                       {{ spec.label[locale] }}
                     </div>
                     <div class="flex-1 border-b border-dashed border-[#EAEAEA] dark:border-neutral-700 mt-[14px] min-w-[20px]" />
-                    <div class="text-neutral-900 dark:text-white font-medium text-sm text-right wrap-break-word min-w-0">
+                    <div class="text-neutral-900  font-medium text-sm text-right wrap-break-word min-w-0">
                       {{ spec.title[locale] }}
                     </div>
                   </div>
@@ -458,7 +472,7 @@ const currentPriceData = computed(() => {
               </div>
               <!-- Tavsif (Description) -->
               <div v-if="getLoc(product.description)">
-                <h3 class="text-base font-bold mb-3 text-neutral-900 dark:text-white">
+                <h3 class="text-base font-bold mb-3 text-neutral-900 ">
                   {{ $t('product.description') }}
                 </h3>
                 <div

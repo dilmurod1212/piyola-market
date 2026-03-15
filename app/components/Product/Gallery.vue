@@ -130,7 +130,7 @@ const openPreview = (index: number) => {
         :items="images"
         :ui="{
           item: 'basis-full xl:basis-1/2',
-          container: 'rounded-2xl',
+          container: 'rounded-2xl items-stretch',
           prev: 'start-4!',
           next: 'end-4!'
         }"
@@ -142,7 +142,7 @@ const openPreview = (index: number) => {
         <NuxtImg
           :src="item"
           :alt="(props.product.name as any)[locale]"
-          class="object-cover rounded-2xl w-full"
+          class="object-cover rounded-2xl w-full h-full"
           draggable="false"
           @click="openPreview(index)"
         />
