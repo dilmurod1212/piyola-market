@@ -76,7 +76,7 @@ const openCategories = () => {
             class="p-1! h-12 cursor-pointer"
             @click="openCategories"
           >
-            <div class="rounded-full px-3 py-2.5 hover:bg-secondary-500 transition-all duration-300 flex-y-center  gap-2">
+            <div class="rounded-full px-3 py-2.5 hover:bg-primary-200 transition-all duration-300 flex-y-center  gap-2">
               <UIcon
                 name="i-heroicons-solid-squares-2x2"
                 class="w-5 h-5 transition-all duration-300"
@@ -106,7 +106,7 @@ const openCategories = () => {
               v-for="item in rightActions"
               :key="item.label"
               :to="item.to ? localePath(item.to) : undefined"
-              class="rounded-full px-3 py-2.5 hover:bg-secondary-500 transition-all duration-300 flex-y-center  gap-2"
+              class="rounded-full px-3 py-2.5 hover:bg-primary-200 transition-all duration-300 flex-y-center  gap-2"
             >
               <div class="flex-center relative">
                 <i
@@ -131,7 +131,7 @@ const openCategories = () => {
               <button
                 name="languages button"
                 aria-label="languages button"
-                class="rounded-full px-3 py-2.5 hover:bg-secondary-500 transition-all duration-300 flex-y-center  gap-2"
+                class="rounded-full px-3 py-2.5 hover:bg-primary-200 transition-all duration-300 flex-y-center  gap-2"
               >
                 <i
                   class="icon-globe text-lg transition-colors duration-200 group-hover:text-green-500"
@@ -148,7 +148,7 @@ const openCategories = () => {
             @click="authStore.user ? navigateTo(localePath('/profile/orders')) : handleProfileClick()"
           >
             <div
-              class="rounded-full px-3 py-2.5 hover:bg-secondary-500 transition-all duration-300 flex-y-center  gap-2"
+              class="rounded-full px-3 py-2.5 hover:bg-primary-200 transition-all duration-300 flex-y-center  gap-2"
             >
               <NuxtLinkLocale
                 v-if="authStore.user"

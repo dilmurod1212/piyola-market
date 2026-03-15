@@ -338,6 +338,7 @@
     "show": "Show"
   },
   "footer": {
+    "view_all": "View all",
     "generalTitle": "General",
     "catalogsTitle": "Catalogs",
     "customerServicesTitle": "Customer Services",
@@ -388,14 +389,14 @@
   },
   "about": {
     "title": "About Us",
-    "description": "Piyola Kids is the best store for high-quality children's clothing. Our goal is to provide comfort and beauty for your children.",
+    "description": "Piyola Market is a trusted store offering original perfume products. We provide fragrances from well-known global brands at affordable prices, creating a pleasant and convenient shopping experience for our customers.",
     "mission": {
       "title": "Our Mission",
-      "content": "We provide the most stylish clothing so that every child feels confident and happy."
+      "content": "Our mission is to provide customers with only original and high-quality perfumes, helping everyone express their unique style."
     },
     "story": {
       "title": "Our Story",
-      "content": "We started as a small shop and today we have earned the trust of thousands of families."
+      "content": "Piyola Market was created for perfume enthusiasts and today helps many customers purchase original fragrances from a reliable source."
     }
   },
   "contacts": {

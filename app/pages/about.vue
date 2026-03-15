@@ -1,15 +1,17 @@
 <script setup lang="ts">
-const { t } = useI18n();
+const { t } = useI18n()
 
+const title = computed(() => t('about.title'))
+const description = computed(() => t('about.description'))
 useHead({
-  title: t("about.title"),
+  title,
   meta: [
     {
-      name: "description",
-      content: t("about.description"),
-    },
-  ],
-});
+      name: 'description',
+      content: description
+    }
+  ]
+})
 </script>
 
 <template>
@@ -17,13 +19,13 @@ useHead({
     <UContainer>
       <div class="max-w-3xl mx-auto">
         <h1 class="text-3xl md:text-4xl font-bold mb-8">
-          {{ t("about.title") }}
+          {{ title }}
         </h1>
 
         <div class="prose prose-neutral max-w-none space-y-12">
           <section>
             <p class="text-lg text-neutral-600 leading-relaxed">
-              {{ t("about.description") }}
+              {{ description }}
             </p>
           </section>
 

@@ -341,6 +341,7 @@
     "show": "Ko‘rsatish"
   },
   "footer": {
+    "view_all": "Hammasini ko‘rish",
     "generalTitle": "Umumiy",
     "catalogsTitle": "Kataloglar",
     "customerServicesTitle": "Mijozlar xizmati",
@@ -390,15 +391,15 @@
     ]
   },
   "about": {
-    "title": "Biz haqimizda",
-    "description": "Tima Kids - bu bolalar uchun eng yaxshi va sifatli kiyim-kechaklar do'koni. Bizning maqsadimiz - bolalaringizga qulaylik va go'zallik ulashish.",
+    "title":  "Biz haqimizda",
+    "description": "Piyola Market - bu original parfyumeriya mahsulotlarini taqdim etuvchi ishonchli do‘kon. Biz dunyoning mashhur brendlariga mansub atirlarni qulay narxlarda taqdim etib, mijozlarimizga sifatli va yoqimli xarid tajribasini yaratishni maqsad qilganmiz.",
     "mission": {
       "title": "Bizning vazifamiz",
-      "content": "Biz har bir bola o'zini ishonchli va quvnoq his qilishi uchun eng zamonaviy kiyimlarni taqdim etamiz."
+      "content": "Biz mijozlarimizga faqat original va sifatli atirlarni taqdim etib, ularning o‘ziga xos uslubini ifodalashiga yordam berishni maqsad qilamiz."
     },
     "story": {
       "title": "Bizning tariximiz",
-      "content": "Biz kichik do'kon sifatida boshlaganmiz va bugungi kunda minglab oilalarning ishonchini qozonganmiz."
+      "content": "Piyola Market parfyumeriya ixlosmandlari uchun tashkil etilgan bo‘lib, bugungi kunda ko‘plab mijozlarimiz uchun original atirlarni ishonchli manbadan xarid qilish imkoniyatini yaratib kelmoqda."
     }
   },
   "contacts": {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const store = useCommonStore()
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 const menus = computed(() => {
   return {
@@ -65,14 +65,26 @@ onMounted(() => {
           </h3>
           <ul class="space-y-4">
             <li
-              v-for="item in menus.catalogs"
+              v-for="item in menus.catalogs?.slice(0, 4)"
               :key="item.label"
             >
               <NuxtLinkLocale
                 :to="item.to"
-                class="text-white hover:underline"
+                class="text-white hover:underline transition-all duration-200"
               >
                 {{ $t(item.label) }}
+              </NuxtLinkLocale>
+            </li>
+            <li>
+              <NuxtLinkLocale
+                to="/category"
+                class="flex-y-center gap-1 text-white hover:underline group transition-all duration-200"
+              >
+                <span>{{ t('footer.view_all') }}</span>
+                <UIcon
+                  class="group-hover:translate-x-2 transition-all duration-200"
+                  name="i-heroicons-arrow-right"
+                />
               </NuxtLinkLocale>
             </li>
           </ul>

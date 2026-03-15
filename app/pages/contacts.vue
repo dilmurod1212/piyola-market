@@ -4,17 +4,17 @@ const { t } = useI18n()
 const socialLinks = [
   {
     icon: 'i-simple-icons-telegram',
-    to: 'https://t.me/timauzbekistan',
+    to: 'https://t.me/piyola_market',
     label: 'Telegram'
   },
   {
     icon: 'i-simple-icons-instagram',
-    to: 'https://www.instagram.com/tima.uzbekistan/',
+    to: 'https://www.instagram.com/piyola_market/',
     label: 'Instagram'
   },
   {
     icon: 'i-simple-icons-facebook',
-    to: 'https://www.facebook.com/profile.php?id=61584023399080',
+    to: 'https://www.facebook.com',
     label: 'Facebook'
   }
 ]
