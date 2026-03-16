@@ -63,7 +63,7 @@
     "no": "Нет",
     "free": "Бесплатно",
     "items_with_count": "{count} шт.",
-    "from_amount": "от {amount} сум",
+    "from_amount": "{amount} сум",
     "month": "мес.",
     "submit": "Отправить",
     "order": "Заказ"

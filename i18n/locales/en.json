@@ -63,7 +63,7 @@
     "no": "No",
     "free": "Free",
     "items_with_count": "{count} items",
-    "from_amount": "from {amount} UZS",
+    "from_amount": "{amount} UZS",
     "month": "month",
     "submit": "Submit",
     "order": "Order"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Product, ProductSku } from '~/types/product.types'
-import { useWindowSize } from '@vueuse/core'
+import { useDevice } from '#imports'
 
 interface MediaFile {
   type: 'image' | 'video'
@@ -17,8 +17,11 @@ const props = withDefaults(defineProps<{
   initialIndex: 0
 })
 
+const { isMobile } = useDevice()
+const currentIndex = defineModel<number>('index', { default: 0 })
 const isOpen = defineModel<boolean>('open', { default: false })
-const { width } = useWindowSize({ initialWidth: 400 })
+const carousel = ref()
+const activeIndex = ref(0)
 
 const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv', '.m4v']
 
@@ -75,12 +78,7 @@ const files = computed<MediaFile[]>(() => {
   return mediaFiles
 })
 
-const isMobile = computed(() => width.value < 768)
-
-const currentIndex = defineModel<number>('index', { default: 0 })
-const carousel = ref()
-
-watch(isOpen, (val) => {
+watch(() => isOpen.value, (val) => {
   if (val) {
     nextTick(() => {
       carousel.value?.emblaApi?.scrollTo(currentIndex.value)
@@ -89,7 +87,7 @@ watch(isOpen, (val) => {
 })
 
 const onSelect = (index: number) => {
-  currentIndex.value = index
+  activeIndex.value = index
   if (playingVideo.value !== null && playingVideo.value !== index) {
     playingVideo.value = null
   }
@@ -228,6 +226,7 @@ const isNearActive = (index: number): boolean => {
 
         <!-- Navigation arrows -->
         <button
+          :disabled="activeIndex === 0"
           name="scrollPrev button"
           aria-label="scrollPrev button label"
           class="absolute left-6 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-lg hover:bg-neutral-50 transition-colors z-10"
@@ -240,6 +239,7 @@ const isNearActive = (index: number): boolean => {
         </button>
 
         <button
+          :disabled="activeIndex === files?.length-1"
           name="scrollNext button"
           aria-label="scrollNext button label"
           class="absolute right-6 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-lg hover:bg-neutral-50 transition-colors z-10"
@@ -258,7 +258,8 @@ const isNearActive = (index: number): boolean => {
             v-slot="{ item, index }"
             :items="files"
             :ui="{
-              item: 'basis-full flex items-center justify-center my-auto'
+              item: 'basis-full flex items-center justify-center my-auto h-full',
+              container: 'items-stretch'
             }"
             class="h-full w-full flex-center"
             @select="onSelect"
@@ -273,7 +274,7 @@ const isNearActive = (index: number): boolean => {
                   :src="item.url"
                   :loading="isNearActive(index) ? 'eager' : 'lazy'"
                   alt="Preview"
-                  class="max-h-[95dvh] max-w-full w-auto object-contain rounded-2xl bg-white shadow-2xl"
+                  class="max-h-[95dvh] h-full max-w-full w-auto object-contain rounded-2xl bg-white shadow-2xl"
                 >
               </template>
 
@@ -318,3 +319,10 @@ const isNearActive = (index: number): boolean => {
     </template>
   </UModal>
 </template>
+
+<style>
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+</style>

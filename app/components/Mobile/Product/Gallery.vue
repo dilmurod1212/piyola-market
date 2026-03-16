@@ -86,8 +86,8 @@ const openPreview = (index: number) => {
       v-slot="{ item, index }"
       :items="images"
       :ui="{
-        item: 'basis-full',
-        container: 'rounded-2xl'
+        item: 'basis-full flex h-full',
+        container: 'rounded-2xl items-stretch'
       }"
       class="w-full aspect-[3/4] rounded-xl overflow-hidden"
       @select="onSelect"

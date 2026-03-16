@@ -42,7 +42,7 @@ const handleHover = (rating: number) => {
       :class="[
         ' transition-colors',
         { 'cursor-pointer': !disabled },
-        (hoveredRating >= item || selectedRating >= item) ? 'text-[#010101]!' : 'fill-[#D1D1D1]', iconClass
+        (hoveredRating >= item || selectedRating >= item) ? 'text-[#FFD700]!' : 'fill-[#D1D1D1]', iconClass
       ]"
       @mouseenter="handleHover(item)"
       @mouseleave="hoveredRating = 0"

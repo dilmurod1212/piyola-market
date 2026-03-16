@@ -271,11 +271,13 @@ useIntersectionObserver(
     <div class="md:hidden w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
       <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
       <UContainer class="py-3 md:py-4">
-        <p class="text-xl font-medium">
+        <p class="text-xl font-medium mb-1">
           {{ productStore.currentSku?.sale_price ? formatAmount(productStore.currentSku.sale_price) : formatAmount(productStore.currentSku?.price || 0) }} {{ t('common.sum') }}
         </p>
         <ProductAddToCart
-          size="lg"
+          :show-cart-button="false"
+          is-order
+          layout="flex"
           :product="productStore.product"
           :sku="productStore.currentSku"
         />
