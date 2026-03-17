@@ -51,6 +51,7 @@ const openPreview = (index: number) => {
     <LazyProductMediapreview
       v-model:index="previewIndex"
       v-model:open="previewOpen"
+      :initial-index="previewIndex"
       :images="images"
     />
   </div>
