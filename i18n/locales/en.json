@@ -11,6 +11,7 @@
     "description": "Piyola Market — get the latest gadgets at great prices with installment payments! Special offers for fast and easy shopping."
   },
   "common": {
+    "continue": "Continue",
     "checkout": "Checkout",
     "more": "More",
     "address": "Address",

@@ -2,6 +2,7 @@
 import { AuthService } from '~/services/auth.api'
 import { useAuthStore } from '~/stores/auth'
 import type { AuthResponse } from '~/types/auth.types'
+import { formatPhone } from '~/utils'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -38,17 +39,11 @@ const pendingActions: IActionName = {
   order: localePath('/profile/orders')
 }
 
-const formattedPhone = computed(() => {
-  const cleaned = phone.value.replace(/\D/g, '')
-  if (cleaned.startsWith('998')) {
-    const match = cleaned.match(/^998(\d{2})(\d{3})(\d{2})(\d{2})$/)
-    if (match) {
-      return `+998 ${match[1]} ${match[2]}-${match[3]}-${match[4]}`
-    }
-  }
-  return phone.value
-})
+const isExpiredTime = computed(() => timer.value > 0)
 
+watch(() => step.value, () => {
+  otp.value = []
+})
 const startTimer = () => {
   timer.value = 60
   if (timerInterval.value) clearInterval(timerInterval.value)
@@ -56,7 +51,8 @@ const startTimer = () => {
     if (timer.value > 0) {
       timer.value--
     } else {
-      clearInterval(timerInterval.value)
+      if (timerInterval.value)
+        clearInterval(timerInterval.value)
     }
   }, 1000)
 }
@@ -82,8 +78,8 @@ const handleSendOtp = async () => {
   }
 }
 
-const handleOtpInput = async (value: number[]) => {
-  const code = value.join('')
+const handleOtpInput = async () => {
+  const code = otp.value.join('')
   if (code.length < 4) return
 
   loading.value = true
@@ -208,56 +204,73 @@ onUnmounted(() => {
     <!-- Step 2: OTP -->
     <div
       v-else
-      class="space-y-3 md:space-y-4 text-center"
+      class="flex flex-col gap-4 grow"
       :class="{ '': isDrawer }"
     >
-      <div>
-        <h2 class="text-xl md:text-2xl font-semibold  mb-2">
-          {{ $t('auth.otp_title') }}
-        </h2>
-        <p class="font-normal">
-          {{ $t('auth.otp_sent', { phone: formattedPhone }) }}
-        </p>
-      </div>
-
-      <div class="space-y-3 md:space-y-4">
-        <UPinInput
-          v-model="otp"
-          :ui="{ base: `${error && 'text-red-500!'} w-10 h-12 md:w-14 md:h-16 rounded-xl md:rounded-2xl text-xl font-bold bg-gray-50 focus:bg-white border border-transparent focus:border-black transition-all duration-300`, root: 'gap-3' }"
-          variant="ghost"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          size="lg"
-          :length="4"
-          otp
-          autofocus
-          :invalid="error"
-          @complete="handleOtpInput"
-        />
-
-        <p
-          v-if="error"
-          class="text-sm text-red-500 font-medium"
-        >
-          {{ error }}
-        </p>
-
-        <div class="">
-          <p
-            v-if="timer > 0"
-            class="text-sm text-neutral-500"
-          >
-            {{ $t('auth.resend_timer', { timer: timer.toString().padStart(2, '0') }) }}
+      <div class="space-y-3 md:space-y-4 text-center ">
+        <div>
+          <h2 class="text-xl md:text-2xl font-semibold  mb-2">
+            {{ $t('auth.otp_title') }}
+          </h2>
+          <p class="font-normal">
+            {{ $t('auth.otp_sent', { phone: formatPhone(phone) }) }}
           </p>
-          <UButton
-            v-else
-            block
-            class=" text-gray w-full  text-center"
-            @click="resendOtp"
-          >
-            {{ $t('auth.resend_code') }}
-          </UButton>
         </div>
+
+        <div class="space-y-3 md:space-y-4">
+          <UPinInput
+            v-model="otp"
+            :ui="{ base: `${error && 'text-red-500!'} w-10 h-12 md:w-14 md:h-16 rounded-xl md:rounded-2xl text-xl font-bold bg-gray-50 focus:bg-white border border-transparent focus:border-black transition-all duration-300`, root: 'gap-3' }"
+            variant="ghost"
+            type="number"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            size="lg"
+            :length="4"
+            otp
+            autofocus
+            autocomplete="one-time-code"
+            :invalid="error"
+            @complete="!isDrawer ?handleOtpInput():null"
+          />
+
+          <p
+            v-if="error"
+            class="text-sm text-red-500 font-medium"
+          >
+            {{ error }}
+          </p>
+
+          <div class="">
+            <p
+              v-if="isExpiredTime"
+              class="text-sm text-neutral-500"
+            >
+              {{ $t('auth.resend_timer', { timer: timer.toString().padStart(2, '0') }) }}
+            </p>
+            <UButton
+              v-else
+              variant="ghost"
+              class="rounded-xl"
+              size="lg"
+              :label="t('auth.resend_code')"
+              @click="resendOtp"
+            />
+          </div>
+        </div>
+      </div>
+      <div
+        v-if="isDrawer"
+        class="mt-auto"
+        :class="{ '': isDrawer }"
+      >
+        <AppButton
+          :label="$t('common.continue')"
+          block
+          :loading="loading"
+          :disabled="otp.length !== 4"
+          @click="handleOtpInput"
+        />
       </div>
     </div>
   </div>

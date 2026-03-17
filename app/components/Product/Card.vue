@@ -169,7 +169,7 @@ const calcPrice = computed(() => {
     </div>
 
     <!-- Product Details -->
-    <div class="pt-4 pb-4 flex flex-col h-full">
+    <div class="px-1 pt-4 pb-4 flex flex-col h-full">
       <div class="group/title grow">
         <div class="text-sm leading-snug  line-clamp-2 transition-colors duration-300 group-hover:text-primary-600">
           {{ (props.product?.name as any)[locale] }}

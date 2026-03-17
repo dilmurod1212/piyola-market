@@ -118,7 +118,7 @@ provide('search', { results, close, searchQuery, loading })
         </div>
 
         <!-- Body -->
-        <CommonSearchBody />
+        <CommonSearchBody @close="close" />
       </div>
     </div>
   </Transition>

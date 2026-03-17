@@ -158,7 +158,7 @@ watch(() => price.value, () => {
           :items="tabItems"
           size="lg"
           block
-          :is-white="!isMobile"
+          :is-white="true"
         />
         <!-- Installment -->
         <LazyProductInstallmentCalculation

@@ -163,9 +163,10 @@ const openPreview = (index: number) => {
 
     <!-- Actions (Favorite & Share) -->
     <MobileProductActions :product="product" />
-    <ProductMediapreview
+    <LazyProductMediapreview
       v-model:index="previewIndex"
       v-model:open="previewOpen"
+      :initial-index="previewIndex"
       :product="product"
       :active-sku="activeSku"
     />

@@ -178,6 +178,7 @@ const openPreview = (index: number) => {
     <LazyProductMediapreview
       v-model:index="previewIndex"
       v-model:open="previewOpen"
+      :initial-index="previewIndex"
       hydrate-on-visible
       :product="product"
       :active-sku="activeSku?.images?.length && activeSku"

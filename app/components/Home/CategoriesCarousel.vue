@@ -35,7 +35,7 @@ onMounted(() => {
   <div class="">
     <div
       v-if="commonStore.categoriesLoading"
-      class="flex items-center justify-center gap-[20px]"
+      class="flex items-center justify-center gap-5"
     >
       <div
         v-for="i in 6"

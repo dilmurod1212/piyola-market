@@ -81,7 +81,7 @@ const files = computed<MediaFile[]>(() => {
 watch(() => isOpen.value, (val) => {
   if (val) {
     nextTick(() => {
-      carousel.value?.emblaApi?.scrollTo(currentIndex.value)
+      // carousel.value?.emblaApi?.scrollTo(currentIndex.value)
     })
   }
 })
@@ -144,6 +144,7 @@ const isNearActive = (index: number): boolean => {
             ref="carousel"
             v-slot="{ item, index }"
             :items="files"
+            :start-index="initialIndex"
             :ui="{
               item: 'basis-full',
               container: 'rounded-2xl'
@@ -252,16 +253,18 @@ const isNearActive = (index: number): boolean => {
         </button>
 
         <!-- Media Carousel - fixed container -->
-        <div class="w-[80vw] lg:w-[60vw] h-[95dvh] flex items-center justify-center">
+        <div class=" h-[95dvh] flex items-center justify-center">
           <UCarousel
             ref="carousel"
             v-slot="{ item, index }"
             :items="files"
             :ui="{
               item: 'basis-full flex items-center justify-center my-auto h-full',
-              container: 'items-stretch'
+              viewport: 'h-full',
+              container: 'items-stretch h-full'
             }"
             class="h-full w-full flex-center"
+            :start-index="initialIndex"
             @select="onSelect"
           >
             <!-- GPU-accelerated slide wrapper -->
