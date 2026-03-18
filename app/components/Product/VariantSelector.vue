@@ -12,6 +12,7 @@ const emit = defineEmits<{
 
 const router = useRouter()
 const { locale } = useI18n()
+const route = useRoute()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 
 // --- 1. Structure Definitions ---
@@ -77,7 +78,7 @@ watch(() => props.modelValue, (newSku) => {
 }, { immediate: true })
 
 const setSkuId = (skuId: number): void => {
-  router.replace({ query: { skuId } })
+  router.replace({ query: { ...route.query, skuId } })
 }
 const getSkuForAttributes = (attrs: Record<number, number>) => {
   return props.product.skus?.find((sku) => {
