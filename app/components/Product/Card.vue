@@ -7,6 +7,10 @@ const props = defineProps<{
   product: Product
 }>()
 
+const { getItemPrice } = useDiscountCalculator()
+
+const loadedImages = ref<Set<string>>(new Set())
+
 const isOriginal = computed((): boolean => props.product?.is_original)
 const badges = computed(() => props.product?.badges?.filter(badge => badge.id !== 4))
 
@@ -46,14 +50,12 @@ const images = computed(() => {
 })
 
 const price = computed(() => {
-  // Assuming simple product logic or taking the first SKU price
   const mainSku = props.product.skus?.[0]
-  if (mainSku) {
-    return Number(mainSku.sale_price)
+  if (mainSku?.discount) {
+    return getItemPrice({ product_sku: mainSku })
   }
-  return 0
+  return mainSku?.price || 0
 })
-const loadedImages = ref<Set<string>>(new Set())
 
 const onImageLoad = (src: string) => {
   loadedImages.value = new Set([...loadedImages.value, src])
@@ -62,13 +64,7 @@ const onImageLoad = (src: string) => {
 const isLoaded = (src: string) => loadedImages.value.has(src)
 
 const calcPrice = computed(() => {
-  const { discount, discount_type } = props.product.skus?.[0]
-  return Math.round(
-    ((discount_type === 'fixed'
-      ? Number(price.value) - (Number(discount) || 0)
-      : Number(price.value) * (1 - (Number(discount) / 100 || 0))
-    ) * 1.44) / 12
-  )
+  return Math.round((price.value * 1.44) / 12)
 })
 </script>
 

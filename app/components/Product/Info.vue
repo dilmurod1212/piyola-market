@@ -152,13 +152,12 @@ watch(() => price.value, () => {
       </div>
 
       <!-- Price Card -->
-      <div class="p-6 rounded-3xl bg-secondary-300 space-y-5">
+      <div class="p-6 rounded-3xl bg-secondary-100 space-y-5">
         <CommonTab
           v-model="paymentType"
           :items="tabItems"
           size="lg"
           block
-          :is-white="true"
         />
         <!-- Installment -->
         <LazyProductInstallmentCalculation

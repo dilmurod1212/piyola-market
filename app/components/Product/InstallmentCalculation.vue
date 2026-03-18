@@ -44,7 +44,7 @@ const currentPriceData = computed(() => {
       label = `-${discount}%`
     } else {
       final = base - discount // fixed
-      label = `-${discount.toLocaleString('uz-UZ')} so'm`
+      label = `-${discount.toLocaleString('uz-UZ')} ${t('common.sum')}`
     }
 
     return {
@@ -100,7 +100,7 @@ watch(() => currentPriceData.value.price, () => {
     <!-- Title -->
     <div>
       <p class="text-sm text-gray font-normal">
-        {{ $t('product.installment_payment') }} ({{ calculations?.provider?.name[locale] }})
+        {{ $t('product.installment_payment') }}
       </p>
 
       <!-- Period Tabs -->
@@ -121,7 +121,7 @@ watch(() => currentPriceData.value.price, () => {
       </p>
       <div class="flex items-end gap-3 mt-1 md:mt-4">
         <span class="text-xl font-bold ">
-          {{ priceFormatter(monthlyPayment) }}
+          {{ formatAmount(monthlyPayment) }}
         </span>
 
         <span>{{ t('common.sum') }}/{{ t('common.per_month') }}</span>
