@@ -124,7 +124,7 @@ const isNearActive = (index: number): boolean => {
       <div class="flex flex-col h-full relative">
         <div class="flex items-center justify-center py-3 relative mt-3">
           <span class="text-base font-medium text-neutral-900">
-            {{ currentIndex + 1 }}/{{ files.length }}
+            {{ activeIndex + 1 }}/{{ files.length }}
           </span>
           <button
             name="close button"
