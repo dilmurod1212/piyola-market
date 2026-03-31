@@ -115,21 +115,6 @@ const calcPrice = computed(() => {
           </div>
         </div>
       </UCarousel>
-      <div class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 ">
-        <AppGlassCard
-          v-if="isOriginal"
-          class="p-0! w-8 h-8"
-          glass
-        >
-          <UBadge
-            icon="i-heroicons-solid-check-badge"
-            :ui="{ base: 'bg-transparent text-blue rounded-full' }"
-            size="xl"
-            square
-          />
-        </AppGlassCard>
-      </div>
-
       <div class="absolute bottom-1.5 left-1.5 md:bottom-2 md:left-2 z-20 inline-flex items-start flex-col gap-1">
         <UBadge
           v-for="badge in badges"
@@ -165,6 +150,15 @@ const calcPrice = computed(() => {
     <div class="px-1 pt-4 pb-4 flex flex-col h-full">
       <div class="group/title grow">
         <div class="text-sm leading-snug  line-clamp-2 transition-colors duration-300 group-hover:text-primary-600">
+          <span
+            v-if="isOriginal"
+            class="inline-flex translate-y-0.5"
+          >
+            <UIcon
+              name="i-heroicons-solid-check-badge"
+              class="text-blue"
+            />
+          </span>
           {{ (props.product?.name as any)[locale] }}
         </div>
       </div>

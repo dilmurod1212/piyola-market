@@ -26,17 +26,9 @@ withDefaults(defineProps<Props>(), {
   autoplay: 5000
 })
 
-const loadedImages = ref<Set<string>>(new Set())
-
 onMounted(() => {
   commonStore.fetchCategories()
 })
-
-const onImageLoad = (src: string) => {
-  loadedImages.value = new Set([...loadedImages.value, src])
-}
-
-const isLoaded = (src: string) => loadedImages.value.has(src)
 </script>
 
 <template>
@@ -69,12 +61,11 @@ const isLoaded = (src: string) => loadedImages.value.has(src)
         :ui="ui ? ui : {
           container: 'gap-[20px]',
           item: 'basis-1/3 md:basis-1/4 lg:basis-1/6',
-          prev: 'start-4! z-20! bg-neutral-100/80! dark:bg-neutral-800/80! text-neutral-900! dark:text-white! border-none! shadow-lg! opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer',
-          next: 'end-4! z-20! bg-neutral-100/80! dark:bg-neutral-800/80! text-neutral-900! dark:text-white! border-none! shadow-lg! opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer'
+          prev: 'start-4! z-20! bg-neutral-100/80! border-none! shadow-lg! opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer',
+          next: 'end-4! z-20! bg-neutral-100/80! border-none! shadow-lg! opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer'
         }"
-        :loop="loop"
         :arrows="arrows"
-        :autoplay="autoplay ? { delay: autoplay } : false"
+        :autoplay="{ delay: 5000 }"
       >
         <NuxtLinkLocale
           :to="`/category/${item.slug}`"
@@ -85,25 +76,18 @@ const isLoaded = (src: string) => loadedImages.value.has(src)
             :class="[isMobile && 'min-w-[100px] min-h-[100px]']"
             class="min-w-[90px] min-h-[90px] w-full h-full max-w-[192px] max-h-[192px] rounded-full overflow-hidden border border-transparent group-hover/item:border-primary-500 transition-colors duration-300"
           >
-            <div class="relative">
-              <img
-                v-if="!isLoaded(item.image as string)"
-                :src="placeholderImg"
-                alt="Loading..."
-                class="absolute inset-0 w-full h-full object-cover"
-              >
-
-              <!-- Actual Image -->
-              <img
+            <div class="relative w-full aspect-square">
+              <AppImg
                 :src="item.image as string"
                 :alt="item.name[locale]"
-                class="w-full h-full aspect-square object-cover transform transition-transform duration-500 group-hover/item:scale-110"
+                class="w-full h-full object-cover transform transition-transform duration-500 group-hover/item:scale-110"
                 draggable="false"
-                fetchpriority="high"
-                width="100"
-                height="100"
-                @load="onImageLoad(item.image as string)"
-              >
+                width="192"
+                height="192"
+                format="webp"
+                quality="80"
+                loading="lazy"
+              />
             </div>
           </div>
 

@@ -45,15 +45,16 @@ export default defineNuxtConfig({
     '/**/*.jpg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/**/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
 
-    // ISR (Incremental Static Regeneration)
-    // '/': { isr: 3600 },
+    // Static pages - isr OK (slug yo'q)
     '/about': { isr: 86400 },
     '/contacts': { isr: 86400 },
     '/faq': { isr: 86400 },
     '/privacy': { isr: 86400 },
-    '/category/**': { isr: 1800 },
-    '/products/**': { isr: 1800 },
-    '/catalog/**': { isr: 1800 },
+
+    // Dynamic slug sahifalar - faqat SSR
+    '/category/**': { ssr: true },
+    '/products/**': { ssr: true },
+    '/catalog/**': { ssr: true },
 
     // No cache - dynamic
     '/profile/**': { ssr: true },
