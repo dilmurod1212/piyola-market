@@ -86,12 +86,12 @@ const isLoaded = (src: string) => loadedImages.value.has(src)
             class="min-w-[90px] min-h-[90px] w-full h-full max-w-[192px] max-h-[192px] rounded-full overflow-hidden border border-transparent group-hover/item:border-primary-500 transition-colors duration-300"
           >
             <div class="relative">
-              <!--              <img -->
-              <!--                v-if="!isLoaded(item.image as string)" -->
-              <!--                :src="placeholderImg" -->
-              <!--                alt="Loading..." -->
-              <!--                class="absolute inset-0 w-full h-full object-cover" -->
-              <!--              > -->
+              <img
+                v-if="!isLoaded(item.image as string)"
+                :src="placeholderImg"
+                alt="Loading..."
+                class="absolute inset-0 w-full h-full object-cover"
+              >
 
               <!-- Actual Image -->
               <img

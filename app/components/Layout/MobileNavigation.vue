@@ -62,6 +62,7 @@ const isActive = (item: typeof navItems.value[0]) => {
           <UIcon
             :name="item.icon"
             class="h-5 w-5"
+            :class="[isActive(item) && 'text-[#4C8CE4]']"
           />
           <span
             v-if="item?.count"

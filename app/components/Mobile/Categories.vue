@@ -23,7 +23,7 @@ onMounted(() => {
       :ui="{
         container: 'px-4 sm:px-6 gap-3',
         viewport: 'px-4',
-        item: 'basis-[55%] sm:basis-[45%] ps:0 p-0'
+        item: 'basis-1/3 ps:0 p-0'
 
       }"
       :autoplay="false"

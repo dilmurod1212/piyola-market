@@ -20,6 +20,8 @@ const drawerContent = useTemplateRef('drawerContentRef')
 const { heightPercent } = useElementHeightPercent(drawerContent)
 const showScroll = computed(() => heightPercent.value > 85)
 const localePath = useLocalePath()
+const commonStore = useCommonStore()
+const { categories } = storeToRefs(commonStore)
 
 const paymentMethod = ref<string>('')
 const paymentType = ref<'installment' | 'cash'>('installment')
@@ -30,6 +32,7 @@ const mounted = ref(false)
 const installmentPeriod = ref<number>(12)
 const calculations = ref<ProductCalculation | null>(null)
 const isAboutDrawer = ref(false)
+const extraCrumbs = ref<{ label: string, to: string }[]>([])
 
 const { data: productData, status } = await useAsyncData<Product>(
   `product_${slug}`,
@@ -44,6 +47,17 @@ watch(() => productData.value, (newData) => {
     }
   }
 }, { immediate: true })
+
+watchEffect(() => {
+  if (categories.value.length && product.value) {
+    const category = categories.value.find(item => item.id === product.value?.category.parent_id)
+    if (category)
+      extraCrumbs.value = [
+        { label: category.name[locale.value], to: localePath(`/category/${category.slug}`) },
+        { label: product.value.category.name[locale.value], to: localePath(`/category/${category.slug}/${product.value.category.slug}`) }
+      ]
+  }
+})
 
 const tabItems = computed(() => {
   return [
@@ -79,6 +93,7 @@ const price = computed(() => {
 const breadcrumbs = computed(() => {
   return [
     { label: t('header.home'), to: localePath('/'), icon: '' },
+    ...extraCrumbs.value,
     { label: (product.value?.name as any)?.[locale.value] || t('common.product_not_found') }
   ]
 })

@@ -2,7 +2,6 @@
 import type { Product, ProductSku, ProductCalculation } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
 import { priceFormatter } from '~/composables/usePriceFormatter'
-import { useWindowSize } from '@vueuse/core'
 
 const props = defineProps<{
   product: Product
@@ -18,8 +17,6 @@ const emit = defineEmits<{
   (e: 'open-specs'): void
 }>()
 
-const { width } = useWindowSize({ initialWidth: 400 })
-const isMobile = computed(() => width.value < 768)
 const { locale, t } = useI18n()
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
 
@@ -64,8 +61,8 @@ watch(() => price.value, () => {
         v-if="isOriginal"
         size="lg"
         icon="i-heroicons-solid-check-badge"
-        class="rounded-2xl"
-        :ui="{ base: ' bg-[#3A7CFF] gap-0.5' }"
+        class="rounded-2xl text-blue"
+        :ui="{ base: ' bg-transparent border border-blue gap-0.5' }"
       >
         {{ 'Original' }}
       </UBadge>

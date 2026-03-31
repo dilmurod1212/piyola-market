@@ -113,26 +113,23 @@ const calcPrice = computed(() => {
               @load="onImageLoad(item as string)"
             >
           </div>
-          <!--          <img -->
-          <!--            :src="item as string" -->
-          <!--            :alt="(props.product?.name as any)[locale]" -->
-          <!--            class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" -->
-          <!--            loading="lazy" -->
-          <!--            decoding="async" -->
-          <!--            width="232" -->
-          <!--            height="309" -->
-          <!--            sizes="160px md:200px lg:232px" -->
-          <!--          > -->
         </div>
       </UCarousel>
-      <UBadge
-        v-if="isOriginal"
-        class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 "
-        icon="i-heroicons-solid-check-badge"
-        :ui="{ base: 'px-1 py-0.5 bg-[#3A7CFF] gap-0.5' }"
-      >
-        {{ 'Original' }}
-      </UBadge>
+      <div class="absolute top-1.5 left-1.5 md:top-2 md:left-2 z-20 ">
+        <AppGlassCard
+          v-if="isOriginal"
+          class="p-0! w-8 h-8"
+          glass
+        >
+          <UBadge
+            icon="i-heroicons-solid-check-badge"
+            :ui="{ base: 'bg-transparent text-blue rounded-full' }"
+            size="xl"
+            square
+          />
+        </AppGlassCard>
+      </div>
+
       <div class="absolute bottom-1.5 left-1.5 md:bottom-2 md:left-2 z-20 inline-flex items-start flex-col gap-1">
         <UBadge
           v-for="badge in badges"
