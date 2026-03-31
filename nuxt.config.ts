@@ -46,7 +46,7 @@ export default defineNuxtConfig({
     '/**/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
 
     // ISR (Incremental Static Regeneration)
-    '/': { isr: 3600 },
+    // '/': { isr: 3600 },
     '/about': { isr: 86400 },
     '/contacts': { isr: 86400 },
     '/faq': { isr: 86400 },
