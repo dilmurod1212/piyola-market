@@ -7,7 +7,7 @@ import type { Category } from '~/types/other.types'
 
 const route = useRoute()
 const router = useRouter()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const commonStore = useCommonStore()
 const localePath = useLocalePath()
 const { y } = useWindowScroll()
@@ -194,7 +194,7 @@ if (fetchedCategory.value) {
 const breadcrumbs = computed(() => {
   const slug = route.params.slug as string
   const parent = commonStore.categories.find(s => s.slug === slug)
-  const items: { label: string, to?: string }[] = [{ label: 'Home', to: localePath('/') }, {
+  const items: { label: string, to?: string }[] = [{ label: t('header.home'), to: localePath('/') }, {
     label: parent?.name?.[locale.value] || 'Products',
     to: `/category/${slug}`
   }, {
@@ -284,7 +284,7 @@ useIntersectionObserver(
         <div class="flex items-center justify-between mt-4">
           <h1 class="text-2xl md:text-4xl font-bold dark:text-white">
             {{ category?.name[locale] || 'Products' }}
-            <span class="text-[#8F8FA1] font-normal text-sm">
+            <span class="text-gray font-normal text-sm">
               {{ $t('product.showing', { current: products.length, total }) }}
             </span>
           </h1>

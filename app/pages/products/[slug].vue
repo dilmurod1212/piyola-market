@@ -323,7 +323,6 @@ const currentPriceData = computed(() => {
               />
             </div>
             <UContainer
-              v-if="product && mounted"
               class=" pt-4 rounded-t-2xl overflow-hidden relative z-20 bg-white"
             >
               <LazySectionsSimilarProducts
