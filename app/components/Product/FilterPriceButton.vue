@@ -48,7 +48,7 @@ onMounted(() => {
       trailing-icon="i-heroicons-chevron-down-20-solid"
       class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none"
       :variant="isActive ? 'solid' : 'soft'"
-      :class="{ 'bg-white!': !isActive }"
+      :class="{ 'bg-secondary-300!': !isActive }"
     />
     <template #content="{ close }">
       <div class="p-4 w-72">
@@ -86,7 +86,7 @@ onMounted(() => {
     trailing-icon="i-heroicons-chevron-down-20-solid"
     class="rounded-[12px] px-4 py-1 text-base leading-6 font-medium border-none shadow-none"
     :variant="isActive ? 'solid' : 'soft'"
-    :class="{ 'bg-white!': !isActive }"
+    :class="{ 'bg-secondary-300!': !isActive }"
     @click="emit('open-mobile')"
   />
 </template>

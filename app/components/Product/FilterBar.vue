@@ -286,7 +286,7 @@ const handleApplyPrice = (min, max) => {
       icon="i-heroicons-adjustments-horizontal"
       :label="$t('filters.filter')"
       variant="soft"
-      class="max-md:hidden rounded-[12px] bg-white px-4  md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
+      class="max-md:hidden rounded-[12px] bg-secondary-300 px-4  md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
       @click="isFullDrawerOpen = true"
     />
 
@@ -339,7 +339,7 @@ const handleApplyPrice = (min, max) => {
         :key="label"
         :label="label"
         trailing-icon="i-heroicons-chevron-down-20-solid"
-        class="rounded-[12px] bg-white px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
+        class="rounded-[12px] bg-secondary-300 px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none"
         variant="soft"
       />
     </template>

@@ -58,14 +58,15 @@ onMounted(() => {
         v-slot="{ item }"
         v-bind="$attrs"
         :items="commonStore.categories"
+        wheel-gestures
+        drag-free
         :ui="ui ? ui : {
           container: 'gap-[20px]',
-          item: 'basis-1/3 md:basis-1/4 lg:basis-1/6',
+          item: 'basis-1/4 md:basis-1/6 lg:basis-1/8',
           prev: 'start-4! z-20! bg-neutral-100/80! border-none! shadow-lg! opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer',
           next: 'end-4! z-20! bg-neutral-100/80! border-none! shadow-lg! opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer'
         }"
         :arrows="arrows"
-        :autoplay="{ delay: 5000 }"
       >
         <NuxtLinkLocale
           :to="`/category/${item.slug}`"

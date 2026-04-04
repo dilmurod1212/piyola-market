@@ -28,7 +28,7 @@ const displayLabel = computed(() =>
     <UButton
       class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
       :variant="isActive ? 'solid' : 'soft'"
-      :class="{ 'bg-white!': !isActive }"
+      :class="{ 'bg-secondary-300!': !isActive }"
     >
       <UIcon
         name="i-heroicons-arrows-up-down"
@@ -52,7 +52,7 @@ const displayLabel = computed(() =>
     v-else
     class="rounded-[12px] px-4 py-1 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
     :variant="isActive ? 'solid' : 'soft'"
-    :class="{ 'bg-white!': !isActive }"
+    :class="{ 'bg-secondary-300!': !isActive }"
     @click="emit('open-mobile')"
   >
     <UIcon

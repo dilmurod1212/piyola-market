@@ -231,10 +231,11 @@ useIntersectionObserver(
 </script>
 
 <template>
-  <div class="relative">
+  <div class="relative bg-white">
     <!-- Mobile Header - sticky -->
     <div class="md:hidden sticky top-0 z-40">
       <MobilePageHeader
+        class="bg-white!"
         :title="category?.name[locale] || 'Products'"
       >
         <template #right>
@@ -293,7 +294,7 @@ useIntersectionObserver(
 
       <!-- Desktop: Filter Bar - sticky -->
       <div
-        class="hidden md:block sticky top-20 z-40 bg-secondary-300 transition-all duration-300"
+        class="hidden md:block sticky top-20 z-40 bg-white transition-all duration-300"
         :class="{ 'shadow-lg': y > 150 }"
       >
         <UContainer class="py-3">
