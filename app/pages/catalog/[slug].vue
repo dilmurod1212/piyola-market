@@ -264,7 +264,7 @@ useIntersectionObserver(
 </script>
 
 <template>
-  <div>
+  <div class="bg-white">
     <div class="md:hidden sticky top-0 z-50">
       <MobilePageHeader
         :title="category?.name[locale] || 'Products'"
@@ -314,7 +314,7 @@ useIntersectionObserver(
         </h1>
       </UContainer>
       <div
-        class="hidden md:block z-40 sticky bg-secondary-300 dark:bg-neutral-900 top-20 -mx-4 px-4 md:mx-0 md:px-0 mb-6"
+        class="hidden md:block z-40 sticky bg-white dark:bg-neutral-900 top-20 -mx-4 px-4 md:mx-0 md:px-0 mb-6"
         :class="{ 'shadow-lg': y > 150 }"
       >
         <UContainer>
