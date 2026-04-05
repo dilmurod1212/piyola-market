@@ -15,30 +15,31 @@ useAsyncData('banners', () => Promise.all([
         class="p-0 pt-0! pb-4 rounded-b-2xl"
       />
       <MobileCategories />
+      <MobileProductAll />
     </template>
     <template v-else>
       <UContainer>
         <HomeHeroCarousel />
       </UContainer>
       <SectionsCategories />
-    </template>
 
-    <template
-      v-for="(category, index) in commonStore.categories"
-      :key="'section__' + index"
-    >
-      <LazySectionsProducts
-        hydrate-on-visible
-        :title="category.name[locale]"
-        :category-id="category.id"
-        :slug="category.slug"
-      />
+      <template
+        v-for="(category, index) in commonStore.categories"
+        :key="'section__' + index"
+      >
+        <LazySectionsProducts
+          hydrate-on-visible
+          :title="category.name[locale]"
+          :category-id="category.id"
+          :slug="category.slug"
+        />
 
-      <LazySectionsBanner
-        v-if="index === 1 && commonStore.separateBanners?.image"
-        :image="commonStore.separateBanners?.image"
-        :link="commonStore.separateBanners?.url"
-      />
+        <LazySectionsBanner
+          v-if="index === 1 && commonStore.separateBanners?.image"
+          :image="commonStore.separateBanners?.image"
+          :link="commonStore.separateBanners?.url"
+        />
+      </template>
     </template>
   </div>
 </template>
