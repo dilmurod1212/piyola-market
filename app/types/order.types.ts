@@ -229,4 +229,17 @@ export interface IOrderDetail {
   // items: IOrderDetailItem[]
   // status_history: IOrderStatusHistory[]
   // delivery_man: IDeliveryMan | null
+  // status: OrderStatus
+}
+
+export interface IPaymentLinkResponse {
+  status: string
+  data: {
+    name: string
+    currency: string
+    amount: string
+    logo: string
+    url: string
+    method: string
+  }
 }

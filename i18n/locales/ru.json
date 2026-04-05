@@ -102,7 +102,7 @@
   },
   "checkout": {
     "select_from_saved_addresses": "Выбрать из сохранённых адресов",
-    "online_payment": "Онлайн-оплата",
+    "online_payment": "Оплата наличными",
     "installment": "Рассрочка",
     "select_payment_period": "Выберите срок оплаты",
     "installment_from_amount": "В рассрочку от {amount} сум x {month} мес.",
@@ -208,7 +208,7 @@
     "paymentType": {
       "label": "Способ оплаты",
       "installment": "Рассрочка",
-      "online": "Онлайн оплата",
+      "online": "Оплата наличными",
       "cash": "Наличные",
       "card": "Карта"
     },

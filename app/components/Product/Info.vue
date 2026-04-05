@@ -50,7 +50,12 @@ watch(() => price.value, () => {
   fetchCalculations()
 }, {
   immediate: true
+})
 
+watch(paymentType, (val) => {
+  if (val === 'cash' && providers.value?.[0] && !cashMethod.value) {
+    cashMethod.value = providers.value[0].code
+  }
 })
 </script>
 
@@ -220,7 +225,6 @@ watch(() => price.value, () => {
             </URadioGroup>
           </div>
         </div>
-
         <!-- Actions -->
         <ProductAddToCart
           :disabled="paymentType === 'cash' && !cashMethod"
@@ -230,7 +234,7 @@ watch(() => price.value, () => {
           :product="product"
           :sku="selectedSku"
           :installment="paymentType === 'installment' ? { active: !!calculation?.calculations?.length, duration: installmentPeriod } : undefined"
-          :payment-type="cashMethod"
+          :payment-type="paymentType === 'cash' ? cashMethod : 'installment'"
         />
       </div>
     </div>

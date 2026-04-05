@@ -185,6 +185,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     const selectedPayment = paymentProviders.value?.find(provider => provider.code === event.data.paymentType)
 
     const orderPayload: OrderPayload = {
+      phone: authStore.user?.phone || '',
       full_name: event.data.fullName,
       region_id: event.data.region ? Number(event.data.region) : null,
       district_id: event.data.district ? Number(event.data.district) : null,
@@ -196,7 +197,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       promo_code: promoCode.value,
       installment_months: selectedPayment?.type === 'installment' ? (payload.value.installment.duration || 0) : undefined,
       products: payload.value.items.map(i => ({
-        product_id: i?.product_sku?.product_id || i.product_id,
+        product_id: i.product_sku.product_id,
         product_sku_id: i.product_sku_id,
         quantity: i.quantity
       }))
@@ -206,6 +207,20 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     if (!res?.uzum_contract_confirm_client && res?.uzum_contract_number) {
       await OrderService.updateContract({ order_id: res.id })
     }
+
+    if (selectedPayment?.type === 'online_payment') {
+      const resData = await OrderService.generateLink({
+        order_id: res.id,
+        payment_provider_id: selectedPayment.id,
+        return_url: window.location.origin
+      })
+      if (resData?.data?.url) {
+        clearCheckoutPayload()
+        window.location.href = resData.data.url
+        return
+      }
+    }
+
     if (res?.uzum_contract_confirm_client_url && !res?.uzum_contract_confirm_client) {
       clearCheckoutPayload()
       window.location.href = res.uzum_contract_confirm_client_url

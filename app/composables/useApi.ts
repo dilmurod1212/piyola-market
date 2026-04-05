@@ -11,9 +11,17 @@ export const useApi = <T = any>(
   if (!sessionId.value) {
     sessionId.value = Date.now().toString(36) + Math.random().toString(36).substring(2)
   }
+
   const toast = import.meta.client ? useToast() : null
   const locale = useNuxtApp().$i18n?.locale.value || 'ru'
   const t = useNuxtApp().$i18n?.t
+
+  // Inject session_id into query if the URL matches specific patterns
+  const queryParams = { ...(options.query || {}) }
+  const needsSessionInQuery = url.includes('/cart') || url.includes('/favorites')
+  if (needsSessionInQuery && sessionId.value) {
+    queryParams.session_id = sessionId.value
+  }
 
   const defaults = {
     baseURL: config.public.apiBase,
@@ -40,5 +48,5 @@ export const useApi = <T = any>(
     }
   }
 
-  return $fetch<T>(url, { ...defaults, ...options })
+  return $fetch<T>(url, { ...defaults, ...options, query: queryParams })
 }

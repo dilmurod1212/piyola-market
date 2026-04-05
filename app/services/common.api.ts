@@ -45,18 +45,13 @@ export const CommonService = {
   },
 
   getFavorites() {
-    const sessionId = useCookie('session_id').value
-    return useApi<any>('/v1/_c/favorites', {
-      query: { session_id: sessionId }
-    })
+    return useApi<any>('/v1/_c/favorites')
   },
 
   addFavorite(productId: number) {
-    const sessionId = useCookie('session_id').value
     return useApi<any>('/v1/_c/favorites', {
       method: 'POST',
-      query: {
-        session_id: sessionId,
+      body: {
         product_id: productId
       }
     })

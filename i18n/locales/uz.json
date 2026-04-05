@@ -103,7 +103,7 @@
   },
   "checkout": {
     "select_from_saved_addresses": "Saqlangan manzillardan tanlash",
-    "online_payment": "Onlayn to‘lov",
+    "online_payment": "Naqd to'lov",
     "installment": "Muddatli to‘lov",
     "select_payment_period": "To‘lov muddatini tanlang",
     "installment_from_amount": "{amount} so'mdan x {month} oyga bo‘lib to‘lash",
@@ -209,7 +209,7 @@
     "paymentType": {
       "label": "To'lov usuli",
       "installment": "Muddatli to'lov",
-      "online": "Online to'lov",
+      "online": "Naqd to'lov",
       "cash": "Naqd pul",
       "card": "Karta"
     },

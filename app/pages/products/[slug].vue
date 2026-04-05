@@ -149,6 +149,12 @@ watch(() => currentSku.value, (value) => {
   productStore.setProduct(product.value as Product)
 }, { immediate: true, deep: true })
 
+watch(paymentType, (val) => {
+  if (val === 'cash' && providers.value?.[0] && !paymentMethod.value) {
+    paymentMethod.value = providers.value[0].code
+  }
+})
+
 const openDrawer = (isAbout?: boolean) => {
   isAboutDrawer.value = !!isAbout
   isDrawerOpen.value = true
@@ -262,7 +268,7 @@ const currentPriceData = computed(() => {
                   </div>
                 </div>
                 <div
-                  v-if="providers.length"
+                  v-if="providers?.length"
                   class="mt-5"
                 >
                   <p class="text-sm font-normal">
@@ -355,7 +361,7 @@ const currentPriceData = computed(() => {
               :product="product"
               :sku="currentSku"
               :installment="paymentType === 'installment' ? { active: !!calculations?.calculations?.length, duration: installmentPeriod } : undefined"
-              :payment-type="paymentMethod"
+              :payment-type="paymentType === 'cash' ? paymentMethod : 'installment'"
             />
           </UContainer>
         </div>

@@ -1,4 +1,4 @@
-import type { IOrderCreateResponse, IOrderDetail, IPromoCode, OrderPayload } from '~/types/order.types'
+import type { IOrderCreateResponse, IOrderDetail, IPaymentLinkResponse, IPromoCode, OrderPayload } from '~/types/order.types'
 import type { IApiResponse } from '~/types/common.types'
 
 export const OrderService = {
@@ -31,6 +31,12 @@ export const OrderService = {
   },
   checkPromoCode(payload: { code: string | null, amount: number }) {
     return useApi<IPromoCode>('/v1/promo-codes/check', {
+      method: 'POST',
+      body: payload
+    })
+  },
+  generateLink(payload: { order_id: number, payment_provider_id: number, return_url: string }) {
+    return useApi<IPaymentLinkResponse>('/v1/_c/order/generate-link', {
       method: 'POST',
       body: payload
     })

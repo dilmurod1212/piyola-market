@@ -102,7 +102,7 @@
   },
   "checkout": {
     "select_from_saved_addresses": "Select from saved addresses",
-    "online_payment": "Online payment",
+    "online_payment": "Cash payment",
     "installment": "Installment",
     "select_payment_period": "Select payment period",
     "installment_from_amount": "Installment from {amount} UZS x {month} months",
@@ -208,7 +208,7 @@
     "paymentType": {
       "label": "Payment method",
       "installment": "Installment",
-      "online": "Online payment",
+      "online": "Cash payment",
       "cash": "Cash",
       "card": "Card"
     },

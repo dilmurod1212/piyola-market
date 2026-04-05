@@ -12,7 +12,8 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Piyola Market - So\'nggi gadgetlarni qulay narxlarda bo\'lib to\'lash orqali oling! Tez va oson xarid qilishingiz uchun maxsus takliflar.' }
+        { name: 'description', content: 'Piyola Market - So\'nggi gadgetlarni qulay narxlarda bo\'lib to\'lash orqali oling! Tez va oson xarid qilishingiz uchun maxsus takliflar.' },
+        { name: 'facebook-domain-verification', content: '42tsijrgxt9kowppqlj3vh747g3uet' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
@@ -31,7 +32,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      apiBase: import.meta.env.VITE_APP_BASE_URL
+      apiBase: import.meta.env.VITE_APP_BASE_URL,
+      fbPixelId: process.env.FACEBOOK_BUSINESS_PIXEL_ID
     }
   },
   routeRules: {

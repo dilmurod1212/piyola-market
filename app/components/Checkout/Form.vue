@@ -127,7 +127,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       promo_code: null,
       installment_months: !selectedPayment?.type ? (payload.value.installment.duration || 0) : undefined,
       products: payload.value.items.map(i => ({
-        product_id: i?.product_sku?.product_id || i.product_id,
+        product_id: i.product_sku.product_id,
         product_sku_id: i.product_sku_id,
         quantity: i.quantity
       }))
@@ -137,6 +137,19 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     if (!res?.uzum_contract_confirm_client && res?.uzum_contract_number) {
       await OrderService.updateContract({ order_id: res.id })
     }
+
+    if (selectedPayment?.type === 'online_payment') {
+      const resp = await OrderService.generateLink({
+        order_id: res.id,
+        payment_provider_id: selectedPayment.id,
+        return_url: window.location.origin
+      })
+      if (resp?.data?.url) {
+        window.location.href = resp.data.url
+        return
+      }
+    }
+
     if (res?.uzum_contract_confirm_client_url && !res?.uzum_contract_confirm_client) {
       window.location.href = res.uzum_contract_confirm_client_url
     } else {

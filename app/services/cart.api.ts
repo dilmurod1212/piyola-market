@@ -2,12 +2,8 @@ import type { CartResponse } from '~/types/cart.types'
 
 export const CartService = {
   updateCart(skuId: number, quantity: number) {
-    const { getOrGenerateSessionId } = import.meta.client ? useSession() : {}
     return useApi<CartResponse>('/v1/_c/cart', {
       method: 'PUT',
-      headers: {
-        'X-Session-Id': getOrGenerateSessionId && getOrGenerateSessionId()
-      },
       body: {
         product_sku_id: skuId,
         quantity
@@ -15,29 +11,16 @@ export const CartService = {
     })
   },
   deleteItem(id: number) {
-    const { getOrGenerateSessionId } = import.meta.client ? useSession() : {}
     return useApi<any>(`/v1/_c/cart/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'X-Session-Id': getOrGenerateSessionId && getOrGenerateSessionId()
-      }
+      method: 'DELETE'
     })
   },
   clearCart() {
-    const { getOrGenerateSessionId } = import.meta.client ? useSession() : {}
     return useApi<any>(`/v1/_c/cart`, {
-      method: 'DELETE',
-      headers: {
-        'X-Session-Id': getOrGenerateSessionId && getOrGenerateSessionId()
-      }
+      method: 'DELETE'
     })
   },
   getCart() {
-    const { getOrGenerateSessionId } = import.meta.client ? useSession() : {}
-    return useApi<any>('/v1/_c/cart', {
-      headers: {
-        'X-Session-Id': getOrGenerateSessionId && getOrGenerateSessionId()
-      }
-    })
+    return useApi<any>('/v1/_c/cart')
   }
 }

@@ -1,5 +1,10 @@
 export default defineNuxtPlugin(() => {
+  const runtimeConfig = useRuntimeConfig()
+  const fbPixelId = runtimeConfig.public.fbPixelId
+
   const initFacebookPixel = () => {
+    if (!fbPixelId) return
+
     !(function (f, b, e, v, n, t, s) {
       if (f.fbq) return; n = f.fbq = function () {
         n.callMethod
@@ -13,7 +18,7 @@ export default defineNuxtPlugin(() => {
     }(window, document, 'script',
       'https://connect.facebook.net/en_US/fbevents.js'))
 
-    fbq('init', '887452984050548')
+    fbq('init', fbPixelId)
     fbq('track', 'PageView')
   }
 
