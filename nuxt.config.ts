@@ -121,6 +121,7 @@ export default defineNuxtConfig({
     ],
     defaultLocale: 'uz',
     strategy: 'prefix_except_default',
+    detectBrowserLanguage: false,
     langDir: './locales'
   },
 

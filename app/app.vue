@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { useCommonStore } from '~/stores/common'
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 
 useHead({
   htmlAttrs: {
-    lang: 'en'
+    lang: locale
   }
-
 })
 const title = computed(() => t('main.title'))
 const description = computed(() => t('main.description'))
