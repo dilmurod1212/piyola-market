@@ -141,7 +141,6 @@ export interface CalculationPeriod {
   commission_amount: number
   total_amount: number
   monthly_payment: number
-  commission_percent: number
 }
 
 export interface ProductCalculation {

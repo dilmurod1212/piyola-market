@@ -2,7 +2,6 @@
 
 import type { ProductCalculation, CalculationPeriod } from '~/types/product.types'
 
-// Har bir davr uchun foiz — backdan kelgan qiymatlarni shu yerga qo'ying
 const COMMISSION_RATES: Record<number, number> = {
   6: 29,
   12: 44
@@ -10,15 +9,15 @@ const COMMISSION_RATES: Record<number, number> = {
 
 const useInstallment = () => {
   const calculate = (baseAmount: number, period: number): CalculationPeriod => {
-    const commission_percent = COMMISSION_RATES[period] ?? 0
-    const commission_amount = Math.round(baseAmount * commission_percent / 100)
+    const commission_percentage = COMMISSION_RATES[period] ?? 0
+    const commission_amount = Math.round(baseAmount * commission_percentage / 100)
     const total_amount = baseAmount + commission_amount
     const monthly_payment = Math.round(total_amount / period)
 
     return {
       base_amount: baseAmount,
       commission_amount,
-      commission_percent,
+      commission_percentage,
       monthly_payment,
       period,
       total_amount
