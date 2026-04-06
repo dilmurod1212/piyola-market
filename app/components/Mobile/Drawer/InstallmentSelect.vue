@@ -27,7 +27,7 @@ onMounted(() => {
 const fetchPlans = async () => {
   loading.value = true
   try {
-    const res = await ProductService.calculateProduct(props.amount)
+    const res = ProductService.calculateProduct(props.amount)
     plans.value = res.calculations
   } finally {
     loading.value = false

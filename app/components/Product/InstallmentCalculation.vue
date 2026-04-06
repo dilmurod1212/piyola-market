@@ -2,7 +2,6 @@
 import type { CalculationPeriod, ProductCalculation, ProductSku } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
 import { useCartStore } from '~/stores/cart'
-import { priceFormatter } from '~/composables/usePriceFormatter'
 
 const cartStore = useCartStore()
 
@@ -10,7 +9,7 @@ const props = defineProps<{
   selectedSku: ProductSku | undefined
 }>()
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const { selectedSku } = toRefs(props)
 const installmentPeriod = defineModel<number>('period')
 const calculations = defineModel<ProductCalculation | null>('calculations')
@@ -77,7 +76,7 @@ const fetchCalculations = async () => {
   if (price > 0) {
     try {
       loading.value = true
-      calculations.value = await ProductService.calculateProduct(price)
+      calculations.value = ProductService.calculateProduct(price)
       if (calculations.value?.calculations?.length) {
         installmentPeriod.value = calculations.value.calculations.at(-1)?.period
       }

@@ -26,13 +26,16 @@ export const ProductService = {
       query: { limit: 5 }
     })
   },
-  calculateProduct(amount: number, provider = 'uzum') {
-    return useApi<ProductCalculation>(`/v1/_c/products/calc`, {
-      query: {
-        amount,
-        provider
-      }
-    })
+  calculateProduct(amount: number, provider = 'uzum'): ProductCalculation {
+    const { getAll } = useInstallment()
+    return getAll(amount)
+
+    // return useApi<ProductCalculation>(`/v1/_c/products/calc`, {
+    //   query: {
+    //     amount,
+    //     provider
+    //   }
+    // })
   },
   getFilterOptions(categoryId?: number) {
     return useApi<IFilterOptions>('/v1/_c/products/filter-options', {
