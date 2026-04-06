@@ -28,7 +28,10 @@ const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/
 
 <template>
   <div class="min-h-[calc(100dvh-71px)] md:min-h-screen flex flex-col bg-white">
-    <MobilePageHeader :title="category?.name[locale]" />
+    <MobilePageHeader
+      :title="category?.name[locale]"
+      class="bg-white!"
+    />
     <UContainer class="py-6  rounded-t-2xl grow">
       <div class="max-md:hidden">
         <AppBreadcrumbs

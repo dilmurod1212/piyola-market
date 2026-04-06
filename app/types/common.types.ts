@@ -52,3 +52,11 @@ export interface IAvatars {
   fire: string
 }
 export type IAvatar = keyof IAvatars
+
+export interface IFilterData {
+  brand_id: number[]
+  attributes: number[]
+  min_price: string | undefined
+  max_price: string | undefined
+  sort?: 'popular' | 'price_asc' | 'price_desc' | 'newest' | ''
+}

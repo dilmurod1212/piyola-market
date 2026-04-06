@@ -23,10 +23,10 @@ definePageMeta({
 </script>
 
 <template>
-  <div>
+  <div class="bg-white md:min-h-dvh">
     <MobilePageHeader
       :title="t('favorites.title')"
-      class="md:hidden"
+      class="md:hidden bg-white!"
     >
       <template #left>
         <UButton

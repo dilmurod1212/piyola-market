@@ -1,23 +1,22 @@
 <script setup lang="ts">
+import useFilterStore from '~/stores/filter'
+import { useDevice } from '#imports'
+
+const { isMobile } = useDevice()
+const { locale } = useI18n()
+const filterStore = useFilterStore()
+const { state } = storeToRefs(filterStore)
+
 const props = defineProps<{
   attribute: any
-  selectedAttributes: number[]
-  isMobile: boolean
-  locale: string
 }>()
 
 const emit = defineEmits<{
-  'update:selected': [ids: number[]]
   'open-mobile': []
 }>()
 
-const localSelected = computed({
-  get: () => props.selectedAttributes,
-  set: val => emit('update:selected', val)
-})
-
 const isActive = computed(() =>
-  props.attribute.items.some((item: any) => props.selectedAttributes.includes(item.id))
+  props.attribute.items.some((item: any) => state.value.attributes.includes(item.id))
 )
 
 const isColorAttr = computed(() =>
@@ -35,14 +34,14 @@ const isColorAttr = computed(() =>
     <UButton
       :label="attribute.name[locale]"
       trailing-icon="i-heroicons-chevron-down-20-solid"
-      class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none capitalize"
+      class="rounded-xl px-4 py-2 text-base leading-6 font-medium border-none shadow-none capitalize"
       :variant="isActive ? 'solid' : 'soft'"
       :class="{ 'bg-secondary-300!': !isActive }"
     />
     <template #content>
       <div class="p-4 w-64 max-h-64 overflow-y-auto">
         <UCheckboxGroup
-          v-model="localSelected"
+          v-model="state.attributes"
           :items="attribute.items"
           value-key="id"
           :ui="{ fieldset: 'gap-y-2', label: 'text-base leading-6 text-[#010101]', item: 'items-center' }"
@@ -70,7 +69,7 @@ const isColorAttr = computed(() =>
     v-else
     :label="attribute.name[locale]"
     trailing-icon="i-heroicons-chevron-down-20-solid"
-    class="rounded-[12px] px-4 py-1 text-base leading-6 font-medium border-none shadow-none capitalize"
+    class=" px-4 py-1 text-base leading-6 font-medium border-none shadow-none capitalize"
     :variant="isActive ? 'solid' : 'soft'"
     :class="{ 'bg-secondary-300!': !isActive }"
     @click="emit('open-mobile')"
