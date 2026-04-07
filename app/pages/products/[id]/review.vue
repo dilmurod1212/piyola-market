@@ -41,11 +41,27 @@ definePageMeta({
 })
 useSeoMeta({
   title: t('common.reviews')
-
+})
+useHead({
+  meta: [
+    { name: 'theme-color', content: '#fff' }
+  ]
 })
 onMounted(() => {
   getReview()
 })
+
+watch([reviews, isLoading], async () => {
+  const reviewId = route.query.reviewId
+  if (!reviewId || isLoading.value) return
+
+  await nextTick()
+
+  const el = document.getElementById(`review-${reviewId}`)
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+}, { once: true })
 
 const getReview = async (isLoadMore?: boolean | undefined) => {
   try {
@@ -96,9 +112,12 @@ useIntersectionObserver(
         <AppBreadcrumbs :items="breadcrumbs" />
       </div>
     </UContainer>
-    <MobilePageHeader :title="t('common.reviews')" />
+    <MobilePageHeader
+      :title="t('common.reviews')"
+      class="bg-white"
+    />
     <template v-if="isLoading && !reviews.length">
-      <div class="max-w-4xl w-full mx-auto space-y-4 py-4 sm:py-6">
+      <div class="max-w-4xl w-full mx-auto space-y-4">
         <div
           class="bg-white rounded-[20px] md:rounded-3xl p-4 md:p-6"
         >
@@ -154,6 +173,7 @@ useIntersectionObserver(
       <!-- Review Cards -->
       <div
         v-for="(review, index) in reviews"
+        :id="`review-${review.id}`"
         :key="index"
         class="bg-white rounded-[20px] md:rounded-3xl p-4 md:p-6 hover:shadow-sm transition-shadow duration-200"
       >
@@ -161,14 +181,14 @@ useIntersectionObserver(
         <div class="flex justify-between items-start mb-4">
           <div class="flex items-center gap-4">
             <UAvatar
-              :src="checkAvatar(review.user.avatar as IAvatar)"
+              :src="checkAvatar(review.user?.avatar as IAvatar || review.fake_avatar)"
               icon="i-heroicons-solid-user"
               size="3xl"
               :ui="{ icon: 'text-gray-400' }"
             />
             <div>
               <p class="font-semibold md:font-bold md:text-xl">
-                {{ review.user.name }}
+                {{ review.user?.name || review.fake_name || t('profile.user') }}
               </p>
               <!--              <p class="max-md:hidden text-sm text-gray mt-0.5"> -->
               <!--                {{ review.variant }} -->
@@ -270,10 +290,10 @@ useIntersectionObserver(
 
     <div class="md:hidden w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
       <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
-      <UContainer class="py-3 md:py-4">
-        <p class="text-xl font-medium mb-1">
-          {{ productStore.currentSku?.sale_price ? formatAmount(productStore.currentSku.sale_price) : formatAmount(productStore.currentSku?.price || 0) }} {{ t('common.sum') }}
-        </p>
+      <UContainer class="py-3 pb-6">
+        <!--        <p class="text-xl font-medium mb-1"> -->
+        <!--          {{ productStore.currentSku?.sale_price ? formatAmount(productStore.currentSku.sale_price) : formatAmount(productStore.currentSku?.price || 0) }} {{ t('common.sum') }} -->
+        <!--        </p> -->
         <ProductAddToCart
           :show-cart-button="false"
           is-order

@@ -30,6 +30,8 @@ interface IReviewBase {
   is_active: boolean
   created_at: string
   updated_at: string
+  fake_avatar: string
+  fake_name: string
 }
 
 export interface IReviewResponse extends IReviewBase {

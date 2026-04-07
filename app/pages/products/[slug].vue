@@ -351,10 +351,10 @@ const openDrawer = (isAbout?: boolean) => {
         </UContainer>
         <div
           v-if="product && currentSku"
-          class="w-full bg-secondary-300 shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60"
+          class="w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60"
         >
           <!--          <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" /> -->
-          <UContainer class="py-3 md:py-4">
+          <UContainer class="py-3 pb-6">
             <ProductAddToCart
               v-if="product && currentSku"
               :disabled="paymentType === 'cash' && !paymentMethod"
