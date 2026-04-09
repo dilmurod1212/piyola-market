@@ -10,7 +10,7 @@ const router = useRouter()
 
 const drawerContent = useTemplateRef('drawerContentRef')
 const { heightPercent } = useElementHeightPercent(drawerContent)
-const showScroll = computed(() => heightPercent.value > 50)
+const showScroll = computed(() => heightPercent.value > 70)
 
 const filterStore = useFilterStore()
 const { state: data } = storeToRefs(filterStore)
