@@ -31,7 +31,7 @@ const fetchProducts = async () => {
   loading.value = true
   try {
     const { data } = await ProductService.getRandomProducts(props.categoryId)
-    products.value = data.filter(product => product?.is_active)
+    products.value = data.filter(product => product.is_publish)
   } finally {
     loading.value = false
   }

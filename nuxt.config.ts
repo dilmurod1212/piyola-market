@@ -112,6 +112,14 @@ export default defineNuxtConfig({
       }
     }
   },
+  fonts: {
+    defaults: {
+      weights: [300, 400, 500, 600, 700],
+      subsets: ['latin', 'cyrillic']
+    },
+    display: 'swap',
+    preload: true
+  },
 
   i18n: {
     locales: [
@@ -124,7 +132,6 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false,
     langDir: './locales'
   },
-
   image: {
     quality: 70,
     format: ['webp', 'avif'],

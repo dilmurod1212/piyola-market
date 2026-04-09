@@ -12,6 +12,8 @@
     "description": "Piyola Market - So‘nggi gadgetlarni qulay narxlarda bo‘lib to‘lash orqali oling! Tez va oson xarid qilishingiz uchun maxsus takliflar."
   },
   "common": {
+    "pinned": "Qadalgan",
+    "not_available_for_sale": "Sotuvda mavjud emas",
     "continue": "Davom etish",
     "checkout": "Rasmiylashtirish",
     "more": "Ko'proq",
