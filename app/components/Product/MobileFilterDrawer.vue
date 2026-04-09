@@ -2,10 +2,15 @@
 import type { IFilterAttribute, IFilterOptions } from '~/types/product.types'
 import useFilterStore from '~/stores/filter'
 import type { IFilterData } from '~/types/common.types'
+import { useElementHeightPercent } from '~/composables/useElementHeightPercent'
 
 const { locale, t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+
+const drawerContent = useTemplateRef('drawerContentRef')
+const { heightPercent } = useElementHeightPercent(drawerContent)
+const showScroll = computed(() => heightPercent.value > 50)
 
 const filterStore = useFilterStore()
 const { state: data } = storeToRefs(filterStore)
@@ -109,13 +114,19 @@ const clearMobileDrawer = () => {
     :handle="true"
   >
     <template #content>
-      <UContainer class="max-h-[70vh] min-h-[50dvh] py-4 sm:p-6 flex flex-col gap-4 overflow-y-auto">
+      <UContainer
+        class=" py-4 sm:p-6 flex flex-col gap-4 overflow-y-auto"
+      >
         <div class="flex flex-col items-center w-full">
           <h2 class="text-xl font-semibold text-neutral-900 dark:text-white w-full text-left">
             {{ title }}
           </h2>
         </div>
-        <div class="grow">
+        <div
+          ref="drawerContentRef"
+          class="grow min-h-[40dvh] max-h-[70dvh]"
+          :class="{ 'overflow-y-auto': showScroll }"
+        >
           <div
             v-if="type === 'sort'"
             class="space-y-1"
@@ -213,7 +224,7 @@ const clearMobileDrawer = () => {
           >
             <UCheckboxGroup
               v-model="state.attributes"
-              :items="options?.attributes || []"
+              :items="attribute.items || []"
               value-key="id"
               :ui="{ fieldset: 'gap-y-4', label: 'text-base', item: 'items-center' }"
             >

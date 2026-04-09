@@ -224,7 +224,7 @@ useIntersectionObserver(
       </div>
 
       <!-- Products Grid -->
-      <UContainer class="mt-4 md:mt-6 py-4 sm:py-6 md:py-0 max-md:rounded-2xl">
+      <UContainer class="mt-4 md:mt-6 md:py-0 max-md:rounded-2xl">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-4 md:gap-y-6 lg:gap-y-8 gap-x-2 md:gap-x-3 lg:gap-x-5">
           <ProductCard
             v-for="product in products"

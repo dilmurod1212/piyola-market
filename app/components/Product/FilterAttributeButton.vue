@@ -69,7 +69,7 @@ const isColorAttr = computed(() =>
     v-else
     :label="attribute.name[locale]"
     trailing-icon="i-heroicons-chevron-down-20-solid"
-    class=" px-4 py-1 text-base leading-6 font-medium border-none shadow-none capitalize"
+    class="rounded-xl px-4 py-1 text-base leading-6 font-medium border-none shadow-none capitalize"
     :variant="isActive ? 'solid' : 'soft'"
     :class="{ 'bg-secondary-300!': !isActive }"
     @click="emit('open-mobile')"
