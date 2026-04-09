@@ -35,6 +35,8 @@ const openPreview = (index: number) => {
         container: 'ms-0 gap-0'
       }"
       :autoplay="false"
+      drag-free
+      wheel-gestures
     >
       <div class="w-[60px] md:w-[75px] h-20 md:h-[100px] rounded-xl overflow-hidden bg-gray-100 cursor-pointer hover:shadow-sm transition-all duration-200">
         <NuxtImg

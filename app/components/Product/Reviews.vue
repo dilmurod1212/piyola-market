@@ -68,6 +68,7 @@ const getReview = async () => {
       <UCarousel
         v-slot="{ item }"
         :items="reviews"
+        wheel-gestures
         :arrows="reviews.length > 3"
         class="w-full"
         :prev="{ icon: 'i-heroicons-arrow-left', size: 'lg' }"
@@ -78,19 +79,20 @@ const getReview = async () => {
         }"
         :autoplay="false"
       >
-        <div
-          class="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 w-full flex flex-col min-h-[132px]"
+        <NuxtLinkLocale
+          :to="`/products/${product.id}/review?reviewId=${item.id}`"
+          class="bg-muted rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 w-full flex flex-col"
         >
           <div class="flex gap-3 mb-3">
             <UAvatar
-              :src="checkAvatar(item.user.avatar as IAvatar)"
-              :alt="item.user.name"
+              :src="checkAvatar(item?.user?.avatar as IAvatar || item?.fake_avatar)"
+              :alt="item.user?.name"
               icon="i-heroicons-solid-user"
               size="xl"
             />
             <div>
               <h3 class="font-medium text-sm">
-                {{ item.user.name }}
+                {{ item.user?.name || item.fake_name || t('profile.user') }}
               </h3>
               <RateIcons
                 :rate="item.score"
@@ -109,7 +111,7 @@ const getReview = async () => {
               {{ item.comment }}
             </p>
           </div>
-        </div>
+        </NuxtLinkLocale>
       </UCarousel>
 
       <div class="inline-flex ">

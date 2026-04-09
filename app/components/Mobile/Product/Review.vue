@@ -72,6 +72,13 @@ const getReview = async () => {
               :key="idx"
               :src="img"
               alt="Review image"
+              width="75"
+              height="100"
+              fit="cover"
+              format="webp"
+              quality="60"
+              loading="lazy"
+              sizes="75px"
               class="w-9 h-12 rounded-lg object-cover not-first:-ml-4 border-2 border-white"
             />
           </div>
@@ -87,6 +94,8 @@ const getReview = async () => {
           viewport: 'px-4 sm:px-6'
         }"
         :autoplay="false"
+        wheel-gestures
+        drag-free
       >
         <NuxtLinkLocale
           :to="`/products/${product.id}/review?reviewId=${item.id}`"
