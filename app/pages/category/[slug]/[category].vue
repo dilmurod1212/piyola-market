@@ -74,8 +74,9 @@ const fetchProducts = async (isLoadMore = false) => {
       page: page.value,
       limit: 20
     }
+    params.category_id = filterForm.value.category_id.join(',')
 
-    params = { ...params, ...query, min_price: query.min_price ? formatPrice(query.min_price) : undefined, max_price: query.max_price ? formatPrice(query.max_price) : undefined }
+    params = { ...params, ...query, min_price: query.min_price ? formatPrice(query.min_price as string) : undefined, max_price: query.max_price ? formatPrice(query.max_price as string) : undefined }
     const res = await ProductService.getProducts(params)
 
     if (isLoadMore) {
