@@ -39,9 +39,9 @@ function handleApply(close: () => void) {
 </script>
 
 <template>
-  <!-- Desktop -->
   <UPopover
     v-if="!isMobile"
+    v-model:open="isOpen"
     :ui="{ content: 'rounded-[16px]' }"
   >
     <UButton
