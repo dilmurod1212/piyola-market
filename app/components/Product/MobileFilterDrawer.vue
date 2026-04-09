@@ -115,7 +115,7 @@ const clearMobileDrawer = () => {
   >
     <template #content>
       <UContainer
-        class=" py-4 sm:p-6 flex flex-col gap-4 overflow-y-auto"
+        class=" py-4 sm:p-6 flex flex-col gap-4"
       >
         <div class="flex flex-col items-center w-full">
           <h2 class="text-xl font-semibold text-neutral-900 dark:text-white w-full text-left">
