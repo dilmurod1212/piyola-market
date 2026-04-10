@@ -256,21 +256,11 @@ useIntersectionObserver(
           >
             <div class="flex items-center gap-2">
               <UAvatar
-                v-if="reply.user?.avatar"
-                :src="checkAvatar(reply.user?.avatar as IAvatar)"
+                :src="reply.user?.avatar ? checkAvatar(reply.user?.avatar as IAvatar) : '/android-chrome-192x192.png'"
                 icon="i-heroicons-solid-user"
                 size="xl"
                 :ui="{ icon: 'text-gray-400' }"
               />
-              <div
-                v-else
-                class="rounded-full w-10 h-10 bg-white p-1 flex-center"
-              >
-                <NuxtImg
-                  src="/logo/logo.svg"
-                  class="w-full"
-                />
-              </div>
 
               <div>
                 <p class="font-semibold">
@@ -279,7 +269,7 @@ useIntersectionObserver(
               </div>
             </div>
             <div class="mt-1">
-              <div v-dompurify-html="reply.comment" />
+              <div v-html="reply.comment" />
             </div>
           </div>
         </div>
