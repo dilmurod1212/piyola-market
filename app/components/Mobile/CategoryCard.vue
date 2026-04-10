@@ -27,11 +27,13 @@ const localePath = useLocalePath()
       :class="[isMobile && 'max-h-[100px] w-auto']"
       class=" w-full h-full flex-center transition-colors  duration-300 absolute bottom-0 right-0 translate-1/4"
     >
-      <NuxtImg
-        :src="image"
-        :alt="name"
-        class="w-full h-full aspect-square object-contain transform transition-transform duration-500 group-hover/item:scale-110"
-      />
+      <div class="rounded-tl-[20px] overflow-hidden h-full">
+        <NuxtImg
+          :src="image"
+          :alt="name"
+          class=" h-full aspect-square  object-contain transform transition-transform duration-500 group-hover/item:scale-110"
+        />
+      </div>
     </div>
   </NuxtLinkLocale>
 </template>

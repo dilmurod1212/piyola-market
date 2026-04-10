@@ -145,7 +145,7 @@ const selectCategory = (categorySlug: string) => {
     <UButton
       v-if="hasActiveFilters"
       :label="$t('filters.clear_filter')"
-      class="rounded-2xl px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2 ml-auto"
+      class="rounded-xl px-4 py-1 md:py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2 ml-auto"
       color="error"
       @click="clearFilters"
     />

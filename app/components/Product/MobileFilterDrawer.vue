@@ -150,7 +150,7 @@ const clearMobileDrawer = () => {
                   v-maska="{ number: 'integer' }"
                   :placeholder="t('filters.min')"
                   size="xl"
-                  :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0' }"
+                  :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
                   <template #trailing>
                     <span class="text-gray-500 text-xs">{{ $t('common.sum') }}</span>
@@ -164,7 +164,7 @@ const clearMobileDrawer = () => {
                   v-maska="{ number: 'integer' }"
                   :placeholder="t('filters.max')"
                   size="xl"
-                  :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0' }"
+                  :ui="{ base: 'bg-gray-100 border-none ring-0 focus:ring-0 rounded-xl' }"
                 >
                   <template #trailing>
                     <span class="text-gray-500 text-xs">{{ $t('common.sum') }}</span>
