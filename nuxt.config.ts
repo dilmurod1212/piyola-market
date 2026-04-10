@@ -73,6 +73,9 @@ export default defineNuxtConfig({
   features: {
     inlineStyles: true
   },
+  experimental: {
+    payloadExtraction: false
+  },
   compatibilityDate: '2025-01-15',
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
@@ -130,7 +133,8 @@ export default defineNuxtConfig({
     defaultLocale: 'uz',
     strategy: 'prefix_except_default',
     detectBrowserLanguage: false,
-    langDir: './locales'
+    lazy: true,
+    langDir: 'locales'
   },
   image: {
     quality: 70,
