@@ -43,7 +43,6 @@ const { data: productData, status } = await useAsyncData<Product>(
 watch(() => productData.value, (newData) => {
   if (newData) {
     product.value = newData
-    console.log(newData)
     if (newData.skus?.length) {
       currentSku.value = newData.skus.find(item => item.id === Number(skuId.value)) ?? newData.skus[0]
     }
