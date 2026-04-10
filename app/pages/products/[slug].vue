@@ -28,6 +28,7 @@ const paymentType = ref<'installment' | 'cash'>('installment')
 const product = ref<Product | null>(null)
 const currentSku = ref<ProductSku | undefined>(undefined)
 const isDrawerOpen = ref(false)
+const isOpenAboutModal = ref(false)
 const mounted = ref(false)
 const installmentPeriod = ref<number>(12)
 const calculations = ref<ProductCalculation | null>(null)
@@ -42,6 +43,7 @@ const { data: productData, status } = await useAsyncData<Product>(
 watch(() => productData.value, (newData) => {
   if (newData) {
     product.value = newData
+    console.log(newData)
     if (newData.skus?.length) {
       currentSku.value = newData.skus.find(item => item.id === Number(skuId.value)) ?? newData.skus[0]
     }
@@ -195,8 +197,8 @@ watch(paymentType, (val) => {
 })
 
 const openDrawer = (isAbout?: boolean) => {
-  isAboutDrawer.value = !!isAbout
-  isDrawerOpen.value = true
+  if (isAbout) isOpenAboutModal.value = true
+  else isDrawerOpen.value = true
 }
 </script>
 
@@ -526,5 +528,9 @@ const openDrawer = (isAbout?: boolean) => {
         </div>
       </template>
     </UDrawer>
+    <ProductAboutModal
+      v-model="isOpenAboutModal"
+      :product="product"
+    />
   </div>
 </template>
