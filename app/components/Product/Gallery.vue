@@ -15,7 +15,6 @@ const carousel = ref()
 const activeIndex = ref(0)
 const previewIndex = ref(0)
 const previewOpen = ref(false)
-// Combine main image + product images
 const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
 const images = computed(() => {
   const imgs: string[] = []
@@ -26,11 +25,6 @@ const images = computed(() => {
     if (props.activeSku.images?.length) imgs.push(...props.activeSku.images)
   }
 
-  // Fallback to Product images if SKU has no images (or if no SKU)
-  // Or should we APPEND product images? Usually SKU images replace product images.
-  // User said "gallerydagi ramslar o'zgartiriladi", implying replacement.
-  // But if SKU only has 1 main image, maybe we still want to show generic product images?
-  // Let's stick to: If SKU has images, use them. If not, use product images.
   if (imgs.length === 0) {
     if (props.product.main_image) imgs.push(props.product.main_image)
     if (props.product.product_images?.length) imgs.push(...props.product.product_images)
@@ -48,20 +42,6 @@ watch(images, () => {
   }
 })
 
-function onClickPrev() {
-  if (activeIndex.value > 0) {
-    // activeIndex.value--
-    carousel.value.emblaApi.scrollPrev(2)
-  }
-}
-
-function onClickNext() {
-  if (activeIndex.value < images.value.length - 1) {
-    // activeIndex.value++
-    carousel.value.emblaApi.scrollNext(2)
-  }
-}
-
 function onSelect(index: number) {
   activeIndex.value = index
 }
@@ -76,25 +56,6 @@ const selectImage = (index: number) => {
     }
   }
 }
-const mediaFiles = computed(() => {
-  const files: { type: 'image' | 'video', url: string, thumbnail?: string }[] = []
-  const { product } = toRefs(props)
-  // Rasmlar
-  if (product.value.main_image) {
-    files.push({ type: 'image', url: product.value.main_image })
-  }
-  product.value.product_images?.forEach((img) => {
-    files.push({ type: 'image', url: img })
-  })
-
-  // Videolar (agar bo'lsa)
-  if (product.value?.videos?.length)
-    product.value?.videos?.forEach((video) => {
-      files.push({ type: 'video', url: video.url, thumbnail: video.thumbnail })
-    })
-
-  return files
-})
 const openPreview = (index: number) => {
   previewIndex.value = index
   previewOpen.value = true
@@ -104,12 +65,11 @@ const openPreview = (index: number) => {
 <template>
   <div class="flex flex-col-reverse md:flex-row gap-3 h-full">
     <!-- Thumbs -->
-    <div class="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto w-full md:w-auto scrollbar-hide py-1">
+    <div class="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto md:overflow-x-hidden w-full md:w-auto md:h-0 md:min-h-full scrollbar-hide py-1 shrink-0">
       <button
         v-for="(img, idx) in images"
         :key="idx"
-        :name="`image-button-${idx}`"
-        :aria-label="`image-button-${idx}`"
+        :aria-label="`gallery-image-selector-${idx}`"
         class="relative shrink-0 w-[75px] h-[100px] rounded-xl overflow-hidden border-2 transition-all duration-300"
         :class="activeIndex === idx ? 'border-primary-500' : 'border-transparent hover:border-neutral-200'"
         @click="selectImage(idx)"
@@ -123,7 +83,7 @@ const openPreview = (index: number) => {
     </div>
 
     <!-- Main Carousel -->
-    <div class="flex-1 relative rounded-2xl group">
+    <div class="flex-1 relative rounded-2xl group min-h-0">
       <UCarousel
         ref="carousel"
         v-slot="{ item, index }"
