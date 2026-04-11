@@ -221,9 +221,10 @@ useIntersectionObserver(
           </div>
 
           <!-- Review Text -->
-          <p class="font-normal leading-relaxed">
-            {{ review.comment }}
-          </p>
+          <div
+            class="font-normal leading-relaxed"
+            v-html="cleanHTMLContent(review.comment)"
+          />
 
           <!-- Review Images -->
           <div
