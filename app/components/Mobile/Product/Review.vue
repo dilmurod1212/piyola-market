@@ -117,9 +117,10 @@ const getReview = async () => {
             v-if="item.comment"
             class="flex-1"
           >
-            <p class="text-sm line-clamp-4">
-              {{ item.comment }}
-            </p>
+            <div
+              class="text-sm line-clamp-4"
+              v-html="cleanHTMLContent(item.comment)"
+            />
           </div>
         </NuxtLinkLocale>
       </UCarousel>
