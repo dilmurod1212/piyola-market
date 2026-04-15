@@ -2,6 +2,7 @@
 import type { CalculationPeriod, ProductCalculation, ProductSku } from '~/types/product.types'
 import { ProductService } from '~/services/product.api'
 import { useCartStore } from '~/stores/cart'
+import { formatAmount, useFixedPrice } from '#imports'
 
 const cartStore = useCartStore()
 
@@ -118,12 +119,16 @@ watch(() => currentPriceData.value.price, () => {
       <p class="text-sm text-gray font-normal">
         {{ t('order.installment_purchase') }}
       </p>
-      <div class="flex items-end gap-3 mt-1 md:mt-4">
-        <span class="text-xl font-bold ">
-          {{ formatAmount(monthlyPayment) }}
-        </span>
-
-        <span>{{ t('common.sum') }}/{{ t('common.per_month') }}</span>
+      <div class="flex-center-between">
+        <div class="flex items-end gap-3 mt-1 md:mt-4">
+          <span class="text-xl font-bold ">
+            {{ formatAmount(monthlyPayment) }}
+          </span>
+          <span>{{ t('common.sum') }}/{{ t('common.per_month') }}</span>
+        </div>
+        <div class="md:hidden">
+          <span class="text-gray text-lg font-semibold">{{ priceFormatter(useFixedPrice(currentPriceData.price)) }}</span>
+        </div>
       </div>
     </div>
   </div>

@@ -6,6 +6,7 @@ import { useProductStore } from '~/stores/product'
 import { priceFormatter } from '~/composables/usePriceFormatter'
 import { useDevice } from '~/composables/useDevice'
 import { useElementHeightPercent } from '~/composables/useElementHeightPercent'
+import useFixedPrice from '~/composables/useFixedPrice'
 
 const productStore = useProductStore()
 const route = useRoute()
@@ -175,7 +176,7 @@ useSeoMeta({
 })
 
 const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
-const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
+const formatPrice = (val: number | string) => val.toLocaleString('uz-UZ')
 
 onMounted(() => {
   productStore.getProviders()
@@ -511,7 +512,7 @@ const openDrawer = (isAbout?: boolean) => {
             class="flex items-center justify-between w-full gap-4 bg-white rounded-t-2xl p-4 sm:p-6"
           >
             <div class="text-2xl font-semibold text-neutral-900 whitespace-nowrap">
-              {{ formatPrice(price) }} {{ t('common.sum') }}
+              {{ formatPrice(useFixedPrice(price)) }} {{ t('common.sum') }}
             </div>
             <div class="">
               <ProductAddToCart

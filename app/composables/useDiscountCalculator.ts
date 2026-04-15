@@ -1,5 +1,7 @@
 // composables/useCartDiscount.ts
 
+import useFixedPrice from '~/composables/useFixedPrice'
+
 interface ProductSku {
   price: string
   discount: string | null
@@ -17,7 +19,7 @@ export const useDiscountCalculator = (items?: Ref<CartItem[]> | CartItem[]) => {
   // Bitta item uchun chegirmani hisoblash
   const getItemDiscount = (item: CartItem): number => {
     const quantity = item.quantity || 1
-    const price = Number(item.product_sku.price) || 0
+    const price = Number(useFixedPrice(useFixedPrice(item.product_sku.price))) || 0
     const discount = Number(item.product_sku.discount) || 0
     const discountType = item.product_sku.discount_type
 
@@ -34,7 +36,7 @@ export const useDiscountCalculator = (items?: Ref<CartItem[]> | CartItem[]) => {
   // Bitta item uchun chegirmadan keyingi narx
   const getItemPrice = (item: CartItem): number => {
     const quantity = item.quantity || 1
-    const price = Number(item.product_sku.price) || 0
+    const price = Number(useFixedPrice(item.product_sku.price)) || 0
     const discount = Number(item.product_sku.discount) || 0
     const discountType = item.product_sku.discount_type
 
@@ -54,7 +56,7 @@ export const useDiscountCalculator = (items?: Ref<CartItem[]> | CartItem[]) => {
   const totalPrice = computed(() => {
     return cartItems.value?.reduce((sum, item) => {
       const quantity = item.quantity || 1
-      const price = Number(item.product_sku.price) || 0
+      const price = Number(useFixedPrice(item.product_sku.price)) || 0
       return sum + (price * quantity)
     }, 0)
   })

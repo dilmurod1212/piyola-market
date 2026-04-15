@@ -7,6 +7,7 @@ import type { CheckoutPayload } from '~/types/cart.types'
 import { useCommonStore } from '~/stores/common'
 import { LazyCheckoutFormModal, LazyMobileDrawerCheckoutForm } from '#components'
 import { useWindowSize } from '@vueuse/core'
+import { useFixedPrice } from '#imports'
 
 const props = withDefaults(defineProps<{
   isOrder?: boolean
@@ -67,7 +68,7 @@ const handleBuyNow = async () => {
       cart_id: 0,
       product_sku_id: props.sku.id,
       quantity: 1,
-      price: props.sku.price,
+      price: useFixedPrice(props.sku.price),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       product_sku: {
