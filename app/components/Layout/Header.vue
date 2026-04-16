@@ -79,9 +79,9 @@ const openCategories = () => {
             <div class="rounded-full px-3 py-2.5 hover:bg-primary-200 transition-all duration-300 flex-y-center  gap-2">
               <UIcon
                 name="i-heroicons-solid-squares-2x2"
-                class="w-5 h-5 transition-all duration-300"
+                class="w-5 h-5 transition-all duration-300 shrink-0"
               />
-              <span class=" font-medium text-sm transition-all duration-300">{{ t('footer.catalogsTitle') }}</span>
+              <span class="max-lg:hidden font-medium text-sm transition-all duration-300">{{ t('footer.catalogsTitle') }}</span>
             </div>
           </AppGlassCard>
         </div>
@@ -94,7 +94,7 @@ const openCategories = () => {
             name="i-heroicons-solid-magnifying-glass"
             class="w-5 h-5"
           />
-          <span>{{ t('search.placeholder') }}</span>
+          <span class="line-clamp-1">{{ t('search.placeholder') }}</span>
         </AppGlassCard>
         <div class="flex-y-center gap-4">
           <AppGlassCard

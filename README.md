@@ -1,60 +1,269 @@
-# Nuxt Starter Template
+# Piyola Market 🌸🛒
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+Piyola Market — turli xil brendlardagi atirlar va parfyumeriya mahsulotlari uchun zamonaviy internet do'kon.
+Ushbu loyiha Piyola Market brendining rasmiy onlayn e-commerce platformasi hisoblanadi.
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+🌐 Production: https://piyolamarket.uz/
 
-- [Live demo](https://starter-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+---
 
-<a href="https://starter-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png">
-    <img alt="Nuxt Starter Template" src="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png">
-  </picture>
-</a>
+## 📌 Project Overview
 
-> The starter template for Vue is on https://github.com/nuxt-ui-templates/starter-vue.
+Piyola Market — yuqori performance, SEO optimizatsiya va scalable arxitekturaga ega zamonaviy parfyumeriya e-commerce platforma. Loyiha SSR va ISR texnologiyalari asosida qurilgan bo'lib, tezkor yuklanish, qidiruv tizimlarida yuqori reyting va foydalanuvchi uchun qulay interfeysni ta'minlaydi.
 
-## Quick Start
+Asosiy maqsadlar:
 
-```bash [Terminal]
-npm create nuxt@latest -- -t github:nuxt-ui-templates/starter
+- ⚡ Yuqori tezlik va optimizatsiya
+- 🔍 SEO friendly arxitektura
+- 🌍 Ko'p tillilik (uz / ru / en)
+- 📱 Mobile-first dizayn
+- 🛒 To'liq e-commerce funksionallik (savat, checkout, to'lov, buyurtma kuzatish)
+- 💳 Muddatli to'lov va online to'lov tizimlari integratsiyasi
+- 🧩 Modulli va kengaytiriladigan struktura
+
+---
+
+## 🚀 Tech Stack
+
+- **Nuxt 4** (SSR + ISR)
+- **Nuxt UI** — UI component library
+- **Nuxt Image** — WebP / AVIF optimizatsiya
+- **Nuxt Fonts** — Google Fonts avtomatik optimizatsiya
+- **@nuxtjs/i18n** — ko'p tillilik
+- **Pinia** — state management
+- **Day.js** — sana/vaqt formatlash
+- **@nuxtjs/sitemap** — dinamik sitemap
+- **@formkit/auto-animate** — animatsiyalar
+- **ESLint** — kod sifati
+- **Nitro** — server engine
+- **Zod** — validation
+
+---
+
+## 🏗 Architecture
+
+Rendering strategiyasi:
+
+- **SSR** (Server Side Rendering) — dinamik va xavfsiz sahifalar uchun (profile, checkout, cart)
+- **ISR** (Incremental Static Regeneration) — katalog va mahsulot sahifalari uchun
+- **Static asset caching** — 1 yilgacha immutable cache
+- **Gzip + Brotli** compression
+- **Manual chunk splitting**
+
+---
+
+## 📂 Project Structure
+
+```
+.
+├── assets/          # CSS, images, static resources
+├── components/      # Vue komponentlar
+├── composables/     # Composable funksiyalar
+├── layouts/         # Page layoutlar
+├── pages/           # Sahifalar (file-based routing)
+├── server/          # API routes va server middleware
+├── services/        # API service layerlari
+├── stores/          # Pinia storelari
+├── locales/         # i18n til fayllari (uz, ru, en)
+├── types/           # TypeScript type definitionlar
+├── utils/           # Utility/helper funksiyalar
+├── public/          # Static fayllar
+├── nuxt.config.ts   # Nuxt konfiguratsiya
+└── package.json
 ```
 
-## Deploy your own
+---
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-template.nuxt.dev%2F&demo-title=Nuxt%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
+## ⚙️ Installation
 
-## Setup
-
-Make sure to install the dependencies:
+Dependencies o'rnatish:
 
 ```bash
 pnpm install
 ```
 
-## Development Server
+yoki
 
-Start the development server on `http://localhost:3000`:
+```bash
+npm install
+```
+
+---
+
+## 💻 Development
+
+Development server ishga tushirish:
 
 ```bash
 pnpm dev
 ```
 
-## Production
+Server manzili: http://localhost:3000
 
-Build the application for production:
+---
+
+## 🏗 Production Build
+
+Production build yaratish:
 
 ```bash
 pnpm build
 ```
 
-Locally preview production build:
+Local preview:
 
 ```bash
 pnpm preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+---
+
+## 🌍 Internationalization (i18n)
+
+Qo'llab-quvvatlanadigan tillar:
+
+- 🇺🇿 Uzbek (uz) - default
+- 🇷🇺 Russian (ru) 
+- 🇬🇧 English (en)
+
+Strategy: `prefix_except_default`\
+Default locale: `uz`
+
+Til fayllari:
+
+```
+/locales/uz.json
+/locales/ru.json
+/locales/en.json
+```
+
+---
+
+## ⚡ Performance & Caching Strategy
+
+Static assetlar 1 yilga cache qilinadi:
+
+| Asset          | Cache-Control                              |
+| -------------- | ------------------------------------------ |
+| `/_nuxt/**`    | `public, max-age=31536000, immutable`      |
+| `/_ipx/**`     | `public, max-age=31536000, immutable`      |
+| `*.svg`        | `public, max-age=31536000, immutable`      |
+| `*.png`        | `public, max-age=31536000, immutable`      |
+| `*.jpg`        | `public, max-age=31536000, immutable`      |
+| `*.webp`       | `public, max-age=31536000, immutable`      |
+
+---
+
+## 🔄 ISR Routes
+
+| Route            | Revalidate |
+| ---------------- | ---------- |
+| `/`              | 3600s      |
+| `/about`         | 86400s     |
+| `/contacts`      | 86400s     |
+| `/faq`           | 86400s     |
+| `/privacy`       | 86400s     |
+| `/category/**`   | 1800s      |
+| `/products/**`   | 1800s      |
+| `/catalog/**`    | 1800s      |
+
+---
+
+## 🔒 Dynamic (SSR Only)
+
+- `/profile/**`
+- `/checkout/**`
+- `/cart`
+- `/favorites`
+
+---
+
+## 🖼 Image Optimization
+
+- Quality: 80
+- Formats: WebP, AVIF
+- Responsive breakpoints:
+  - xs: 320
+  - sm: 640
+  - md: 768
+  - lg: 1024
+  - xl: 1280
+
+---
+
+## 🔐 Environment Variables
+
+`.env` fayl:
+
+```
+VITE_APP_BASE_URL=https://api.iscope.uz/api
+```
+
+Runtime config:
+
+```ts
+runtimeConfig: {
+  public: {
+    apiBase: import.meta.env.VITE_APP_BASE_URL
+  }
+}
+```
+
+---
+
+## 🗺 Sitemap
+
+Dynamic sitemap endpoint:
+
+```
+/api/__sitemap__/urls
+```
+
+---
+
+## 🧠 SEO
+
+- Dynamic meta tags
+- OpenGraph
+- Sitemap
+- ISR
+- Optimized images (WebP / AVIF)
+- Clean URL structure
+- Compression (gzip + brotli)
+- Facebook Pixel integratsiya
+
+---
+
+## 🧪 Code Quality
+
+- ESLint configured
+- `commaDangle: never`
+- `braceStyle: 1tbs`
+- Modular architecture
+- Lazy loading
+- Route-based optimization
+- TypeScript strict mode
+
+---
+
+## 🚀 Deployment
+
+Deploy qilish mumkin:
+
+- Vercel
+- Node.js server
+- Docker
+- VPS + Nginx
+
+Nitro optimizations:
+
+- Public asset compression
+- Minification enabled
+- Selective prerender
+
+---
+
+## 📄 License
+
+Private commercial project.\
+© Piyola-market — https://piyolamarket.uz
