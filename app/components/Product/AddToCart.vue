@@ -7,6 +7,7 @@ import type { CheckoutPayload } from '~/types/cart.types'
 import { useCommonStore } from '~/stores/common'
 import { LazyCheckoutFormModal, LazyMobileDrawerCheckoutForm } from '#components'
 import { useWindowSize } from '@vueuse/core'
+import { useFixedPrice } from '#imports'
 
 const props = withDefaults(defineProps<{
   isOrder?: boolean
@@ -17,7 +18,8 @@ const props = withDefaults(defineProps<{
   installment?: { active: boolean, duration: number | null }
   disabled?: boolean
   showCartButton?: boolean
-  paymentType?: string
+  paymentType?: 'installment' | 'cash'
+  paymentMethod: 'CLICK' | 'PAYME' | string
 }>(), {
   showCartButton: true,
   layout: 'grid',
@@ -66,7 +68,7 @@ const handleBuyNow = async () => {
       cart_id: 0,
       product_sku_id: props.sku.id,
       quantity: 1,
-      price: props.sku.price,
+      price: useFixedPrice(props.sku.price),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       product_sku: {
@@ -78,7 +80,8 @@ const handleBuyNow = async () => {
     const payload: CheckoutPayload = {
       items: [item],
       installment: props.installment,
-      paymentType: props.paymentType
+      paymentType: props.paymentType,
+      paymentMethod: props.paymentMethod
     }
 
     if (props.isOrder) {
@@ -132,12 +135,21 @@ const decrement = () => {
       :class="layout === 'flex' ? 'flex-1' : ''"
     >
       <AppButton
+        v-if="product?.is_active"
         :disabled="disabled"
         class="w-full flex-1"
         ios-style
         @click="handleBuyNow"
       >
         {{ t('order.place_order') }}
+      </AppButton>
+      <AppButton
+        v-else
+        class="w-full flex-1"
+        color="gray"
+        disabled
+      >
+        {{ t('common.not_available_for_sale') }}
       </AppButton>
     </div>
     <div
@@ -181,50 +193,52 @@ const decrement = () => {
     </div>
 
     <!-- Right Action: Add to Cart OR Go to Cart -->
-    <div v-if="isOrder && !isInCart">
-      <UButton
-        v-if="showCartButton"
-        variant="soft"
-        size="xl"
-        class="h-12 px-3 rounded-2xl"
-        icon="i-heroicons-solid-shopping-cart"
-        :loading="addLoading"
-        @click="handleAddToCart"
-      />
-    </div>
-    <div
-      v-else
-      :class="layout === 'flex' ? 'flex-1' : ''"
-      class="max-md:order-1"
-    >
-      <UButton
-        v-if="!isInCart"
-
-        variant="solid"
-        :size="size"
-        class="justify-center min-h-12 rounded-2xl text-white bg-primary! w-full shrink-0"
-        :ui="{ base: heightClass }"
-        :loading="addLoading"
-        @click="handleAddToCart"
-      >
-        {{ t('product.add_to_cart') }}
-      </UButton>
-      <UButton
+    <template v-if="product?.is_active">
+      <div v-if="isOrder && !isInCart">
+        <UButton
+          v-if="showCartButton"
+          variant="soft"
+          size="xl"
+          class="h-12 px-3 rounded-2xl"
+          icon="i-heroicons-solid-shopping-cart"
+          :loading="addLoading"
+          @click="handleAddToCart"
+        />
+      </div>
+      <div
         v-else
-        :variant="isOrder ? 'soft' :'solid'"
-        :size="size"
-        class="justify-center min-h-12 rounded-2xl  w-full shrink-0"
-        :ui="{ base: heightClass }"
-        @click="handleGoToCart"
+        :class="layout === 'flex' ? 'flex-1' : ''"
+        class="max-md:order-1"
       >
-        {{ t('product.go_to_cart') }}
-        <template #trailing>
-          <UIcon
-            name="i-heroicons-arrow-right"
-            class="w-5 h-5 max-md:hidden"
-          />
-        </template>
-      </UButton>
-    </div>
+        <UButton
+          v-if="!isInCart"
+
+          variant="solid"
+          :size="size"
+          class="justify-center min-h-12 rounded-2xl text-white bg-primary! w-full shrink-0"
+          :ui="{ base: heightClass }"
+          :loading="addLoading"
+          @click="handleAddToCart"
+        >
+          {{ t('product.add_to_cart') }}
+        </UButton>
+        <UButton
+          v-else
+          :variant="isOrder ? 'soft' :'solid'"
+          :size="size"
+          class="justify-center min-h-12 rounded-2xl  w-full shrink-0"
+          :ui="{ base: heightClass }"
+          @click="handleGoToCart"
+        >
+          {{ t('product.go_to_cart') }}
+          <template #trailing>
+            <UIcon
+              name="i-heroicons-arrow-right"
+              class="w-5 h-5 max-md:hidden"
+            />
+          </template>
+        </UButton>
+      </div>
+    </template>
   </div>
 </template>

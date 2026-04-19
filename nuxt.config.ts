@@ -67,6 +67,9 @@ export default defineNuxtConfig({
   features: {
     inlineStyles: true
   },
+  experimental: {
+    payloadExtraction: false
+  },
   compatibilityDate: '2025-01-15',
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
@@ -106,6 +109,14 @@ export default defineNuxtConfig({
       }
     }
   },
+  fonts: {
+    defaults: {
+      weights: [300, 400, 500, 600, 700],
+      subsets: ['latin', 'cyrillic']
+    },
+    display: 'swap',
+    preload: true
+  },
 
   i18n: {
     locales: [
@@ -116,9 +127,9 @@ export default defineNuxtConfig({
     defaultLocale: 'uz',
     strategy: 'prefix_except_default',
     detectBrowserLanguage: false,
-    langDir: './locales'
+    lazy: true,
+    langDir: 'locales'
   },
-
   image: {
     quality: 70,
     format: ['webp', 'avif'],

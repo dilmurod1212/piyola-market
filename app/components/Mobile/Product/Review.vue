@@ -27,8 +27,6 @@ const getReview = async () => {
     data.forEach((review) => {
       images.value = [...images.value, ...review.images]
     })
-  } catch (e) {
-
   } finally {
     isLoading.value = false
   }
@@ -36,64 +34,76 @@ const getReview = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
+  <div
+    class=""
+  >
     <!-- Summary Section -->
     <div
       v-if="product.reviews_count"
-      class=" space-y-2"
+      class=""
     >
-      <UContainer
+      <NuxtLinkLocale :to="`/products/${product.id}/review`">
+        <UContainer
 
-        class="bg-white flex items-center rounded-2xl justify-between py-4"
-      >
-        <!-- Rating & Count -->
-        <NuxtLinkLocale
-          :to="`/products/${product.id}/review`"
-          class="flex flex-col gap-1"
+          class="bg-white flex items-center rounded-2xl justify-between py-4"
         >
-          <div class="flex items-center gap-1">
-            <IconStar class="text-lg mb-1" />
-            <span class=" font-bold">
-              {{ product.rating }}
+          <!-- Rating & Count -->
+          <div
+            class="flex flex-col gap-1"
+          >
+            <div class="flex items-center gap-1">
+              <IconStar class="text-lg mb-1" />
+              <span class=" font-bold">
+                {{ product.rating }}
+              </span>
+            </div>
+            <span class="text-sm text-gray">
+              {{ product.reviews_count }} {{ t('common.reviews') }}
             </span>
           </div>
-          <span class="text-sm text-gray">
-            {{ product.reviews_count }} {{ t('common.reviews') }}
-          </span>
-        </NuxtLinkLocale>
 
-        <!-- Review Images -->
-        <NuxtLinkLocale
-          v-if="images.length"
-          :to="`/products/${product.id}/review`"
-          class="flex items-center"
-        >
-          <NuxtImg
-            v-for="(img, idx) in images.slice(0, 3)"
-            :key="idx"
-            :src="img"
-            alt="Review image"
-            class="w-9 h-12 rounded-lg object-cover not-first:-ml-4 border-2 border-white"
-          />
-        </NuxtLinkLocale>
-      </UContainer>
-
+          <!-- Review Images -->
+          <div
+            v-if="images.length"
+            class="flex items-center"
+          >
+            <NuxtImg
+              v-for="(img, idx) in images.slice(0, 3)"
+              :key="idx"
+              :src="img"
+              alt="Review image"
+              width="75"
+              height="100"
+              fit="cover"
+              format="webp"
+              quality="60"
+              loading="lazy"
+              sizes="75px"
+              class="w-9 h-12 rounded-lg object-cover not-first:-ml-4 border-2 border-white"
+            />
+          </div>
+        </UContainer>
+      </NuxtLinkLocale>
       <UCarousel
         v-slot="{ item }"
         :items="reviews"
         class="w-full"
         :ui="{
           item: 'basis-[85%] sm:basis-[70%] ps-2 md:ps-2.5 first:ps-0 flex',
-          container: 'ms-0 gap-0 py-0.5 items-stretch'
+          container: 'ms-0 gap-0 mt-2 items-stretch',
+          viewport: 'px-4 sm:px-6'
         }"
         :autoplay="false"
+        wheel-gestures
+        drag-free
       >
-        <div
-          class="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 w-full flex flex-col gap-2 min-h-24"
+        <NuxtLinkLocale
+          :to="`/products/${product.id}/review?reviewId=${item.id}`"
+          class="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 w-full flex flex-col gap-2"
         >
           <div class="flex-center-between">
             <h3 class="font-medium text-sm">
-              {{ item.user.name }}
+              {{ item.user?.name || item.fake_name || t('profile.user') }}
             </h3>
             <RateIcons
               :rate="item.score"
@@ -107,11 +117,12 @@ const getReview = async () => {
             v-if="item.comment"
             class="flex-1"
           >
-            <p class="text-sm line-clamp-4">
-              {{ item.comment }}
-            </p>
+            <div
+              class="text-sm line-clamp-4"
+              v-html="cleanHTMLContent(item.comment)"
+            />
           </div>
-        </div>
+        </NuxtLinkLocale>
       </UCarousel>
     </div>
     <div
@@ -123,7 +134,7 @@ const getReview = async () => {
         class="w-8 h-8 text-gray"
       />
       <h2 class=" font-semibold">
-        Hozircha sharhlar yo’q
+        {{ t('main.no_reviews_yet') }}
       </h2>
     </div>
   </div>

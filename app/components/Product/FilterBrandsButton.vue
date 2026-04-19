@@ -1,7 +1,10 @@
 <script setup lang="ts">
-const props = defineProps<{
+import useFilterStore from '~/stores/filter'
+import { useDevice } from '#imports'
+
+const { isMobile } = useDevice()
+defineProps<{
   brands: any[]
-  isMobile: boolean
 }>()
 
 const emit = defineEmits<{
@@ -9,10 +12,10 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const filterStore = useFilterStore()
+const { state } = storeToRefs(filterStore)
 
-const modelValue = defineModel<number[]>({ required: true })
-
-const isActive = computed(() => modelValue.value.length > 0)
+const isActive = computed(() => state.value.brand_id.length > 0)
 </script>
 
 <template>
@@ -31,7 +34,7 @@ const isActive = computed(() => modelValue.value.length > 0)
     <template #content>
       <div class="p-4 w-64 max-h-64 overflow-y-auto">
         <UCheckboxGroup
-          v-model="modelValue"
+          v-model="state.brand_id"
           :items="brands"
           value-key="id"
           :ui="{ fieldset: 'gap-y-2', label: 'text-base leading-6 text-[#010101]', item: 'items-center' }"

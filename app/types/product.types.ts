@@ -111,6 +111,7 @@ export interface Product {
   main_image: string
   type: 'simple' | 'variable' | string
   is_active: boolean
+  is_publish: boolean
   is_bonus: boolean
   is_original: boolean
   created_at: string
@@ -144,7 +145,7 @@ export interface CalculationPeriod {
 }
 
 export interface ProductCalculation {
-  provider: PaymentProvider
+  // provider: PaymentProvider
   calculations: CalculationPeriod[]
 }
 

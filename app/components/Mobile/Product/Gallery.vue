@@ -8,6 +8,8 @@ const props = defineProps<{
   activeSku?: ProductSku
 }>()
 
+const localePath = useLocalePath()
+const route = useRoute()
 const { locale, t } = useI18n()
 const router = useRouter()
 
@@ -15,23 +17,6 @@ const previewIndex = ref(0)
 const previewOpen = ref(false)
 
 const badges = computed(() => props.product.badges.filter(badge => badge.id !== 4))
-const discounts = computed((): Map<number, string> => {
-  const skus = props.product.skus
-  const discountMap = new Map<number, string>()
-
-  if (!skus?.length) return discountMap
-
-  skus.forEach((sku) => {
-    if (Number(formatAmount(sku.discount || 0)) === 0 || !sku.discount) return
-    if (sku.discount_type === 'percentage') {
-      discountMap.set(sku.id, `-${formatAmount(sku.discount)}%`)
-    } else {
-      discountMap.set(sku.id, `-${formatAmount(sku.discount)} ${t('common.sum')}`)
-    }
-  })
-
-  return discountMap
-})
 
 const images = computed(() => {
   const imgs: string[] = []
@@ -71,7 +56,18 @@ const selectImage = (index: number) => {
 }
 
 const goBack = () => {
-  router.back()
+  if (Object.hasOwn(route.query, 'utm_source')) {
+    navigateTo(localePath('/'))
+    return
+  }
+
+  const hasHistory = window.history.length > 1 && history.state?.back !== null
+
+  if (hasHistory) {
+    router.back()
+  } else {
+    navigateTo(localePath('/'))
+  }
 }
 const openPreview = (index: number) => {
   previewIndex.value = index

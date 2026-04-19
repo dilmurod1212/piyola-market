@@ -1,46 +1,47 @@
 <script setup lang="ts">
-import { parseAmount } from '~/utils'
+import useFilterStore from '~/stores/filter'
+import { useDevice } from '#imports'
 
-const props = defineProps<{
-  min: string
-  max: string
-  isMobile: boolean
-  isActive: boolean
-}>()
+interface IPrice {
+  min_price: string | undefined
+  max_price: string | undefined
+}
+
+const filterStore = useFilterStore()
+const { state } = storeToRefs(filterStore)
 
 const emit = defineEmits<{
   'open-mobile': []
-  'apply': [min: number | null, max: number | null]
 }>()
 
 const { t } = useI18n()
+const { isMobile } = useDevice()
 
-const minValue = ref<string | null>(null)
-const maxValue = ref<string | null>(null)
+const isOpen = ref<boolean>(false)
+const filterData = reactive<IPrice>({
+  min_price: undefined,
+  max_price: undefined
+})
+
+const isActive = computed(() => state.value.max_price || state.value.min_price)
+watch(() => isOpen.value, (value) => {
+  if (value) {
+    filterData.max_price = filterStore.state.max_price
+    filterData.min_price = filterStore.state.min_price
+  }
+})
 
 function handleApply(close: () => void) {
-  const min = minValue.value ? parseAmount(minValue.value) : null
-  const max = maxValue.value ? parseAmount(maxValue.value) : null
-  emit('apply', min, max)
+  filterStore.state.max_price = filterData.max_price
+  filterStore.state.min_price = filterData.min_price
   close()
 }
-
-function formatInput(value: string | null): string | null {
-  return value ? formatAmountInput(value) : null
-}
-
-watch(() => [props.min, props.max], ([min, max]) => {
-  minValue.value = min
-  maxValue.value = max
-}, { immediate: true })
-onMounted(() => {
-})
 </script>
 
 <template>
-  <!-- Desktop -->
   <UPopover
     v-if="!isMobile"
+    v-model:open="isOpen"
     :ui="{ content: 'rounded-[16px]' }"
   >
     <UButton
@@ -54,19 +55,19 @@ onMounted(() => {
       <div class="p-4 w-72">
         <div class="flex items-center gap-2 mb-4">
           <UInput
-            v-model="minValue"
+            v-model="filterData.min_price"
+            v-maska="{ number: 'integer' }"
             :placeholder="t('filters.min')"
             size="md"
             :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
-            @update:model-value="minValue = formatInput($event)"
           />
           <span class="text-neutral-400">-</span>
           <UInput
-            v-model="maxValue"
+            v-model="filterData.max_price"
+            v-maska="{ number: 'integer' }"
             :placeholder="t('filters.max')"
             size="md"
             :ui="{ base: 'bg-gray-50 border-none ring-0 focus:ring-0 rounded-xl' }"
-            @update:model-value="maxValue = formatInput($event)"
           />
         </div>
         <UButton

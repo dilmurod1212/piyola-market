@@ -41,11 +41,27 @@ definePageMeta({
 })
 useSeoMeta({
   title: t('common.reviews')
-
+})
+useHead({
+  meta: [
+    { name: 'theme-color', content: '#fff' }
+  ]
 })
 onMounted(() => {
   getReview()
 })
+
+watch([reviews, isLoading], async () => {
+  const reviewId = route.query.reviewId
+  if (!reviewId || isLoading.value) return
+
+  await nextTick()
+
+  const el = document.getElementById(`review-${reviewId}`)
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+}, { once: true })
 
 const getReview = async (isLoadMore?: boolean | undefined) => {
   try {
@@ -96,9 +112,12 @@ useIntersectionObserver(
         <AppBreadcrumbs :items="breadcrumbs" />
       </div>
     </UContainer>
-    <MobilePageHeader :title="t('common.reviews')" />
+    <MobilePageHeader
+      :title="t('common.reviews')"
+      class="bg-white!"
+    />
     <template v-if="isLoading && !reviews.length">
-      <div class="max-w-4xl w-full mx-auto space-y-4 py-4 sm:py-6">
+      <div class="max-w-4xl w-full mx-auto space-y-4">
         <div
           class="bg-white rounded-[20px] md:rounded-3xl p-4 md:p-6"
         >
@@ -154,70 +173,105 @@ useIntersectionObserver(
       <!-- Review Cards -->
       <div
         v-for="(review, index) in reviews"
+        :id="`review-${review.id}`"
         :key="index"
-        class="bg-white rounded-[20px] md:rounded-3xl p-4 md:p-6 hover:shadow-sm transition-shadow duration-200"
+        class="bg-white rounded-[20px] md:rounded-3xl  hover:shadow-sm transition-shadow duration-200 overflow-hidden"
       >
-        <!-- Header -->
-        <div class="flex justify-between items-start mb-4">
-          <div class="flex items-center gap-4">
-            <UAvatar
-              :src="checkAvatar(review.user.avatar as IAvatar)"
-              icon="i-heroicons-solid-user"
-              size="3xl"
-              :ui="{ icon: 'text-gray-400' }"
-            />
-            <div>
-              <p class="font-semibold md:font-bold md:text-xl">
-                {{ review.user.name }}
-              </p>
-              <!--              <p class="max-md:hidden text-sm text-gray mt-0.5"> -->
-              <!--                {{ review.variant }} -->
-              <!--              </p> -->
-              <p class="text-sm text-gray">
-                {{ formatDate(review.created_at) }}
-              </p>
+        <div class="p-4 md:p-6">
+          <!-- Header -->
+          <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center gap-4">
+              <UAvatar
+                :src="checkAvatar(review.user?.avatar as IAvatar || review.fake_avatar)"
+                icon="i-heroicons-solid-user"
+                size="3xl"
+                :ui="{ icon: 'text-gray-400' }"
+              />
+              <div>
+                <p class="font-semibold md:font-bold md:text-xl">
+                  {{ review.user?.name || review.fake_name || t('profile.user') }}
+                </p>
+                <!--              <p class="max-md:hidden text-sm text-gray mt-0.5"> -->
+                <!--                {{ review.variant }} -->
+                <!--              </p> -->
+                <p class="text-sm text-gray">
+                  {{ formatDate(review.created_at) }}
+                </p>
+              </div>
+            </div>
+            <div class="text-right">
+              <div
+                class="flex flex-col gap-0.5 justify-end mb-1"
+              >
+                <RateIcons
+                  :rate="review.score"
+                  class="gap-px!"
+                  icon-class="w-5 h-5"
+                  disabled
+                />
+                <div
+                  v-if="review.is_pinned"
+                  class="flex items-center justify-end gap-1 text-xs md:text-sm mt-1 text-gray"
+                >
+                  <UIcon name="i-lucide-pin" />
+                  <p>{{ t('common.pinned') }}</p>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="text-right">
+
+          <!-- Review Text -->
+          <div
+            class="font-normal leading-relaxed"
+            v-html="cleanHTMLContent(review.comment)"
+          />
+
+          <!-- Review Images -->
+          <div
+            v-if="review.images?.length"
+            class="flex gap-2.5 mt-4"
+          >
             <div
-              class="flex gap-0.5 justify-end mb-1"
+              v-for="(img, imgIndex) in review.images"
+              :key="imgIndex"
+              class="w-[60px] md:w-[75px] h-20 md:h-[100px] rounded-xl overflow-hidden bg-gray-100"
             >
-              <RateIcons
-                :rate="review.score"
-                class="gap-px!"
-                icon-class="w-5 h-5"
-                disabled
+              <NuxtImg
+                :src="img"
+                width="75"
+                height="100"
+                fit="cover"
+                loading="lazy"
+                class="w-full h-full object-cover"
               />
             </div>
-            <!--            <p class="text-sm text-gray max-md:hidden"> -->
-            <!--              {{ review.date }} -->
-            <!--            </p> -->
           </div>
         </div>
-
-        <!-- Review Text -->
-        <p class="font-normal leading-relaxed">
-          {{ review.comment }}
-        </p>
-
-        <!-- Review Images -->
         <div
-          v-if="review.images?.length"
-          class="flex gap-2.5 mt-4"
+          v-if="review.replies.length"
+          class="p-4 md:p-6 bg-[#F2F9FF]"
         >
           <div
-            v-for="(img, imgIndex) in review.images"
-            :key="imgIndex"
-            class="w-[60px] md:w-[75px] h-20 md:h-[100px] rounded-xl overflow-hidden bg-gray-100"
+            v-for="reply in review.replies"
+            :key="reply.id"
           >
-            <NuxtImg
-              :src="img"
-              width="75"
-              height="100"
-              fit="cover"
-              loading="lazy"
-              class="w-full h-full object-cover"
-            />
+            <div class="flex items-center gap-2">
+              <UAvatar
+                :src="reply.user?.avatar ? checkAvatar(reply.user?.avatar as IAvatar) : '/android-chrome-192x192.png'"
+                icon="i-heroicons-solid-user"
+                size="xl"
+                :ui="{ icon: 'text-gray-400' }"
+              />
+
+              <div>
+                <p class="font-semibold">
+                  {{ reply.user?.name }}
+                </p>
+              </div>
+            </div>
+            <div class="mt-1">
+              <div v-html="reply.comment" />
+            </div>
           </div>
         </div>
       </div>
@@ -270,10 +324,10 @@ useIntersectionObserver(
 
     <div class="md:hidden w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60">
       <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" />
-      <UContainer class="py-3 md:py-4">
-        <p class="text-xl font-medium mb-1">
-          {{ productStore.currentSku?.sale_price ? formatAmount(productStore.currentSku.sale_price) : formatAmount(productStore.currentSku?.price || 0) }} {{ t('common.sum') }}
-        </p>
+      <UContainer class="py-3 pb-6">
+        <!--        <p class="text-xl font-medium mb-1"> -->
+        <!--          {{ productStore.currentSku?.sale_price ? formatAmount(productStore.currentSku.sale_price) : formatAmount(productStore.currentSku?.price || 0) }} {{ t('common.sum') }} -->
+        <!--        </p> -->
         <ProductAddToCart
           :show-cart-button="false"
           is-order

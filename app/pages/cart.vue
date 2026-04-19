@@ -103,7 +103,7 @@ const calculateInstallments = async () => {
 
   isCalculating.value = true
   try {
-    const res = await ProductService.calculateProduct(totalPrice.value)
+    const res = ProductService.calculateProduct(totalPrice.value)
     calculationResult.value = res
   } catch (err) {
   } finally {

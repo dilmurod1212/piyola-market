@@ -45,11 +45,10 @@ onMounted(() => {
         v-slot="{ item, index }"
         :items="items"
         :ui="{
-          container: '',
+          viewport: 'px-4 md:px-6 md:px-0',
           item: 'basis-full justify-center',
           prev: 'start-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer',
-          next: 'end-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer',
-          viewport: 'lg:rounded-[30px]'
+          next: 'end-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer'
         }"
         loop
         :arrows="!isMobile"
@@ -59,7 +58,7 @@ onMounted(() => {
       >
         <NuxtLink
           :to="item.link"
-          class=" relative w-full rounded-[30px] overflow-hidden block group/item"
+          class=" relative w-full rounded-2xl  lg:rounded-[30px] overflow-hidden block group/item"
         >
           <AppImg
             :src="item.src"

@@ -43,13 +43,12 @@ onMounted(() => {
       class="text-sm font-normal text-gray line-clamp-3 leading-relaxed mb-2"
       v-html="cleanHTMLContent(description)"
     />
-    <p
+    <div
       v-if="shortDescription"
       ref="shortDescriptionRef"
       class="text-sm font-normal text-gray line-clamp-3 leading-relaxed mb-2"
-    >
-      {{ shortDescription }}
-    </p>
+      v-html="cleanHTMLContent(shortDescription)"
+    />
 
     <button
       v-if="isOverflowing"

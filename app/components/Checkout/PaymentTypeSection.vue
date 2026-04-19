@@ -34,7 +34,7 @@ const selectedPlan = computed(() => {
 
 const fetchPlans = async () => {
   if (!props.amount) return
-  const res = await ProductService.calculateProduct(props.amount)
+  const res = ProductService.calculateProduct(props.amount)
   plans.value = res.calculations
 }
 

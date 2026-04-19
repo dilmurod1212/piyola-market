@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Product, ProductCalculation, ProductSku } from '~/types/product.types'
-import { cleanHTMLContent } from '~/utils'
+import { cleanHTMLContent, formatAmount } from '~/utils'
 import { useCartStore } from '~/stores/cart'
 import { useProductStore } from '~/stores/product'
 import { priceFormatter } from '~/composables/usePriceFormatter'
 import { useDevice } from '~/composables/useDevice'
 import { useElementHeightPercent } from '~/composables/useElementHeightPercent'
+import useFixedPrice from '~/composables/useFixedPrice'
 
 const productStore = useProductStore()
 const route = useRoute()
@@ -28,6 +29,7 @@ const paymentType = ref<'installment' | 'cash'>('installment')
 const product = ref<Product | null>(null)
 const currentSku = ref<ProductSku | undefined>(undefined)
 const isDrawerOpen = ref(false)
+const isOpenAboutModal = ref(false)
 const mounted = ref(false)
 const installmentPeriod = ref<number>(12)
 const calculations = ref<ProductCalculation | null>(null)
@@ -118,48 +120,6 @@ useHead({
       : []
   )
 })
-useSeoMeta({
-  'title': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
-  'ogTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
-  'description': () => (product.value?.short_description as any)?.[locale.value] || (product.value?.description as any)?.[locale.value] || 'Product description',
-  'ogDescription': () => (product.value?.short_description as any)?.[locale.value] || (product.value?.description as any)?.[locale.value] || 'Product description',
-  'ogImage': () => product.value?.main_image || '/placeholder.png',
-  'twitterCard': 'summary_large_image',
-  'twitterTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
-  'twitterDescription': () => (product.value?.short_description as any)?.[locale.value] || (product.value?.description as any)?.[locale.value] || 'Product description',
-  'twitterImage': () => product.value?.main_image || '/placeholder.png',
-  // @ts-expect-error - Nuxt SEO types might be strict but standard allows simple strings for custom meta
-  'ogType': 'product',
-  'product:price:amount': () => currentSku.value?.sale_price || currentSku.value?.price || product.value?.skus?.[0]?.sale_price || product.value?.skus?.[0]?.price || '0',
-  'product:price:currency': 'UZS'
-})
-
-const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
-const formatPrice = (val: number) => val.toLocaleString('uz-UZ')
-
-onMounted(() => {
-  productStore.getProviders()
-  mounted.value = true
-  if (!isMobile.value)
-    cartStore.fetchCart()
-})
-
-watch(() => currentSku.value, (value) => {
-  productStore.setProductSku(value)
-  productStore.setProduct(product.value as Product)
-}, { immediate: true, deep: true })
-
-watch(paymentType, (val) => {
-  if (val === 'cash' && providers.value?.[0] && !paymentMethod.value) {
-    paymentMethod.value = providers.value[0].code
-  }
-})
-
-const openDrawer = (isAbout?: boolean) => {
-  isAboutDrawer.value = !!isAbout
-  isDrawerOpen.value = true
-}
-
 const currentPriceData = computed(() => {
   if (!currentSku.value) return { price: 0, oldPrice: null, discountLabel: null }
 
@@ -195,6 +155,51 @@ const currentPriceData = computed(() => {
     discountLabel: null
   }
 })
+const seoDescription = computed(() => {
+  const price = currentPriceData.value.price
+  return product.value?.short_description ? `${price ? formatAmount(price) + ' ' + t('common.sum') + ' -' : ''} ${product.value?.short_description?.[locale.value]}` : product.value?.description?.[locale.value] || 'Product description'
+})
+useSeoMeta({
+  'title': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
+  'ogTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
+  'description': () => seoDescription.value,
+  'ogDescription': () => seoDescription.value,
+  'ogImage': () => product.value?.main_image || '/placeholder.png',
+  'twitterCard': 'summary_large_image',
+  'twitterTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
+  'twitterDescription': () => seoDescription.value,
+  'twitterImage': () => product.value?.main_image || '/placeholder.png',
+  // @ts-expect-error - Nuxt SEO types might be strict but standard allows simple strings for custom meta
+  'ogType': 'product',
+  'product:price:amount': () => currentSku.value?.sale_price || currentSku.value?.price || product.value?.skus?.[0]?.sale_price || product.value?.skus?.[0]?.price || '0',
+  'product:price:currency': 'UZS'
+})
+
+const getLoc = (obj: any) => obj?.[locale.value] || obj?.en || ''
+const formatPrice = (val: number | string) => val.toLocaleString('uz-UZ')
+
+onMounted(() => {
+  productStore.getProviders()
+  mounted.value = true
+  if (!isMobile.value)
+    cartStore.fetchCart()
+})
+
+watch(() => currentSku.value, (value) => {
+  productStore.setProductSku(value)
+  productStore.setProduct(product.value as Product)
+}, { immediate: true, deep: true })
+
+watch(paymentType, (val) => {
+  if (val === 'cash' && providers.value?.[0] && !paymentMethod.value) {
+    paymentMethod.value = providers.value[0].code
+  }
+})
+
+const openDrawer = (isAbout?: boolean) => {
+  if (isAbout) isOpenAboutModal.value = true
+  else isDrawerOpen.value = true
+}
 </script>
 
 <template>
@@ -206,7 +211,7 @@ const currentPriceData = computed(() => {
           v-if="product"
           class="pb-18 space-y-2"
         >
-          <div class="bg-white p-4 sm:p-6 rounded-b-2xl ">
+          <div class="bg-white p-4 sm:p-6 rounded-b-2xl">
             <LazyMobileProductGallery
               hydrate-on-visible
               :product="product"
@@ -214,7 +219,7 @@ const currentPriceData = computed(() => {
             />
           </div>
           <div class="relative z-20 bg-gray-50 space-y-2">
-            <div class="relative z-20">
+            <div class="relative z-20 mt-2 pt-2">
               <UContainer class="bg-white py-4 rounded-2xl">
                 <MobileProductInfo
                   :product="product"
@@ -348,10 +353,10 @@ const currentPriceData = computed(() => {
         </UContainer>
         <div
           v-if="product && currentSku"
-          class="w-full bg-secondary-300 shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60"
+          class="w-full bg-white shadow-2xl rounded-t-2xl fixed bottom-0 left-0 z-60"
         >
           <!--          <div class="absolute -top-8 left-0 right-0 h-8 bg-linear-to-t from-white to-transparent pointer-events-none" /> -->
-          <UContainer class="py-3 md:py-4">
+          <UContainer class="py-3 pb-6">
             <ProductAddToCart
               v-if="product && currentSku"
               :disabled="paymentType === 'cash' && !paymentMethod"
@@ -507,7 +512,7 @@ const currentPriceData = computed(() => {
             class="flex items-center justify-between w-full gap-4 bg-white rounded-t-2xl p-4 sm:p-6"
           >
             <div class="text-2xl font-semibold text-neutral-900 whitespace-nowrap">
-              {{ formatPrice(price) }} {{ t('common.sum') }}
+              {{ formatPrice(useFixedPrice(price)) }} {{ t('common.sum') }}
             </div>
             <div class="">
               <ProductAddToCart
@@ -523,5 +528,9 @@ const currentPriceData = computed(() => {
         </div>
       </template>
     </UDrawer>
+    <ProductAboutModal
+      v-model="isOpenAboutModal"
+      :product="product"
+    />
   </div>
 </template>

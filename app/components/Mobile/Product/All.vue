@@ -17,18 +17,16 @@ const fetchProducts = async (isLoadMore = false) => {
   try {
     const params = {
       page: page.value,
-      limit: 4,
+      limit: 6,
       shuffle: true
     }
     const res = await ProductService.getProducts(params)
     if (isLoadMore) {
-      products.value.push(...(res.data || []))
+      products.value.push(...(res.data.filter(product => product.is_publish) || []))
     } else {
-      products.value = res.data || []
+      products.value = res.data.filter(product => product.is_publish) || []
     }
     lastPage.value = res.last_page
-  } catch (error) {
-    console.error('Error fetching products:', error)
   } finally {
     loading.value = false
   }

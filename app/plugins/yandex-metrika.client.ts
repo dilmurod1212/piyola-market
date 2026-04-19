@@ -1,31 +1,34 @@
-// plugins/yandex-metrika.client.ts
 export default defineNuxtPlugin(() => {
-  function initMetrika() {
-    // Original Yandex Metrika script — aynan shu holda
-    ;(function (m: any, e: any, t: any, r: any, i: any, k?: any, a?: any) {
-      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments) }
-      m[i].l = 1 * (new Date() as any)
-      for (let j = 0; j < e.scripts.length; j++) { if (e.scripts[j].src === r) { return } }
-      k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
-    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=107053930', 'ym')
+  // Script qo‘shish (exact copy)
+  const script = document.createElement('script')
+  script.type = 'text/javascript'
+  script.innerHTML = `
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=108432340', 'ym');
 
-    window.ym(107053930, 'init', {
-      ssr: true,
-      webvisor: true,
-      clickmap: true,
-      ecommerce: 'dataLayer',
+    ym(108432340, 'init', {
+      ssr:true,
+      webvisor:true,
+      clickmap:true,
+      ecommerce:"dataLayer",
       referrer: document.referrer,
       url: location.href,
-      accurateTrackBounce: true,
-      trackLinks: true
-    })
-  }
+      accurateTrackBounce:true,
+      trackLinks:true
+    });
+  `
+  document.head.appendChild(script)
 
-  if (document.readyState === 'complete') {
-    setTimeout(initMetrika, 3000)
-  } else {
-    window.addEventListener('load', () => {
-      setTimeout(initMetrika, 3000)
-    })
-  }
+  // noscript fallback (exact copy)
+  const noscript = document.createElement('noscript')
+  noscript.innerHTML = `
+    <div>
+      <img src="https://mc.yandex.ru/watch/108432340" style="position:absolute; left:-9999px;" alt="" />
+    </div>
+  `
+  document.body.appendChild(noscript)
 })

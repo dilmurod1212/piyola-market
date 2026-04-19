@@ -95,23 +95,28 @@ const calcPrice = computed(() => {
         <div class="w-full h-full rounded-xl overflow-hidden">
           <div class="relative w-full h-full  rounded-xl overflow-hidden">
             <!-- Placeholder -->
-            <img
+            <NuxtImg
               v-if="!isLoaded(item as string)"
               :src="placeholderImg"
               alt="Loading..."
               class="absolute inset-0 w-full h-full object-cover"
-            >
+              width="232"
+              height="309"
+            />
 
             <!-- Actual Image -->
-            <img
+            <NuxtImg
               :src="item as string"
               :alt="(props.product?.name as any)[locale]"
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               loading="lazy"
               width="232"
               height="309"
+              sizes="xs:160px sm:200px md:232px"
+              format="avif"
+              quality="60"
               @load="onImageLoad(item as string)"
-            >
+            />
           </div>
         </div>
       </UCarousel>

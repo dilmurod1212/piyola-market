@@ -43,7 +43,7 @@ const installmentPeriod = ref<number>(12)
 
 const fetchCalculations = async () => {
   if (price.value > 0) {
-    calculation.value = await ProductService.calculateProduct(price.value)
+    calculation.value = ProductService.calculateProduct(price.value)
   }
 }
 watch(() => price.value, () => {

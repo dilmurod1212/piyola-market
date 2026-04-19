@@ -4,8 +4,9 @@ export const useAvatarChecker = () => {
   type AvatarKey = keyof typeof avatars.value
   const checkAvatar = (name: AvatarKey): string => {
     if (!name) return ''
-    if (Object.hasOwn(avatars.value, name)) return avatars.value[name]
-    else return name
+    if (name.split('/images').length > 1) {
+      return name.split('/images')[1] || name
+    } else return name
   }
 
   return { checkAvatar }

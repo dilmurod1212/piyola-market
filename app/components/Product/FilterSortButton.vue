@@ -1,21 +1,32 @@
 <script setup lang="ts">
+import useFilterStore from '~/stores/filter'
+import { useDevice } from '#imports'
+
 const props = defineProps<{
-  isMobile: boolean
-  sortLabels: Record<string, string>
-  sortOptions: { value: string, label: string }[]
+  sortOptions: {
+    value: string
+    label: string
+  }[]
+  sortLabels: {
+    popular: string
+    price_asc: string
+    price_desc: string
+    newest: string
+  }
 }>()
+const { t } = useI18n()
+const { isMobile } = useDevice()
 
 const emit = defineEmits<{
   'open-mobile': []
 }>()
 
-const { t } = useI18n()
+const filterStore = useFilterStore()
+const { state } = storeToRefs(filterStore)
 
-const modelValue = defineModel<string>({ required: true, default: 'popular' })
-
-const isActive = computed(() => modelValue.value !== 'popular')
+const isActive = computed(() => !!state.value.sort)
 const displayLabel = computed(() =>
-  modelValue.value === 'popular' ? t('filters.popular') : props.sortLabels[modelValue.value]
+  !state.value.sort ? t('filters.popular') : props.sortLabels[state.value.sort]
 )
 </script>
 
@@ -26,7 +37,7 @@ const displayLabel = computed(() =>
     :ui="{ content: 'rounded-[16px]' }"
   >
     <UButton
-      class="rounded-[12px] px-4 py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
+      class="rounded-xl px-4 py-2 text-base leading-6 font-medium border-none shadow-none ring-0 gap-2"
       :variant="isActive ? 'solid' : 'soft'"
       :class="{ 'bg-secondary-300!': !isActive }"
     >
@@ -39,7 +50,7 @@ const displayLabel = computed(() =>
     <template #content>
       <div class="p-4 w-60">
         <URadioGroup
-          v-model="modelValue"
+          v-model="state.sort"
           :items="sortOptions"
           :ui="{ fieldset: 'gap-y-3' }"
         />
