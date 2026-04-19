@@ -54,7 +54,7 @@ const price = computed(() => {
   if (mainSku?.discount) {
     return getItemPrice({ product_sku: mainSku })
   }
-  return mainSku?.price || 0
+  return mainSku?.sale_price || 0
 })
 
 const onImageLoad = (src: string) => {
