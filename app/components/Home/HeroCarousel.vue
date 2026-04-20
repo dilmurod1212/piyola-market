@@ -4,6 +4,8 @@ import type { Banner } from '~/types/other.types'
 const commonStore = useCommonStore()
 const { isMobile } = useDevice()
 
+const ready = ref<boolean>(false)
+
 const items = computed(() => {
   if (!commonStore.banners?.length) return []
   return commonStore.banners.filter((banner: Banner) => banner.is_active && banner.type === 'site_main').map((banner: Banner) => ({
@@ -14,30 +16,20 @@ const items = computed(() => {
 
 const carouselRef = ref()
 
-onMounted(() => {
-  commonStore.fetchBanners()
+onBeforeMount(() => {
+  ready.value = true
 })
 </script>
 
 <template>
-  <section class="py-6 overflow-hidden">
-    <div
-      v-if="commonStore.bannersLoading"
-      class="flex justify-center gap-5"
-    >
-      <!--      <div -->
-      <!--        v-for="i in 3" -->
-      <!--        :key="i" -->
-      <!--        class="shrink-0 basis-full md:h-50 lg:h-55 flex justify-center" -->
-      <!--      > -->
-      <!--      </div> -->
-      <div class=" relative w-full rounded-[30px] size-full ">
-        <USkeleton class="w-full h-44 md:h-50 lg:h-80" />
-      </div>
-    </div>
+  <section class="py-6">
+    <USkeleton
+      v-if="commonStore.bannersLoading || !ready"
+      class="w-full rounded-2xl  lg:rounded-[30px] aspect-520/141"
+    />
 
     <div
-      v-else-if="items.length"
+      v-if="items.length && ready"
       class="relative group"
     >
       <UCarousel
@@ -45,8 +37,8 @@ onMounted(() => {
         v-slot="{ item, index }"
         :items="items"
         :ui="{
-          viewport: 'px-4 md:px-6 md:px-0',
           item: 'basis-full justify-center',
+          viewport: 'px-0!',
           prev: 'start-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer',
           next: 'end-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer'
         }"
@@ -58,12 +50,12 @@ onMounted(() => {
       >
         <NuxtLink
           :to="item.link"
-          class=" relative w-full rounded-2xl  lg:rounded-[30px] overflow-hidden block group/item"
+          class="relative w-full aspect-520/141 h-hull rounded-2xl  lg:rounded-[30px] overflow-hidden block group/item"
         >
           <AppImg
             :src="item.src"
             :alt="'Slider Image ' + (index + 1)"
-            class=" inset-0 w-full h-full transform transition-transform duration-700 group-hover/item:scale-105"
+            class="  w-full h-full  transform transition-transform duration-700 group-hover/item:scale-105"
             draggable="false"
             preload
             fetchpriority="high"
@@ -79,12 +71,3 @@ onMounted(() => {
     </div>
   </section>
 </template>
-
-<style scoped>
-.slider-item {
-  width: 100%;
-  //padding-bottom: calc(253 / 610 * 100%);
-  position: relative;
-  height: 0;
-}
-</style>

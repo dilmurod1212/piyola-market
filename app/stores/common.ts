@@ -37,8 +37,8 @@ export const useCommonStore = defineStore('common', () => {
       bannersLoading.value = false
       return
     }
-    bannersLoading.value = true
     try {
+      bannersLoading.value = true
       const data = await CommonService.getBanners()
       if (data) {
         banners.value = data
