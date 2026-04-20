@@ -6,7 +6,10 @@ const { locale, t } = useI18n()
 useHead({
   htmlAttrs: {
     lang: locale
-  }
+  },
+  meta: [
+    { name: 'theme-color', content: '#fff' }
+  ]
 })
 const title = computed(() => t('main.title'))
 const description = computed(() => t('main.description'))

@@ -37,7 +37,7 @@ onBeforeMount(() => {
         v-slot="{ item, index }"
         :items="items"
         :ui="{
-          item: 'basis-full justify-center',
+          item: 'basis-[90%] md:basis-full justify-center',
           viewport: 'px-0!',
           prev: 'start-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer',
           next: 'end-6! z-20! bg-gray-600/50! text-white! border-gray-600/50! cursor-pointer'
