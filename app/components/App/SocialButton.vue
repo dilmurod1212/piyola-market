@@ -56,7 +56,6 @@ withDefaults(defineProps<{
   inset: 0;
 
   backdrop-filter: blur(1px);
-  //filter: url(#glass-distortion);
   overflow: hidden;
   isolation: isolate;
 }
