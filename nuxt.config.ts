@@ -63,12 +63,6 @@ export default defineNuxtConfig({
     '/checkout/**': { ssr: true },
     '/cart': { ssr: true },
     '/favorites': { ssr: true },
-
-    // API
-    '/api/**': {
-      cors: true,
-      headers: { 'cache-control': 'max-age=60' }
-    }
   },
   features: {
     inlineStyles: true
