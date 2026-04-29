@@ -4,8 +4,6 @@ import type { Banner } from '~/types/other.types'
 const commonStore = useCommonStore()
 const { isMobile } = useDevice()
 
-const ready = ref<boolean>(false)
-
 const items = computed(() => {
   if (!commonStore.banners?.length) return []
   return commonStore.banners.filter((banner: Banner) => banner.is_active && banner.type === 'site_main').map((banner: Banner) => ({
@@ -15,21 +13,21 @@ const items = computed(() => {
 })
 
 const carouselRef = ref()
-
-onBeforeMount(() => {
-  ready.value = true
-})
 </script>
 
 <template>
-  <section class="py-6">
-    <USkeleton
-      v-if="commonStore.bannersLoading || !ready"
-      class="w-full rounded-2xl  lg:rounded-[30px] aspect-520/141"
-    />
+  <section class="md:py-6">
+    <div
+      v-if="commonStore.bannersLoading"
+      class=" rounded-2xl  lg:rounded-[30px] aspect-520/141 w-full overflow-hidden"
+    >
+      <USkeleton
+        class="size-full"
+      />
+    </div>
 
     <div
-      v-if="items.length && ready"
+      v-if="items.length && !commonStore.bannersLoading"
       class="relative group"
     >
       <UCarousel

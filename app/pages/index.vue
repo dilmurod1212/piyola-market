@@ -12,13 +12,16 @@ useAsyncData('banners', () => Promise.all([
   <div class="bg-white">
     <template v-if="isMobile">
       <HomeHeroCarousel
-        class="pt-0! pb-0 px-0 rounded-b-2xl"
+        class="pt-0! pb-2 px-0! rounded-b-2xl"
       />
       <MobileCategories />
       <MobileProductAll />
     </template>
     <template v-else>
-      <UContainer>
+      <UContainer
+        class="max-md:p-0!"
+        :ui="{ base: 'max-md:px-0' }"
+      >
         <HomeHeroCarousel />
       </UContainer>
       <SectionsCategories />
