@@ -192,6 +192,14 @@
     "specifications": "Xususiyatlar va tavsif",
     "close": "Yopish"
   },
+  "review": {
+    "most_liked": "Ko‘p like to‘plaganlar",
+    "least_liked": "Kam like to‘plaganlar",
+    "popular": "Ommabop",
+    "newest": "Yangi izohlar",
+    "oldest": "Eski izohlar",
+    "with_images": "Faqat rasmli izohlar"
+  },
   "order": {
     "installment_purchase": "Muddatli to'lovga sotib olish",
     "cash_payment": "Naqd to'lov",

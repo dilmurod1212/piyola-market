@@ -6,18 +6,30 @@ import type { IProductReview } from '~/types/review.types'
 import isToday from 'dayjs/plugin/isToday'
 import type { IAvatar } from '~/types/common.types'
 import { useAvatarChecker } from '#imports'
+import { MobileDrawerReviewFilter } from '#components'
 
+const overlay = useOverlay()
 const { checkAvatar } = useAvatarChecker()
 const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const localePath = useLocalePath()
+const hasFilter = computed(() => selectedOption.value !== 'newest' || withImages.value)
 const { width } = useWindowSize({ initialWidth: 400 })
 const isMobile = computed(() => width.value < 768)
 const dayjs = useDayjs()
 const productStore = useProductStore()
 
 dayjs.extend(isToday)
+type SortOption = 'most_liked' | 'least_liked' | 'popular' | 'newest' | 'oldest'
 
+const filterOptions = ref<{ label: string, value: SortOption }[]>([
+  { label: t('review.newest'), value: 'newest' },
+  { label: t('review.most_liked'), value: 'most_liked' },
+  { label: t('review.least_liked'), value: 'least_liked' },
+  { label: t('review.popular'), value: 'popular' },
+  { label: t('review.oldest'), value: 'oldest' }
+])
 const breadcrumbs = computed(() => {
   return [
     { label: t('header.home'), to: localePath('/'), icon: '' },
@@ -32,6 +44,12 @@ const loadMoreTarget = ref<HTMLElement | null>(null)
 const total = ref(0)
 const lastPage = ref(1)
 const page = ref(1)
+const withImages = ref<boolean>(false)
+const selectedOption = ref<SortOption>('newest')
+const loading = reactive<{ switch: boolean, select: boolean }>({
+  switch: false,
+  select: false
+})
 
 definePageMeta({
   layoutProps: {
@@ -49,8 +67,9 @@ useHead({
 })
 onMounted(() => {
   getReview()
+  if (route.query.withImages) withImages.value = true
+  if (route.query.sort) selectedOption.value = route.query.sort as SortOption
 })
-
 watch([reviews, isLoading], async () => {
   const reviewId = route.query.reviewId
   if (!reviewId || isLoading.value) return
@@ -69,6 +88,8 @@ const getReview = async (isLoadMore?: boolean | undefined) => {
       page: page.value,
       limit: 10
     }
+    if (route.query.sort) param.sort = route.query.sort
+    if (route.query.withImages) param.with_images = true
     isLoading.value = true
     const { data, total: totalItems, last_page } = await ProductService.getReview(Number(route.params.id), param)
     if (isLoadMore) {
@@ -83,6 +104,8 @@ const getReview = async (isLoadMore?: boolean | undefined) => {
     lastPage.value = last_page
   } finally {
     isLoading.value = false
+    loading.switch = false
+    loading.select = false
   }
 }
 const formatDate = (isoDate: string): string => {
@@ -103,19 +126,50 @@ useIntersectionObserver(
   },
   { threshold: 0 }
 )
+const openDrawer = async () => {
+  const filterData: { withImages: boolean, selectedOption: SortOption } = await overlay.create(MobileDrawerReviewFilter).open({ options: filterOptions.value, initialValues: { withImages: withImages.value, selectedOption: selectedOption.value } })
+  withImages.value = filterData.withImages
+  selectedOption.value = filterData.selectedOption
+  setRoute()
+}
+const setRoute = () => {
+  router.replace({ query: { sort: selectedOption.value !== 'newest' ? selectedOption.value : undefined, withImages: withImages.value ? withImages.value : undefined } }).then(() => {
+    getReview()
+  })
+}
+const changeSwitch = () => {
+  loading.switch = true
+  setRoute()
+}
+const changeSelect = () => {
+  loading.select = true
+  setRoute()
+}
 </script>
 
 <template>
   <div class="bg-muted min-h-dvh max-md:pb-28">
-    <UContainer v-if="!isMobile">
-      <div class="py-6">
-        <AppBreadcrumbs :items="breadcrumbs" />
-      </div>
-    </UContainer>
     <MobilePageHeader
       :title="t('common.reviews')"
       class="bg-white!"
-    />
+    >
+      <template #right>
+        <UChip
+          inset
+          color="error"
+          :ui="{ base: 'top-2 right-2' }"
+          :show="hasFilter"
+        >
+          <UButton
+            icon="i-heroicons-adjustments-horizontal"
+            size="xl"
+            class="rounded-full bg-muted"
+            variant="ghost"
+            @click="openDrawer"
+          />
+        </UChip>
+      </template>
+    </MobilePageHeader>
     <template v-if="isLoading && !reviews.length">
       <div class="max-w-4xl w-full mx-auto space-y-4">
         <div
@@ -157,6 +211,34 @@ useIntersectionObserver(
       v-else-if="reviews.length"
       class="flex flex-col gap-2 md:gap-4 max-w-4xl mx-auto"
     >
+      <div
+        v-if="!isMobile"
+        class="flex-center-between"
+      >
+        <AppBreadcrumbs
+          class="max-md:hidden"
+          :items="breadcrumbs"
+        />
+        <div class="flex-y-center gap-4 pb-2 pt-4">
+          <USwitch
+            v-model="withImages"
+            :loading="loading.switch"
+            size="xl"
+            :label="t('review.with_images')"
+            @change="changeSwitch"
+          />
+          <USelect
+            v-model="selectedOption"
+            :items="filterOptions"
+            :ui="{
+              base: 'rounded-xl md:min-w-40'
+            }"
+            :loading="loading.select"
+            size="xl"
+            @update:model-value="changeSelect"
+          />
+        </div>
+      </div>
       <!-- Images Carousel Card -->
       <div
         v-if="images.length"

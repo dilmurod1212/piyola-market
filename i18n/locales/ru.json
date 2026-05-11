@@ -191,6 +191,14 @@
     "specifications": "Характеристики и описание",
     "close": "Закрыть"
   },
+  "review": {
+    "most_liked": "Больше всего лайков",
+    "least_liked": "Меньше всего лайков",
+    "popular": "Популярные",
+    "newest": "Сначала новые",
+    "oldest": "Сначала старые",
+    "with_images": "Только с изображениями"
+  },
   "order": {
     "installment_purchase": "Купить в рассрочку",
     "cash_payment": "Оплата наличными",

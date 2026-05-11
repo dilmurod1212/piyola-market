@@ -191,6 +191,14 @@
     "specifications": "Specifications & description",
     "close": "Close"
   },
+  "review": {
+    "most_liked": "Most liked",
+    "least_liked": "Least liked",
+    "popular": "Popular",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "with_images": "With images only"
+  },
   "order": {
     "installment_purchase": "Buy in Installments",
     "cash_payment": "Cash Payment",
