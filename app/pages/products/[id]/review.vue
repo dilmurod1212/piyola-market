@@ -25,8 +25,8 @@ type SortOption = 'most_liked' | 'least_liked' | 'popular' | 'newest' | 'oldest'
 
 const filterOptions = ref<{ label: string, value: SortOption }[]>([
   { label: t('review.newest'), value: 'newest' },
-  { label: t('review.most_liked'), value: 'most_liked' },
-  { label: t('review.least_liked'), value: 'least_liked' },
+  // { label: t('review.most_liked'), value: 'most_liked' },
+  // { label: t('review.least_liked'), value: 'least_liked' },
   { label: t('review.popular'), value: 'popular' },
   { label: t('review.oldest'), value: 'oldest' }
 ])
