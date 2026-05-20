@@ -113,6 +113,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     //   overlay.create(isMobile.value ? MobileDrawerAuth : AppAuthModal).open({ isCheckout: true, phone: formattedPhone, accountResponse: hasAccountResponse.value })
     //   // if (!modalRes) throw new Error('Modal unsuccessful')
     // }
+
     const selectedPayment = providers.value?.find(provider => provider.code === payload.value.paymentType)
 
     const orderPayload: OrderPayload = {

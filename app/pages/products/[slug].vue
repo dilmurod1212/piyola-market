@@ -314,7 +314,15 @@ const openDrawer = (isAbout?: boolean) => {
               />
             </div>
             <div class="relative z-20">
-              <MobileProductReview :product="product" />
+              <MobileProductReview
+                :product="product"
+                :payment-data="{
+                  installment: paymentType === 'installment' ? { active: !!calculations?.calculations?.length, duration: installmentPeriod } : undefined,
+                  paymentType,
+                  paymentMethod,
+                  price: currentPriceData.price
+                }"
+              />
             </div>
             <div class="relative z-20">
               <LazyMobileProductSpecifications

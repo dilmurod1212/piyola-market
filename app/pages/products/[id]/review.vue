@@ -5,9 +5,15 @@ import { ProductService } from '~/services/product.api'
 import type { IProductReview } from '~/types/review.types'
 import isToday from 'dayjs/plugin/isToday'
 import type { IAvatar } from '~/types/common.types'
-import { useAvatarChecker } from '#imports'
+import { formatAmount, useAvatarChecker } from '#imports'
 import { MobileDrawerReviewFilter } from '#components'
 
+interface PaymentInfo {
+  paymentMethod: string
+  paymentType: 'installment' | 'cash'
+  installment: { active: boolean, duration: number } | undefined
+  price: number
+}
 const overlay = useOverlay()
 const { checkAvatar } = useAvatarChecker()
 const route = useRoute()
@@ -19,6 +25,9 @@ const { width } = useWindowSize({ initialWidth: 400 })
 const isMobile = computed(() => width.value < 768)
 const dayjs = useDayjs()
 const productStore = useProductStore()
+const slug = useCookie('slug')
+const paymentInfo = useCookie<PaymentInfo>('payment')
+const skuId = useCookie('skuId')
 
 dayjs.extend(isToday)
 type SortOption = 'most_liked' | 'least_liked' | 'popular' | 'newest' | 'oldest'
@@ -37,6 +46,7 @@ const breadcrumbs = computed(() => {
     { label: t('common.reviews') }
   ]
 })
+const productLoad = ref(false)
 const isLoading = ref<boolean>(true)
 const reviews = ref<IProductReview[]>([])
 const images = ref<string[]>([])
@@ -70,6 +80,10 @@ onMounted(() => {
   if (route.query.withImages) withImages.value = true
   if (route.query.sort) selectedOption.value = route.query.sort as SortOption
 })
+onBeforeMount(() => {
+  if (productStore.product?.slug) slug.value = productStore.product?.slug
+  else if (!productStore.product?.slug && slug.value) getProduct()
+})
 watch([reviews, isLoading], async () => {
   const reviewId = route.query.reviewId
   if (!reviewId || isLoading.value) return
@@ -82,6 +96,19 @@ watch([reviews, isLoading], async () => {
   }
 }, { once: true })
 
+const getProduct = async () => {
+  try {
+    productLoad.value = true
+    const product = await useApi(`/v1/_c/products/${slug.value}`)
+    const sku = skuId.value ? product.skus.find(item => item.id === Number(skuId.value)) : product.skus[0]
+    productStore.setProduct(product)
+    productStore.setProductSku(sku)
+  } catch (error) {
+    console.log(error)
+  } finally {
+    productLoad.value = false
+  }
+}
 const getReview = async (isLoadMore?: boolean | undefined) => {
   try {
     const param = {
@@ -170,7 +197,7 @@ const changeSelect = () => {
         </UChip>
       </template>
     </MobilePageHeader>
-    <template v-if="isLoading && !reviews.length">
+    <template v-if="(isLoading || productLoad) && !reviews.length">
       <div class="max-w-4xl w-full mx-auto space-y-4">
         <div
           class="bg-white rounded-[20px] md:rounded-3xl p-4 md:p-6"
@@ -410,12 +437,50 @@ const changeSelect = () => {
         <!--        <p class="text-xl font-medium mb-1"> -->
         <!--          {{ productStore.currentSku?.sale_price ? formatAmount(productStore.currentSku.sale_price) : formatAmount(productStore.currentSku?.price || 0) }} {{ t('common.sum') }} -->
         <!--        </p> -->
+        <div class="space-y-1 mb-2">
+          <div
+            class="flex-center-between"
+          >
+            <span class="text-gray text-sm"> {{ t('order.paymentInfo') }}</span>
+            <p
+              v-if="paymentInfo.paymentType === 'installment'"
+              class="font-semibold"
+            >
+              {{ t('checkout.installment') }}
+            </p>
+            <p
+              v-else
+              class="font-semibold"
+            >
+              {{ t('checkout.online_payment') }}
+            </p>
+          </div>
+          <div
+            class="flex-center-between"
+          >
+            <span class="text-gray text-sm">{{ t('checkout.price') }} </span>
+            <p
+              v-if="paymentInfo.paymentType === 'installment'"
+              class="font-semibold"
+            >
+              {{ t('checkout.installment_from_amount', { amount: formatAmount(ProductService.calculateProduct(paymentInfo.price).calculations.find(item => item.period === paymentInfo.installment?.duration)?.monthly_payment), month: paymentInfo.installment?.duration }) }}
+            </p>
+            <p
+              v-else
+              class="font-semibold"
+            >
+              {{ priceFormatter(paymentInfo.price) }}
+            </p>
+          </div>
+        </div>
         <ProductAddToCart
           :show-cart-button="false"
           is-order
           layout="flex"
           :product="productStore.product"
           :sku="productStore.currentSku"
+          :installment="paymentInfo.paymentType === 'installment' ? paymentInfo.installment : undefined"
+          :payment-type="paymentInfo.paymentType === 'cash' ? paymentInfo.paymentMethod : 'installment'"
         />
       </UContainer>
     </div>

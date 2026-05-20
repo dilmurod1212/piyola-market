@@ -5,11 +5,21 @@ import type { IProductReview } from '~/types/review.types'
 import RateIcons from '~/components/Common/RateIcons.vue'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
+const route = useRoute()
 
 const props = defineProps<{
   product: Product
+  paymentData: {
+    paymentMethod: string
+    paymentType: 'installment' | 'cash'
+    installment: { active: boolean, duration: number } | undefined
+    price: number
+  }
 }>()
 
+const paymentInfo = useCookie('payment')
+const skuId = useCookie('skuId')
 const isLoading = ref<boolean>(false)
 const reviews = ref<IProductReview[]>([])
 const images = ref<string[]>([])
@@ -31,6 +41,16 @@ const getReview = async () => {
     isLoading.value = false
   }
 }
+
+const navigateToReview = async (id: number | null) => {
+  if (id)
+    navigateTo(localePath(`/products/${props.product.id}/review?reviewId=${id}`))
+  else
+    navigateTo(localePath(`/products/${props.product.id}/review`))
+  console.log('paymentData', props.paymentData)
+  paymentInfo.value = props.paymentData
+  skuId.value = route.query.skuId as string
+}
 </script>
 
 <template>
@@ -42,7 +62,10 @@ const getReview = async () => {
       v-if="product.reviews_count"
       class=""
     >
-      <NuxtLinkLocale :to="`/products/${product.id}/review`">
+      <div
+        class="cursor-pointer"
+        @click="() => navigateToReview(null)"
+      >
         <UContainer
 
           class="bg-white flex items-center rounded-2xl justify-between py-4"
@@ -83,7 +106,7 @@ const getReview = async () => {
             />
           </div>
         </UContainer>
-      </NuxtLinkLocale>
+      </div>
       <UCarousel
         v-slot="{ item }"
         :items="reviews"
@@ -97,9 +120,9 @@ const getReview = async () => {
         wheel-gestures
         drag-free
       >
-        <NuxtLinkLocale
-          :to="`/products/${product.id}/review?reviewId=${item.id}`"
-          class="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 w-full flex flex-col gap-2"
+        <div
+          class="bg-white rounded-2xl cursor-pointer p-4 shadow-sm hover:shadow-md transition-all duration-200 w-full flex flex-col gap-2"
+          @click="() => navigateToReview(item.id)"
         >
           <div class="flex-center-between">
             <h3 class="font-medium text-sm">
@@ -122,7 +145,7 @@ const getReview = async () => {
               v-html="cleanHTMLContent(item.comment)"
             />
           </div>
-        </NuxtLinkLocale>
+        </div>
       </UCarousel>
     </div>
     <div
