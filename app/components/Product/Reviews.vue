@@ -22,9 +22,10 @@ onMounted(() => {
 })
 
 const getReview = async () => {
+  console.log(props.product.slug)
   try {
     isLoading.value = true
-    const { data } = await ProductService.getReview(props.product.id, { limit: 5 })
+    const { data } = await ProductService.getReview(props.product.slug as string, { limit: 5 })
     reviews.value = data
 
     data.forEach((review) => {
@@ -121,7 +122,7 @@ const getReview = async () => {
           :variant="'soft'"
           size="xl"
 
-          :to="localePath(`/products/${props.product.id}/review`)"
+          :to="localePath(`/products/${props.product.slug}/review`)"
           :label="t('product.show_all_reviews')"
         />
       </div>

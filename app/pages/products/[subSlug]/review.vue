@@ -7,6 +7,7 @@ import isToday from 'dayjs/plugin/isToday'
 import type { IAvatar } from '~/types/common.types'
 import { formatAmount, useAvatarChecker } from '#imports'
 import { MobileDrawerReviewFilter } from '#components'
+import type { Product } from '~/types/product.types'
 
 interface PaymentInfo {
   paymentMethod: string
@@ -14,11 +15,13 @@ interface PaymentInfo {
   installment: { active: boolean, duration: number } | undefined
   price: number
 }
+
+const config = useRuntimeConfig()
 const overlay = useOverlay()
 const { checkAvatar } = useAvatarChecker()
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const hasFilter = computed(() => selectedOption.value !== 'newest' || withImages.value)
 const { width } = useWindowSize({ initialWidth: 400 })
@@ -39,13 +42,7 @@ const filterOptions = ref<{ label: string, value: SortOption }[]>([
   { label: t('review.popular'), value: 'popular' },
   { label: t('review.oldest'), value: 'oldest' }
 ])
-const breadcrumbs = computed(() => {
-  return [
-    { label: t('header.home'), to: localePath('/'), icon: '' },
-    // { label: 'product-slug' },
-    { label: t('common.reviews') }
-  ]
-})
+
 const productLoad = ref(false)
 const isLoading = ref<boolean>(true)
 const reviews = ref<IProductReview[]>([])
@@ -75,15 +72,35 @@ useHead({
     { name: 'theme-color', content: '#fff' }
   ]
 })
+
+const { data: product } = await useAsyncData<Product>(
+  `product_${slug}`,
+  (_nuxtApp, { signal }) => $fetch(`${config.public.apiBase}/v1/_c/products/${route.params.subSlug}`, { signal, lazy: true, server: true })
+)
+const breadcrumbs = computed(() => {
+  return [
+    { label: t('header.home'), to: localePath('/'), icon: '' },
+    { label: product.value?.name[locale.value] ?? 'Product', to: localePath(`/products/${product.value?.slug}`) },
+    { label: t('common.reviews') }
+  ]
+})
 onMounted(() => {
   getReview()
   if (route.query.withImages) withImages.value = true
   if (route.query.sort) selectedOption.value = route.query.sort as SortOption
 })
-onBeforeMount(() => {
-  if (productStore.product?.slug) slug.value = productStore.product?.slug
-  else if (!productStore.product?.slug && slug.value) getProduct()
-})
+
+watch(() => product.value, (newData) => {
+  if (newData) {
+    product.value = newData
+    if (newData.skus?.length) {
+      const currentSku = skuId.value ? newData.skus.find(item => item.id === Number(skuId.value)) : newData.skus[0]
+      productStore.setProduct(newData)
+      productStore.setProductSku(currentSku)
+    }
+  }
+}, { immediate: true })
+
 watch([reviews, isLoading], async () => {
   const reviewId = route.query.reviewId
   if (!reviewId || isLoading.value) return
@@ -96,19 +113,6 @@ watch([reviews, isLoading], async () => {
   }
 }, { once: true })
 
-const getProduct = async () => {
-  try {
-    productLoad.value = true
-    const product = await useApi(`/v1/_c/products/${slug.value}`)
-    const sku = skuId.value ? product.skus.find(item => item.id === Number(skuId.value)) : product.skus[0]
-    productStore.setProduct(product)
-    productStore.setProductSku(sku)
-  } catch (error) {
-    console.log(error)
-  } finally {
-    productLoad.value = false
-  }
-}
 const getReview = async (isLoadMore?: boolean | undefined) => {
   try {
     const param = {
@@ -118,7 +122,7 @@ const getReview = async (isLoadMore?: boolean | undefined) => {
     if (route.query.sort) param.sort = route.query.sort
     if (route.query.withImages) param.with_images = true
     isLoading.value = true
-    const { data, total: totalItems, last_page } = await ProductService.getReview(Number(route.params.id), param)
+    const { data, total: totalItems, last_page } = await ProductService.getReview(route.params.subSlug as string, param)
     if (isLoadMore) {
       reviews.value = [...reviews.value, ...data]
     } else {
@@ -243,10 +247,11 @@ const changeSelect = () => {
         class="flex-center-between"
       >
         <AppBreadcrumbs
-          class="max-md:hidden"
+          class="max-md:hidden "
           :items="breadcrumbs"
+          is-short-item
         />
-        <div class="flex-y-center gap-4 pb-2 pt-4">
+        <div class="flex-y-center gap-4">
           <USwitch
             v-model="withImages"
             :loading="loading.switch"

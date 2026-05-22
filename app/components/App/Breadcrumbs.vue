@@ -7,6 +7,7 @@ defineProps<{
     to?: string
     icon?: string
   }[]
+  isShortItem?: boolean
 }>()
 </script>
 
@@ -23,7 +24,7 @@ defineProps<{
       :items="items"
       :ui="{
         list: 'gap-2',
-        item: 'text-[#8F8FA1] text-sm',
+        item: `text-[#8F8FA1] text-sm ${isShortItem && 'max-w-60'}`,
         link: 'text-[#8F8FA1] text-sm'
       }"
     >

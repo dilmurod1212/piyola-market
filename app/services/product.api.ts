@@ -3,8 +3,8 @@ import type { IProductReview } from '~/types/review.types'
 import type { IApiResponse } from '~/types/common.types'
 
 export const ProductService = {
-  getReview(id: number, params?: any) {
-    return useApi<IApiResponse<IProductReview>>(`/v1/_c/products/${id}/reviews`, {
+  getReview(slug: string, params?: any) {
+    return useApi<IApiResponse<IProductReview>>(`/v1/_c/products/${slug}/reviews`, {
       query: params
     })
   },

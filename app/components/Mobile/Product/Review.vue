@@ -31,7 +31,7 @@ onMounted(() => {
 const getReview = async () => {
   try {
     isLoading.value = true
-    const { data } = await ProductService.getReview(props.product.id, { limit: 5 })
+    const { data } = await ProductService.getReview(props.product.slug as string, { limit: 5 })
     reviews.value = data
 
     data.forEach((review) => {
@@ -44,10 +44,9 @@ const getReview = async () => {
 
 const navigateToReview = async (id: number | null) => {
   if (id)
-    navigateTo(localePath(`/products/${props.product.id}/review?reviewId=${id}`))
+    navigateTo(localePath(`/products/${props.product.slug}/review?reviewId=${id}`))
   else
-    navigateTo(localePath(`/products/${props.product.id}/review`))
-  console.log('paymentData', props.paymentData)
+    navigateTo(localePath(`/products/${props.product.slug}/review`))
   paymentInfo.value = props.paymentData
   skuId.value = route.query.skuId as string
 }
