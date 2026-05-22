@@ -10,8 +10,9 @@ const isSmaller = breakpoints.smallerOrEqual('sm')
 
 await useAsyncData('favorites-list', () => commonStore.fetchFavorites())
 
-useHead({
-  title: t('favorites.title') // TODO: Localize
+useSeoMeta({
+  title: () => t('favorites.title'),
+  robots: 'noindex, nofollow'
 })
 definePageMeta({
   layout: 'default',

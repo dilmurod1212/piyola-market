@@ -1,16 +1,23 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const localePath = useLocalePath()
 
 const title = computed(() => t('about.title'))
-const description = computed(() => t('about.description'))
-useHead({
+const description = computed(() => t('seo.about_description'))
+const canonicalUrl = computed(() => `https://piyolamarket.uz${localePath('/about')}`)
+useSeoMeta({
   title,
-  meta: [
-    {
-      name: 'description',
-      content: description
-    }
-  ]
+  description,
+  ogTitle: title,
+  ogDescription: description,
+  ogUrl: canonicalUrl,
+  ogImage: 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description
+})
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl.value }]
 })
 </script>
 

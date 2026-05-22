@@ -14,6 +14,11 @@ definePageMeta({
   }
 })
 
+useSeoMeta({
+  title: () => t('order_success.order_success_title'),
+  robots: 'noindex, nofollow'
+})
+
 const goToOrder = () => {
   if (!authStore.user) {
     authStore.pendingAction = 'order'

@@ -94,10 +94,6 @@ const fetchProducts = async (isLoadMore = false) => {
 
 const filterOptions = ref<IFilterOptions | null>(null)
 
-// Add title meta
-useHead({
-  title: computed(() => category.value?.name[locale.value] || 'Catalog')
-})
 const categoryId = computed(() => category.value?.id || null)
 
 // Fetch Category & Initial Data
@@ -110,6 +106,12 @@ if (fetchedCategory.value) {
   }
 }
 
+const categoryName = computed(() => category.value?.name?.[locale.value] || '')
+const parentName = computed(() => {
+  const parentSlug = route.params.slug as string
+  const parent = commonStore.categories.find(s => s.slug === parentSlug)
+  return parent?.name?.[locale.value] || ''
+})
 const breadcrumbs = computed(() => {
   const slug = route.params.slug as string
   const parent = commonStore.categories.find(s => s.slug === slug)
@@ -121,6 +123,51 @@ const breadcrumbs = computed(() => {
     to: undefined
   }]
   return items
+})
+
+const seoTitle = computed(() => {
+  if (!categoryName.value) return t('main.title')
+  const name = parentName.value ? `${categoryName.value} — ${parentName.value}` : categoryName.value
+  return t('seo.category_title', { name })
+})
+const seoDescription = computed(() => {
+  if (!categoryName.value) return t('main.description')
+  return t('seo.category_description', { name: categoryName.value })
+})
+const canonicalUrl = computed(() => {
+  const parentSlug = route.params.slug as string
+  const childSlug = route.params.category as string
+  if (!parentSlug || !childSlug) return ''
+  return `https://piyolamarket.uz${localePath(`/category/${parentSlug}/${childSlug}`)}`
+})
+const categoryJsonLd = computed(() => {
+  if (!breadcrumbs.value.length) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    'itemListElement': breadcrumbs.value.map((b, i) => ({
+      '@type': 'ListItem',
+      'position': i + 1,
+      'name': b.label,
+      ...(b.to ? { item: `https://piyolamarket.uz${b.to.startsWith('/') ? b.to : '/' + b.to}` } : {})
+    }))
+  }
+})
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogUrl: canonicalUrl,
+  ogImage: () => category.value?.image || 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: () => category.value?.image || 'https://piyolamarket.uz/android-chrome-512x512.png'
+})
+useHead({
+  link: computed(() => canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : []),
+  script: computed(() => categoryJsonLd.value ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(categoryJsonLd.value) }] : [])
 })
 // Fetch Filter Options
 const fetchFilterOptions = async () => {

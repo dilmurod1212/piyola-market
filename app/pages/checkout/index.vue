@@ -126,8 +126,9 @@ definePageMeta({
 })
 
 const title = computed(() => t('checkout.title'))
-useHead({
-  title: title
+useSeoMeta({
+  title: title,
+  robots: 'noindex, nofollow'
 })
 
 onMounted(async () => {

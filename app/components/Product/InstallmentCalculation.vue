@@ -72,6 +72,9 @@ const tabItems = computed(() => {
   })) || []
 })
 
+onMounted(() => {
+  fetchCalculations()
+})
 const fetchCalculations = async () => {
   const { price } = currentPriceData.value
   if (price > 0) {
@@ -88,8 +91,6 @@ const fetchCalculations = async () => {
 }
 watch(() => currentPriceData.value.price, () => {
   fetchCalculations()
-}, {
-  immediate: true
 })
 </script>
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const localePath = useLocalePath()
 
 const socialLinks = [
   {
@@ -19,8 +20,22 @@ const socialLinks = [
   }
 ]
 
+const title = computed(() => t('contacts.title'))
+const description = computed(() => t('seo.contacts_description'))
+const canonicalUrl = computed(() => `https://piyolamarket.uz${localePath('/contacts')}`)
+useSeoMeta({
+  title,
+  description,
+  ogTitle: title,
+  ogDescription: description,
+  ogUrl: canonicalUrl,
+  ogImage: 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description
+})
 useHead({
-  title: t('contacts.title')
+  link: [{ rel: 'canonical', href: canonicalUrl.value }]
 })
 </script>
 

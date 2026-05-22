@@ -220,10 +220,6 @@ const breadcrumbs = computed(() => {
   return items
 })
 
-useHead({
-  title: computed(() => category.value?.name[locale.value] || 'Catalog')
-})
-
 const categoryId = computed(() => category.value?.id || null)
 
 const { data: fetchedCategory } = await useAsyncData(`category-${slug.value}`, () => CommonService.getCategory(slug.value, true))
@@ -234,6 +230,37 @@ if (fetchedCategory.value) {
     filterForm.value.category_id = [category.value.id]
   }
 }
+
+const categoryName = computed(() => category.value?.name?.[locale.value] || '')
+const seoTitle = computed(() => categoryName.value ? t('seo.catalog_title', { name: categoryName.value }) : t('main.title'))
+const seoDescription = computed(() => categoryName.value ? t('seo.catalog_description', { name: categoryName.value }) : t('main.description'))
+const canonicalUrl = computed(() => slug.value ? `https://piyolamarket.uz${localePath(`/catalog/${slug.value}`)}` : '')
+const catalogJsonLd = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  'itemListElement': breadcrumbs.value.map((b, i) => ({
+    '@type': 'ListItem',
+    'position': i + 1,
+    'name': b.label,
+    ...(b.to ? { item: `https://piyolamarket.uz${b.to}` } : {})
+  }))
+}))
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogUrl: canonicalUrl,
+  ogImage: () => category.value?.image || 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: () => category.value?.image || 'https://piyolamarket.uz/android-chrome-512x512.png'
+})
+useHead({
+  link: computed(() => canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : []),
+  script: computed(() => [{ type: 'application/ld+json', innerHTML: JSON.stringify(catalogJsonLd.value) }])
+})
 
 const fetchFilterOptions = async () => {
   try {

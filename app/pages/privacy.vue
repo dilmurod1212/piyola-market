@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t, tm, rt } = useI18n()
+const localePath = useLocalePath()
 
 // Get translations for the privacy sections
 const sections = tm('privacy.sections') as Array<{
@@ -7,14 +8,22 @@ const sections = tm('privacy.sections') as Array<{
   content: string
 }>
 
+const title = computed(() => t('privacy.title'))
+const description = computed(() => t('seo.privacy_description'))
+const canonicalUrl = computed(() => `https://piyolamarket.uz${localePath('/privacy')}`)
+useSeoMeta({
+  title,
+  description,
+  ogTitle: title,
+  ogDescription: description,
+  ogUrl: canonicalUrl,
+  ogImage: 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description
+})
 useHead({
-  title: t('privacy.title'),
-  meta: [
-    {
-      name: 'description',
-      content: t('main.description')
-    }
-  ]
+  link: [{ rel: 'canonical', href: canonicalUrl.value }]
 })
 </script>
 

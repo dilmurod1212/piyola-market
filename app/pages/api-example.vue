@@ -1,4 +1,8 @@
 <script setup lang="ts">
+useSeoMeta({
+  robots: 'noindex, nofollow'
+})
+
 // Simple interface for the expected data
 interface Product {
   id: number

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t, tm, rt } = useI18n()
+const localePath = useLocalePath()
 
 const questions = tm('faq.questions') as Array<{ q: string, a: string }>
 
@@ -9,8 +10,35 @@ const items = questions.map((item, index) => ({
   defaultOpen: index === 0
 }))
 
+const title = computed(() => t('faq.title'))
+const description = computed(() => t('seo.faq_description'))
+const canonicalUrl = computed(() => `https://piyolamarket.uz${localePath('/faq')}`)
+const faqJsonLd = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': questions.map(q => ({
+    '@type': 'Question',
+    'name': rt(q.q),
+    'acceptedAnswer': {
+      '@type': 'Answer',
+      'text': rt(q.a)
+    }
+  }))
+}))
+useSeoMeta({
+  title,
+  description,
+  ogTitle: title,
+  ogDescription: description,
+  ogUrl: canonicalUrl,
+  ogImage: 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description
+})
 useHead({
-  title: t('faq.title')
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqJsonLd.value) }]
 })
 </script>
 

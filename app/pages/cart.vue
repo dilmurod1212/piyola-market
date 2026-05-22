@@ -63,6 +63,12 @@ definePageMeta({
     showMobileHeader: false
   }
 })
+
+useSeoMeta({
+  title: () => t('cart.title'),
+  robots: 'noindex, nofollow'
+})
+
 onMounted(() => {
   fetchCart()
 })

@@ -17,7 +17,14 @@ useSeoMeta({
   title,
   description,
   ogTitle: title,
-  ogDescription: description
+  ogDescription: description,
+  ogType: 'website',
+  ogSiteName: 'Piyola Market',
+  ogImage: 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description,
+  twitterImage: 'https://piyolamarket.uz/android-chrome-512x512.png'
 })
 const commonStore = useCommonStore()
 const cartStore = useCartStore()

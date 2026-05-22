@@ -108,15 +108,64 @@ definePageMeta({
   }
 })
 const lcpImage = computed(() => currentSku.value?.main_image || product.value?.main_image)
+const canonicalUrl = computed(() => {
+  const canonicalSlug = product.value?.slug || slug
+  if (!canonicalSlug) return ''
+  return `https://piyolamarket.uz${localePath(`/products/${canonicalSlug}`)}`
+})
+const productJsonLd = computed(() => {
+  if (!product.value) return null
+  const sku = currentSku.value || product.value.skus?.[0]
+  const priceValue = sku ? Number(sku.sale_price ?? sku.price ?? 0) : 0
+  const inStock = (sku?.count ?? 0) > 0
+  const ratingValue = Number(product.value.rating || 0)
+  const reviewCount = product.value.reviews_count || 0
+  const images = [product.value.main_image, ...(product.value.product_images || [])].filter(Boolean)
+  const name = (product.value.name as any)?.[locale.value] || (product.value.name as any)?.uz || ''
+  const description = (product.value.short_description as any)?.[locale.value] || (product.value.description as any)?.[locale.value] || ''
+
+  const jsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    'name': name,
+    'description': description,
+    'image': images,
+    'sku': sku?.sku || String(sku?.id ?? product.value.id),
+    'offers': {
+      '@type': 'Offer',
+      'url': canonicalUrl.value,
+      'priceCurrency': 'UZS',
+      'price': priceValue.toString(),
+      'availability': inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      'itemCondition': 'https://schema.org/NewCondition'
+    }
+  }
+  if (product.value.brand?.name) {
+    jsonLd.brand = { '@type': 'Brand', 'name': product.value.brand.name }
+  }
+  if (ratingValue > 0 && reviewCount > 0) {
+    jsonLd.aggregateRating = {
+      '@type': 'AggregateRating',
+      'ratingValue': ratingValue.toFixed(1),
+      'reviewCount': reviewCount
+    }
+  }
+  return jsonLd
+})
 useHead({
-  link: computed(() =>
-    lcpImage.value
-      ? [{
-          rel: 'preload',
-          as: 'image',
-          href: lcpImage.value,
-          fetchpriority: 'high'
-        }]
+  link: computed(() => {
+    const links: { rel: string, href: string, as?: string, fetchpriority?: string }[] = []
+    if (lcpImage.value) {
+      links.push({ rel: 'preload', as: 'image', href: lcpImage.value, fetchpriority: 'high' })
+    }
+    if (canonicalUrl.value) {
+      links.push({ rel: 'canonical', href: canonicalUrl.value })
+    }
+    return links
+  }),
+  script: computed(() =>
+    productJsonLd.value
+      ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(productJsonLd.value) }]
       : []
   )
 })
@@ -164,11 +213,12 @@ useSeoMeta({
   'ogTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
   'description': () => seoDescription.value,
   'ogDescription': () => seoDescription.value,
-  'ogImage': () => product.value?.main_image || '/placeholder.png',
+  'ogImage': () => product.value?.main_image || 'https://piyolamarket.uz/android-chrome-512x512.png',
+  'ogUrl': () => canonicalUrl.value,
   'twitterCard': 'summary_large_image',
   'twitterTitle': () => (product.value?.name as any)?.[locale.value] || 'Product Details',
   'twitterDescription': () => seoDescription.value,
-  'twitterImage': () => product.value?.main_image || '/placeholder.png',
+  'twitterImage': () => product.value?.main_image || 'https://piyolamarket.uz/android-chrome-512x512.png',
   // @ts-expect-error - Nuxt SEO types might be strict but standard allows simple strings for custom meta
   'ogType': 'product',
   'product:price:amount': () => currentSku.value?.sale_price || currentSku.value?.price || product.value?.skus?.[0]?.sale_price || product.value?.skus?.[0]?.price || '0',

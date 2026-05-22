@@ -26,9 +26,7 @@ withDefaults(defineProps<Props>(), {
   autoplay: 5000
 })
 
-onMounted(() => {
-  commonStore.fetchCategories()
-})
+await useAsyncData('categories', () => commonStore.fetchCategories())
 </script>
 
 <template>

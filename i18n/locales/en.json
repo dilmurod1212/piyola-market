@@ -7,8 +7,20 @@
     "no_reviews_yet": "No reviews yet",
     "no_subcategories_found": "No subcategories found",
     "best_for_categories": "Best for your categories",
-    "title": "Piyola Market - Fast, Easy, Convenient and Affordable Shopping",
-    "description": "Piyola Market — get the latest gadgets at great prices with installment payments! Special offers for fast and easy shopping."
+    "title": "Piyola Market — Original Perfumes & Fragrances",
+    "description": "Piyola Market — buy original perfumes, fragrances and cosmetics at great prices with installment payments. Fast delivery and special offers."
+  },
+  "seo": {
+    "category_title": "{name} — Piyola Market",
+    "category_description": "Original perfumery and cosmetics from the {name} section — buy on Piyola Market with installment payments. Fast delivery and best prices.",
+    "catalog_title": "{name} — Catalog | Piyola Market",
+    "catalog_description": "{name} catalog: original perfumes, fragrances and cosmetics on Piyola Market. Best prices and installment plans.",
+    "home_title": "Piyola Market — Original Perfumes & Fragrances Online Store",
+    "home_description": "Piyola Market — buy original perfumes, fragrances and cosmetics with installment payments. Fast delivery across Tashkent.",
+    "about_description": "About Piyola Market: a trusted online store for original perfumery and cosmetics. Learn about our mission and services.",
+    "contacts_description": "Contact Piyola Market: phone, address and business hours. Reach out for orders or consultation any time.",
+    "faq_description": "Frequently asked questions about Piyola Market: delivery, installment payments, returns and more.",
+    "privacy_description": "Piyola Market privacy policy: how user data is collected, stored and protected."
   },
   "common": {
     "pinned": "Pinned",
@@ -197,7 +209,10 @@
     "popular": "Popular",
     "newest": "Newest",
     "oldest": "Oldest",
-    "with_images": "With images only"
+    "with_images": "With images only",
+    "seo_title": "{name} — reviews and ratings",
+    "seo_description": "Read {count} real customer reviews and ratings for {name} on Piyola Market and pick the perfect fragrance for yourself.",
+    "seo_description_empty": "Customer reviews and ratings for {name} on Piyola Market."
   },
   "order": {
     "installment_purchase": "Buy in Installments",

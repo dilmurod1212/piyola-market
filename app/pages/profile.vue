@@ -13,6 +13,11 @@ definePageMeta({
   layout: 'default'
 })
 
+useSeoMeta({
+  title: () => t('profile.title'),
+  robots: 'noindex, nofollow'
+})
+
 const breadcrumbs = computed(() => [
   { label: t('header.home'), to: localePath('/') },
   { label: t('profile.title') }

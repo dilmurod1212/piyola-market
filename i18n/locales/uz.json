@@ -8,8 +8,20 @@
     "no_reviews_yet": "Hozircha sharhlar yo‘q",
     "no_subcategories_found": "Subkategoriyalar topilmadi",
     "best_for_categories": "Sizning kategoriyalaringiz uchun eng yaxshisi",
-    "title": "Piyola Market - Tez, Oson, Qulay va Arzon Xaridlar",
-    "description": "Piyola Market - So‘nggi gadgetlarni qulay narxlarda bo‘lib to‘lash orqali oling! Tez va oson xarid qilishingiz uchun maxsus takliflar."
+    "title": "Piyola Market — Original parfumeriya va atirlar",
+    "description": "Piyola Market — original atir, parfumeriya va kosmetika mahsulotlarini qulay narxlarda bo‘lib to‘lash bilan oling. Tez yetkazib berish va maxsus takliflar."
+  },
+  "seo": {
+    "category_title": "{name} — Piyola Market",
+    "category_description": "{name} bo‘limidagi original parfumeriya va kosmetika mahsulotlarini Piyola Market’dan bo‘lib to‘lashda xarid qiling. Tez yetkazib berish va eng yaxshi narxlar.",
+    "catalog_title": "{name} — Katalog | Piyola Market",
+    "catalog_description": "{name} bo‘yicha original parfumeriya, atirlar va kosmetika kataloglari Piyola Market’da. Eng yaxshi narxlar va bo‘lib to‘lash.",
+    "home_title": "Piyola Market — Original parfumeriya va atirlar online do‘koni",
+    "home_description": "Piyola Market — original atirlar, parfumeriya va kosmetika mahsulotlarini bo‘lib to‘lash bilan xarid qiling. Toshkent bo‘ylab tez yetkazib berish.",
+    "about_description": "Piyola Market haqida: original parfumeriya va kosmetika mahsulotlarini sotuvchi ishonchli onlayn do‘kon. Bizning maqsadimiz va xizmatlarimiz haqida bilib oling.",
+    "contacts_description": "Piyola Market bilan bog‘laning: telefon, manzil va ish vaqti. Buyurtma yoki maslahat uchun biz bilan istalgan vaqtda bog‘lanishingiz mumkin.",
+    "faq_description": "Piyola Market bo‘yicha tez-tez beriladigan savollar: yetkazib berish, bo‘lib to‘lash, qaytarib berish va boshqalar.",
+    "privacy_description": "Piyola Market maxfiylik siyosati: foydalanuvchi ma’lumotlari qanday yig‘iladi, saqlanadi va himoyalanadi."
   },
   "common": {
     "pinned": "Qadalgan",
@@ -198,7 +210,10 @@
     "popular": "Ommabop",
     "newest": "Yangi izohlar",
     "oldest": "Eski izohlar",
-    "with_images": "Faqat rasmli izohlar"
+    "with_images": "Faqat rasmli izohlar",
+    "seo_title": "{name} — sharhlar va baholar",
+    "seo_description": "{name} haqida {count} ta xaridor sharhi va reyting — Piyola Market’da o‘qing va o‘zingiz uchun eng yaxshi atirlarni tanlang.",
+    "seo_description_empty": "{name} haqida xaridor sharhlari va baholari — Piyola Market."
   },
   "order": {
     "installment_purchase": "Muddatli to'lovga sotib olish",

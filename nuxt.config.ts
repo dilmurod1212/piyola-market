@@ -8,12 +8,19 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Piyola Market - Tez, Oson, Qulay va Arzon Xaridlar',
+      title: 'Piyola Market — Original parfumeriya va atirlar',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Piyola Market - So\'nggi gadgetlarni qulay narxlarda bo\'lib to\'lash orqali oling! Tez va oson xarid qilishingiz uchun maxsus takliflar.' },
-        { name: 'facebook-domain-verification', content: '42tsijrgxt9kowppqlj3vh747g3uet' }
+        { name: 'description', content: 'Piyola Market — original atir, parfumeriya va kosmetika mahsulotlarini qulay narxlarda bo\'lib to\'lash bilan oling. Tez yetkazib berish va maxsus takliflar.' },
+        { name: 'facebook-domain-verification', content: '42tsijrgxt9kowppqlj3vh747g3uet' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'Piyola Market' },
+        { property: 'og:image', content: 'https://piyolamarket.uz/android-chrome-512x512.png' },
+        { property: 'og:image:width', content: '512' },
+        { property: 'og:image:height', content: '512' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: 'https://piyolamarket.uz/android-chrome-512x512.png' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
@@ -23,7 +30,8 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
   site: {
-    url: 'https://tima.kids'
+    url: 'https://piyolamarket.uz',
+    name: 'Piyola Market'
   },
   colorMode: {
     preference: 'light',
@@ -62,7 +70,7 @@ export default defineNuxtConfig({
     '/profile/**': { ssr: true },
     '/checkout/**': { ssr: true },
     '/cart': { ssr: true },
-    '/favorites': { ssr: true },
+    '/favorites': { ssr: true }
   },
   features: {
     inlineStyles: true
@@ -142,6 +150,18 @@ export default defineNuxtConfig({
     }
   },
   sitemap: {
-    sources: ['/api/__sitemap__/urls']
+    sources: ['/api/__sitemap__/urls'],
+    exclude: [
+      '/cart',
+      '/checkout/**',
+      '/profile/**',
+      '/favorites/**',
+      '/api-example',
+      '/**/cart',
+      '/**/checkout/**',
+      '/**/profile/**',
+      '/**/favorites/**',
+      '/**/api-example'
+    ]
   }
 })

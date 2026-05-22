@@ -5,8 +5,27 @@ import type { Product, IFilterOptions } from '~/types/product.types'
 
 const route = useRoute()
 const router = useRouter()
-const { locale } = useI18n()
+const { t } = useI18n()
+const localePath = useLocalePath()
 const commonStore = useCommonStore()
+
+const seoTitle = computed(() => t('main.title'))
+const seoDescription = computed(() => t('main.description'))
+const canonicalUrl = computed(() => `https://piyolamarket.uz${localePath('/products')}`)
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogUrl: canonicalUrl,
+  ogImage: 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription
+})
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl.value }]
+})
 
 const products = ref<Product[]>([])
 const loading = ref(true)

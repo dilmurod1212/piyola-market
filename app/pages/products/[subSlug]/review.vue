@@ -64,9 +64,6 @@ definePageMeta({
     showMobileNavigation: false
   }
 })
-useSeoMeta({
-  title: t('common.reviews')
-})
 useHead({
   meta: [
     { name: 'theme-color', content: '#fff' }
@@ -77,6 +74,59 @@ const { data: product } = await useAsyncData<Product>(
   `product_${slug}`,
   (_nuxtApp, { signal }) => $fetch(`${config.public.apiBase}/v1/_c/products/${route.params.subSlug}`, { signal, lazy: true, server: true })
 )
+
+const productName = computed(() => (product.value?.name as any)?.[locale.value] || '')
+const reviewTitle = computed(() =>
+  productName.value
+    ? t('review.seo_title', { name: productName.value })
+    : t('common.reviews')
+)
+const reviewDescription = computed(() => {
+  const name = productName.value
+  if (!name) return t('main.description')
+  const count = product.value?.reviews_count ?? 0
+  return count > 0
+    ? t('review.seo_description', { name, count })
+    : t('review.seo_description_empty', { name })
+})
+const reviewCanonical = computed(() => {
+  const s = product.value?.slug || (route.params.subSlug as string)
+  if (!s) return ''
+  return `https://piyolamarket.uz${localePath(`/products/${s}/review`)}`
+})
+const reviewJsonLd = computed(() => {
+  if (!product.value) return null
+  const rating = Number(product.value.rating || 0)
+  const count = product.value.reviews_count || 0
+  if (rating <= 0 || count <= 0) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    'name': productName.value,
+    'image': product.value.main_image,
+    'aggregateRating': {
+      '@type': 'AggregateRating',
+      'ratingValue': rating.toFixed(1),
+      'reviewCount': count
+    }
+  }
+})
+useSeoMeta({
+  title: reviewTitle,
+  description: reviewDescription,
+  ogTitle: reviewTitle,
+  ogDescription: reviewDescription,
+  ogImage: () => product.value?.main_image || 'https://piyolamarket.uz/android-chrome-512x512.png',
+  ogUrl: reviewCanonical,
+  twitterCard: 'summary_large_image',
+  twitterTitle: reviewTitle,
+  twitterDescription: reviewDescription,
+  twitterImage: () => product.value?.main_image || 'https://piyolamarket.uz/android-chrome-512x512.png'
+})
+useHead({
+  link: computed(() => reviewCanonical.value ? [{ rel: 'canonical', href: reviewCanonical.value }] : []),
+  script: computed(() => reviewJsonLd.value ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(reviewJsonLd.value) }] : [])
+})
 const breadcrumbs = computed(() => {
   return [
     { label: t('header.home'), to: localePath('/'), icon: '' },

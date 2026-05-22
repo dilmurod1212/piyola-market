@@ -31,9 +31,7 @@ const socialLinks = [
   { icon: 'i-simple-icons-youtube', to: 'https://www.youtube.com' }
 ]
 
-onMounted(() => {
-  store.fetchCategories()
-})
+await useAsyncData('categories', () => store.fetchCategories())
 </script>
 
 <template>

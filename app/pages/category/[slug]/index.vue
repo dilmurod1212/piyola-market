@@ -24,6 +24,37 @@ if (!commonStore.categories.length) {
 
 const subCategories = computed(() => category.value?.children || [])
 const breadcrumbs = computed(() => [{ label: t('header.home'), to: localePath('/') }, { label: category.value?.name[locale.value] || 'Category' }])
+
+const categoryName = computed(() => category.value?.name?.[locale.value] || '')
+const seoTitle = computed(() => categoryName.value ? t('seo.category_title', { name: categoryName.value }) : t('main.title'))
+const seoDescription = computed(() => categoryName.value ? t('seo.category_description', { name: categoryName.value }) : t('main.description'))
+const canonicalUrl = computed(() => slug.value ? `https://piyolamarket.uz${localePath(`/category/${slug.value}`)}` : '')
+const categoryJsonLd = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  'itemListElement': breadcrumbs.value.map((b, i) => ({
+    '@type': 'ListItem',
+    'position': i + 1,
+    'name': b.label,
+    ...(b.to ? { item: `https://piyolamarket.uz${b.to}` } : {})
+  }))
+}))
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogUrl: canonicalUrl,
+  ogImage: () => category.value?.image || 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: () => category.value?.image || 'https://piyolamarket.uz/android-chrome-512x512.png'
+})
+useHead({
+  link: computed(() => canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : []),
+  script: computed(() => [{ type: 'application/ld+json', innerHTML: JSON.stringify(categoryJsonLd.value) }])
+})
 </script>
 
 <template>

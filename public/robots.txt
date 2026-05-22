@@ -1,4 +1,4 @@
-# robots.txt for tima.kids
+# robots.txt for piyolamarket.uz
 
 # Standart qidiruv botlari uchun
 User-agent: *
@@ -32,4 +32,4 @@ User-agent: Google-Extended
 Disallow: /
 
 # Sitemap
-Sitemap: https://tima.kids/sitemap.xml
+Sitemap: https://piyolamarket.uz/sitemap.xml

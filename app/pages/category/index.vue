@@ -1,7 +1,26 @@
 <script setup lang="ts">
-const { locale } = useI18n()
+const { locale, t } = useI18n()
+const localePath = useLocalePath()
 
 const commonStore = useCommonStore()
+
+const seoTitle = computed(() => `${t('header.categories')} — Piyola Market`)
+const seoDescription = computed(() => t('main.description'))
+const canonicalUrl = computed(() => `https://piyolamarket.uz${localePath('/category')}`)
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogUrl: canonicalUrl,
+  ogImage: 'https://piyolamarket.uz/android-chrome-512x512.png',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription
+})
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl.value }]
+})
 
 onMounted(() => {
   commonStore.fetchCategories()
